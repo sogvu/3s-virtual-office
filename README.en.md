@@ -1,86 +1,77 @@
-<p align="center">
-  <img src="docs/images/tower.jpg" alt="3S Tower and the 3D city" width="100%">
-</p>
-
-<h1 align="center">3S Virtual Office</h1>
-
-<p align="center">
-  A living 3D office with 300 animated staff, paired with a Vietnamese work-management app.<br>
-  Runs in the browser with no build step.
-</p>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark-en.webp">
+    <img src="docs/images/hero-light-en.webp" alt="3S Virtual Office: a 3D office where 300 characters show up for work" width="100%">
+  </picture>
+</h1>
 
 <p align="center">
-  <a href="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml"><img alt="Check" src="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml/badge.svg"></a>
+  <a href="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml"><img alt="Automated checks" src="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2f7f86"></a>
   <img alt="Three.js r128" src="https://img.shields.io/badge/three.js-r128-22344e">
-  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-f08a3c">
-  <img alt="Vanilla JavaScript" src="https://img.shields.io/badge/JavaScript-no%20build%20step-e2b04a">
+  <img alt="Cloudflare Workers and D1" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-f08a3c">
 </p>
 
-<p align="center"><a href="README.md">Tiếng Việt</a> · <b>English</b></p>
+<p align="center">
+  <a href="#preview">Preview</a> ·
+  <a href="#run-it-locally">Run locally</a> ·
+  <a href="#deploy">Deploy</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="README.md">Tiếng Việt</a>
+</p>
 
----
+**3S Virtual Office** is a miniature company that runs in your browser. Watch every employee at work in a 20-floor tower, and manage what they do with **3S Work**, the task manager that comes with it. It is written in plain JavaScript and Three.js, with no build step.
 
-## Two apps, one company
+## Preview
 
-| | 3D office | 3S Work |
-|---|---|---|
-| **What it is** | A 20-floor tower in a small city, where 300 staff work, meet and take breaks | A project and task manager |
-| **Open at** | `/` | `/du-an.html` |
-| **How they connect** | Boards in each room show numbers from 3S Work | Renaming someone here renames them in the 3D office |
-
-## Features
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-still.webp">
+    <img src="docs/images/demo.webp" alt="Animation: the city, staff at work, the music corner, the café and the plaza at Lunar New Year" width="100%">
+  </picture>
+  <br>
+  <sub>Recorded in the app itself, with the buttons hidden.</sub>
+</p>
 
 ### 3D office
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/characters.jpg" alt="Staff at their desks"></td>
-    <td width="50%"><img src="docs/images/floor.jpg" alt="An office floor"></td>
+    <td width="50%" valign="top"><img src="docs/images/office-room.webp" alt="The Gaming department at their computers"><br><b>26 departments, 300 characters</b><br>Every floor has its own space, with meeting rooms, cafés and lifts.</td>
+    <td width="50%" valign="top"><img src="docs/images/office-people.webp" alt="A smiling employee raising a hand at a desk"><br><b>Characters with life</b><br>They breathe, blink, type, talk with their hands and step around each other.</td>
   </tr>
   <tr>
-    <td><b>Soft, lively characters.</b> They breathe, blink, type, talk with their hands and step around each other.</td>
-    <td><b>19 office floors.</b> 26 departments, meeting rooms, cafés and lifts.</td>
+    <td valign="top"><img src="docs/images/office-screen.webp" alt="A monitor showing channel analytics"><br><b>Look at anyone's screen</b><br>Each department uses apps that fit its job: editing, design, analytics, chat.</td>
+    <td valign="top"><img src="docs/images/office-corner.webp" alt="Three employees playing drums, guitar and keyboard"><br><b>38 themed corners</b><br>Instruments, film sets, robots, an arcade. Click a corner's name to send staff there.</td>
   </tr>
   <tr>
-    <td><img src="docs/images/corner.jpg" alt="News desk corner"></td>
-    <td><img src="docs/images/screen.jpg" alt="Looking at a staff member's screen"></td>
-  </tr>
-  <tr>
-    <td><b>38 themed corners.</b> Film sets, a recording booth, robots, an arcade. Click a corner's name to send staff there.</td>
-    <td><b>Look at anyone's screen.</b> Each department uses apps that fit its job.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/walk.jpg" alt="Street mode"></td>
-    <td><img src="docs/images/tet.jpg" alt="Lunar New Year decorations at night"></td>
-  </tr>
-  <tr>
-    <td><b>Street mode.</b> Walk, drive, talk to people and run errands.</td>
-    <td><b>Seasonal decorations.</b> Christmas and Tết switch on by date. Day, night, dusk and rain included.</td>
+    <td valign="top"><img src="docs/images/office-street.webp" alt="A character by the fountain, with a minimap"><br><b>Street mode</b><br>Walk or drive around the city, talk to people and run errands.</td>
+    <td valign="top"><img src="docs/images/office-tet.webp" alt="The plaza decorated with lanterns at night"><br><b>Seasonal decorations</b><br>Christmas and Tết switch on by date. Day, dusk, night and rain included.</td>
   </tr>
 </table>
-
-In **Auto** mode the graphics step down by themselves on slower machines to keep motion smooth.
 
 ### 3S Work
 
+<img src="docs/images/work-overview.webp" alt="3S Work overview page" width="100%">
+
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/work-overview.jpg" alt="Overview page"></td>
-    <td width="50%"><img src="docs/images/work-kanban.jpg" alt="Kanban board"></td>
+    <td width="50%" valign="top"><img src="docs/images/work-kanban.webp" alt="Kanban board with five status columns"><br><b>Kanban, list, deadlines, workload</b><br>One set of data, several ways to see it.</td>
+    <td width="50%" valign="top"><img src="docs/images/work-project.webp" alt="Project page showing workflow steps"><br><b>Complete workflows</b><br>Assign, start, submit, approve or send back, then sign off. Seven templates included.</td>
   </tr>
   <tr>
-    <td><img src="docs/images/work-project.jpg" alt="Project page"></td>
-    <td><img src="docs/images/work-people.jpg" alt="Staff directory"></td>
+    <td valign="top"><img src="docs/images/work-projects.webp" alt="Project gallery with cover photos"><br><b>Project gallery</b><br>Progress, owner and health score for every project.</td>
+    <td valign="top"><img src="docs/images/work-reports.webp" alt="Performance report by team"><br><b>Performance reports</b><br>Compare teams and export to Excel.</td>
   </tr>
 </table>
 
-- **Complete workflows:** assign, start, submit, approve or send back, then sign off. Seven templates are included.
-- **Several views:** Kanban, list, deadlines, workload, org chart and reports.
-- **Staff directory:** edit names and titles one by one, or paste a whole list from Excel.
+Also included:
+
+- **Staff directory:** edit people one by one or paste a whole list from Excel. New names show up in the 3D office.
 - **Internal chat** for the company, teams and projects.
 - **MCP server** with 8 tools, so AI assistants can read tasks and post messages.
-- **Zalo bot** that sends a daily summary ([guide, in Vietnamese](docs/zalo-bot.md)).
+- **Zalo bot** that sends a daily work summary.
 
 ## Run it locally
 
@@ -95,15 +86,21 @@ npm run db:local
 npm run dev
 ```
 
-Open the address printed by the last command, usually `http://localhost:8787`.
+Open the address printed by the last command, usually `http://localhost:8787`. The 3D office is at `/` and 3S Work is at `/du-an.html`.
 
-When 3S Work asks for a company code, either:
+When 3S Work asks for a company code, choose **Dùng dữ liệu riêng máy này** ("use this computer's own data") to try it right away. To try shared data, enter the `WORK_KEY` value from `.dev.vars`.
 
-- choose **Dùng dữ liệu riêng máy này** ("use this computer's own data") to try it right away with data kept in your browser; or
-- enter the `WORK_KEY` value from `.dev.vars` to try shared data.
+**Good things to try first**
+
+| To | Do this |
+|---|---|
+| Visit a floor | Click its number in the left column |
+| See what someone is doing | Click the person, then choose **Xem màn hình** ("view screen") |
+| Send people to have fun | Click the name of a themed corner |
+| Go for a walk | Click **Dạo phố**, move with `W` `A` `S` `D`, press `E` to get in a car and `Esc` to leave |
 
 > [!TIP]
-> Only want to look around? The `public/` folder works on any static web host. Shared chat, MCP and the Zalo bot need the Worker.
+> Only want to look around? The `public/` folder works on any static web host. Shared data, MCP and the Zalo bot need the Worker.
 
 ## Deploy
 
@@ -154,6 +151,9 @@ flowchart LR
   Z --- D
 ```
 
+<details>
+<summary><b>Folder structure</b></summary>
+
 ```text
 public/            The website, no build step
   index.html         3D office and staff simulation
@@ -168,7 +168,7 @@ test/  scripts/    Automated checks
 docs/              Documentation and pictures
 ```
 
-More on data sync and on adapting it to your own company: [docs/architecture.md](docs/architecture.md) (in Vietnamese).
+</details>
 
 ## Before you use it
 
@@ -177,15 +177,20 @@ More on data sync and on adapting it to your own company: [docs/architecture.md]
 - **There are no personal accounts yet.** Anyone with the company code can pick any role, including the chairman. Read [SECURITY.md](SECURITY.md) before using it with real data.
 - **The interface is in Vietnamese only.**
 
-## Contributing
+## Documentation
 
-Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Most guides are in Vietnamese.
 
-```bash
-npm run check
-npm test
-```
+| Guide | What it covers |
+|---|---|
+| [Architecture and customizing](docs/architecture.md) | Data sync, API, connecting over MCP, adapting it to your company |
+| [Zalo bot](docs/zalo-bot.md) | Creating the bot, connecting it, commands |
+| [Security](SECURITY.md) | Current limits, how to report a vulnerability |
+| [Contributing](CONTRIBUTING.md) | Reporting bugs, sending changes, conventions |
+| [Credits](CREDITS.md) | Photographers, libraries, fonts |
 
-## License
+## Contributing and license
 
-The source code is released under the [MIT License](LICENSE). Cover photos and the 3S name and logo have their own terms, see [CREDITS.md](CREDITS.md).
+Bug reports, ideas and pull requests are welcome. Please run `npm run check` and `npm test` before sending changes.
+
+The source code is released under the [MIT License](LICENSE). Project cover photos and the 3S name and logo have their own terms, see [CREDITS.md](CREDITS.md).

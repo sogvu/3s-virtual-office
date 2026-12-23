@@ -1,86 +1,77 @@
-<p align="center">
-  <img src="docs/images/tower.jpg" alt="Toàn cảnh 3S Tower và thành phố 3D" width="100%">
-</p>
-
-<h1 align="center">3S Virtual Office</h1>
-
-<p align="center">
-  Văn phòng ảo 3D với 300 nhân vật sống động, đi kèm ứng dụng quản lý công việc bằng tiếng Việt.<br>
-  Chạy ngay trong trình duyệt, không cần bước build.
-</p>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
+    <img src="docs/images/hero-light.webp" alt="3S Virtual Office: văn phòng ảo 3D, nơi 300 nhân vật đi làm mỗi ngày" width="100%">
+  </picture>
+</h1>
 
 <p align="center">
-  <a href="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml"><img alt="Check" src="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml/badge.svg"></a>
+  <a href="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml"><img alt="Kiểm tra tự động" src="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/badge/license-MIT-2f7f86"></a>
   <img alt="Three.js r128" src="https://img.shields.io/badge/three.js-r128-22344e">
-  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-f08a3c">
-  <img alt="Vanilla JavaScript" src="https://img.shields.io/badge/JavaScript-không%20cần%20build-e2b04a">
+  <img alt="Cloudflare Workers và D1" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-f08a3c">
 </p>
 
-<p align="center"><b>Tiếng Việt</b> · <a href="README.en.md">English</a></p>
+<p align="center">
+  <a href="#xem-trước">Xem trước</a> ·
+  <a href="#chạy-thử-trên-máy">Chạy thử</a> ·
+  <a href="#đưa-lên-mạng">Đưa lên mạng</a> ·
+  <a href="#kiến-trúc">Kiến trúc</a> ·
+  <a href="#tài-liệu">Tài liệu</a> ·
+  <a href="README.en.md">English</a>
+</p>
 
----
+**3S Virtual Office** là một công ty thu nhỏ chạy trong trình duyệt. Bạn nhìn thấy từng nhân viên làm việc trong tòa nhà 20 tầng, và quản lý công việc của họ bằng ứng dụng **3S Work** đi kèm. Toàn bộ viết bằng JavaScript thuần và Three.js, không cần bước build.
 
-## Dự án gồm hai phần
+## Xem trước
 
-| | Văn phòng 3D | 3S Work |
-|---|---|---|
-| **Là gì** | Tòa nhà 20 tầng giữa một thành phố nhỏ, có 300 nhân viên làm việc, họp và nghỉ giải lao | Ứng dụng quản lý dự án và công việc |
-| **Mở ở** | `/` | `/du-an.html` |
-| **Liên kết** | Bảng công việc trong phòng hiện số liệu của 3S Work | Đổi tên nhân viên ở đây thì tên trong văn phòng 3D đổi theo |
-
-## Tính năng
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-still.webp">
+    <img src="docs/images/demo.webp" alt="Ảnh động: thành phố, nhân viên làm việc, góc nhạc cụ, quán cà phê và sân trước ngày Tết" width="100%">
+  </picture>
+  <br>
+  <sub>Quay từ chính ứng dụng, đã ẩn các nút bấm.</sub>
+</p>
 
 ### Văn phòng 3D
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/characters.jpg" alt="Nhân viên ngồi làm việc"></td>
-    <td width="50%"><img src="docs/images/floor.jpg" alt="Một tầng văn phòng"></td>
+    <td width="50%" valign="top"><img src="docs/images/office-room.webp" alt="Phòng Gaming với nhân viên ngồi trước máy tính"><br><b>26 phòng ban, 300 nhân vật</b><br>Mỗi tầng một không gian riêng, có phòng họp, quán cà phê và thang máy.</td>
+    <td width="50%" valign="top"><img src="docs/images/office-people.webp" alt="Nhân viên mỉm cười, giơ tay ở bàn làm việc"><br><b>Nhân vật có hồn</b><br>Biết thở, chớp mắt, gõ phím, nói chuyện bằng tay và né nhau khi đi.</td>
   </tr>
   <tr>
-    <td><b>Nhân vật mềm mại.</b> Thở, chớp mắt, gõ phím, nói chuyện bằng tay và biết né nhau khi đi.</td>
-    <td><b>19 tầng văn phòng.</b> 26 phòng ban, phòng họp, quán cà phê, thang máy.</td>
+    <td valign="top"><img src="docs/images/office-screen.webp" alt="Màn hình máy tính hiện số liệu kênh"><br><b>Xem màn hình từng người</b><br>Mỗi phòng ban dùng ứng dụng hợp với nghề: dựng phim, thiết kế, số liệu, chat.</td>
+    <td valign="top"><img src="docs/images/office-corner.webp" alt="Ba nhân viên chơi trống và đàn"><br><b>38 góc trải nghiệm</b><br>Nhạc cụ, phim trường, robot, khu game. Bấm tên góc để gọi nhân viên ra dùng.</td>
   </tr>
   <tr>
-    <td><img src="docs/images/corner.jpg" alt="Góc bản tin"></td>
-    <td><img src="docs/images/screen.jpg" alt="Xem màn hình máy tính của nhân viên"></td>
-  </tr>
-  <tr>
-    <td><b>38 góc trải nghiệm.</b> Phim trường, phòng thu âm, robot, khu game. Bấm vào tên góc để gọi nhân viên ra dùng.</td>
-    <td><b>Xem màn hình từng người.</b> Mỗi phòng ban dùng ứng dụng hợp với nghề của mình.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/walk.jpg" alt="Chế độ dạo phố"></td>
-    <td><img src="docs/images/tet.jpg" alt="Trang trí Tết ban đêm"></td>
-  </tr>
-  <tr>
-    <td><b>Dạo phố.</b> Đi bộ, lái xe, trò chuyện và nhận nhiệm vụ.</td>
-    <td><b>Lễ hội theo ngày.</b> Noel và Tết tự bật. Có ngày, đêm, hoàng hôn, mưa.</td>
+    <td valign="top"><img src="docs/images/office-street.webp" alt="Nhân vật đứng cạnh đài phun nước, có bản đồ nhỏ"><br><b>Dạo phố</b><br>Đi bộ hoặc lái xe quanh thành phố, trò chuyện và nhận nhiệm vụ.</td>
+    <td valign="top"><img src="docs/images/office-tet.webp" alt="Sân trước trang trí Tết với đèn lồng ban đêm"><br><b>Lễ hội theo ngày</b><br>Noel và Tết tự bật đúng dịp. Có ngày, hoàng hôn, đêm và mưa.</td>
   </tr>
 </table>
-
-Đồ họa ở chế độ **Tự động** sẽ tự giảm khi máy yếu, để hình vẫn mượt.
 
 ### 3S Work
 
+<img src="docs/images/work-overview.webp" alt="Trang tổng quan của 3S Work" width="100%">
+
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/work-overview.jpg" alt="Trang tổng quan"></td>
-    <td width="50%"><img src="docs/images/work-kanban.jpg" alt="Kanban công việc"></td>
+    <td width="50%" valign="top"><img src="docs/images/work-kanban.webp" alt="Bảng Kanban với năm cột trạng thái"><br><b>Kanban, danh sách, hạn chót, khối lượng</b><br>Cùng một dữ liệu, nhiều cách xem.</td>
+    <td width="50%" valign="top"><img src="docs/images/work-project.webp" alt="Trang chi tiết dự án với các bước quy trình"><br><b>Quy trình đủ bước</b><br>Giao, làm, nộp, duyệt hoặc trả về sửa, rồi nghiệm thu. Có sẵn 7 mẫu.</td>
   </tr>
   <tr>
-    <td><img src="docs/images/work-project.jpg" alt="Chi tiết dự án"></td>
-    <td><img src="docs/images/work-people.jpg" alt="Danh bạ nhân sự"></td>
+    <td valign="top"><img src="docs/images/work-projects.webp" alt="Danh mục dự án có ảnh bìa"><br><b>Danh mục dự án</b><br>Tiến độ, người phụ trách và điểm sức khỏe của từng dự án.</td>
+    <td valign="top"><img src="docs/images/work-reports.webp" alt="Báo cáo hiệu suất theo nhóm"><br><b>Báo cáo hiệu suất</b><br>So sánh các nhóm, xuất ra Excel.</td>
   </tr>
 </table>
 
-- **Quy trình đủ bước:** giao việc, làm, nộp, duyệt hoặc trả về sửa, rồi nghiệm thu. Có sẵn 7 mẫu quy trình.
-- **Nhiều cách xem:** Kanban, danh sách, hạn chót, khối lượng việc, sơ đồ tổ chức, báo cáo.
-- **Danh bạ nhân sự:** sửa tên và chức vụ từng người, hoặc dán cả danh sách từ Excel.
+Ngoài ra còn có:
+
+- **Danh bạ nhân sự:** sửa từng người hoặc dán cả danh sách từ Excel. Tên mới hiện luôn trong văn phòng 3D.
 - **Chat nội bộ** theo công ty, nhóm và dự án.
-- **Máy chủ MCP** với 8 công cụ để trợ lý AI đọc công việc và gửi tin nhắn.
-- **Bot Zalo** gửi tóm tắt mỗi ngày ([hướng dẫn](docs/zalo-bot.md)).
+- **Máy chủ MCP** với 8 công cụ, để trợ lý AI đọc công việc và gửi tin nhắn.
+- **Bot Zalo** gửi tóm tắt công việc mỗi ngày.
 
 ## Chạy thử trên máy
 
@@ -95,15 +86,21 @@ npm run db:local
 npm run dev
 ```
 
-Mở địa chỉ mà lệnh cuối in ra, thường là `http://localhost:8787`.
+Mở địa chỉ mà lệnh cuối in ra, thường là `http://localhost:8787`. Văn phòng 3D nằm ở `/`, còn 3S Work ở `/du-an.html`.
 
-Khi 3S Work hỏi mã công ty, bạn có thể:
+Khi 3S Work hỏi mã công ty, chọn **Dùng dữ liệu riêng máy này** để dùng thử ngay. Muốn thử dữ liệu dùng chung thì nhập giá trị `WORK_KEY` trong `.dev.vars`.
 
-- chọn **Dùng dữ liệu riêng máy này** để dùng thử ngay, dữ liệu chỉ nằm trong trình duyệt;
-- hoặc nhập giá trị `WORK_KEY` trong `.dev.vars` để thử dữ liệu dùng chung.
+**Vài thứ nên thử đầu tiên**
+
+| Bạn muốn | Hãy làm |
+|---|---|
+| Vào một tầng | Bấm số tầng ở cột bên trái |
+| Xem ai đó đang làm gì | Bấm vào nhân viên, rồi chọn **Xem màn hình** |
+| Gọi mọi người ra chơi | Bấm vào tên một góc trải nghiệm |
+| Đi dạo | Bấm **Dạo phố**, dùng `W` `A` `S` `D` để đi, `E` để lên xe, `Esc` để thoát |
 
 > [!TIP]
-> Chỉ muốn xem giao diện? Bạn có thể đưa thư mục `public/` lên bất kỳ máy chủ web tĩnh nào. Khi đó chat chung, MCP và bot Zalo sẽ không hoạt động.
+> Chỉ muốn xem giao diện? Đưa thư mục `public/` lên bất kỳ máy chủ web tĩnh nào là được. Khi đó dữ liệu chung, MCP và bot Zalo sẽ không hoạt động.
 
 ## Đưa lên mạng
 
@@ -154,6 +151,9 @@ flowchart LR
   Z --- D
 ```
 
+<details>
+<summary><b>Cấu trúc thư mục</b></summary>
+
 ```text
 public/            Trang web, không cần build
   index.html         Văn phòng 3D và bộ mô phỏng nhân viên
@@ -168,7 +168,7 @@ test/  scripts/    Kiểm tra tự động
 docs/              Tài liệu và ảnh
 ```
 
-Chi tiết về cách đồng bộ dữ liệu và cách sửa cho công ty của bạn: [docs/architecture.md](docs/architecture.md).
+</details>
 
 ## Cần biết trước khi dùng
 
@@ -177,15 +177,18 @@ Chi tiết về cách đồng bộ dữ liệu và cách sửa cho công ty củ
 - **Chưa có đăng nhập riêng cho từng người.** Ai có mã công ty đều chọn được mọi vai trò, kể cả Chủ tịch. Hãy đọc [SECURITY.md](SECURITY.md) trước khi dùng với dữ liệu thật.
 - **Giao diện chỉ có tiếng Việt.**
 
-## Đóng góp
+## Tài liệu
 
-Báo lỗi, góp ý và pull request đều được chào đón. Xem [CONTRIBUTING.md](CONTRIBUTING.md).
+| Tài liệu | Nội dung |
+|---|---|
+| [Kiến trúc và tùy biến](docs/architecture.md) | Cách đồng bộ dữ liệu, API, kết nối MCP, sửa cho công ty của bạn |
+| [Bot Zalo](docs/zalo-bot.md) | Tạo bot, kết nối, các lệnh |
+| [Bảo mật](SECURITY.md) | Giới hạn hiện tại, cách báo lỗ hổng |
+| [Đóng góp](CONTRIBUTING.md) | Báo lỗi, gửi thay đổi, quy ước |
+| [Ghi công](CREDITS.md) | Tác giả ảnh, thư viện, phông chữ |
 
-```bash
-npm run check
-npm test
-```
+## Đóng góp và giấy phép
 
-## Giấy phép
+Báo lỗi, góp ý và pull request đều được chào đón. Trước khi gửi, hãy chạy `npm run check` và `npm test`.
 
-Mã nguồn phát hành theo [giấy phép MIT](LICENSE). Ảnh bìa, tên và logo 3S có điều khoản riêng, xem [CREDITS.md](CREDITS.md).
+Mã nguồn phát hành theo [giấy phép MIT](LICENSE). Ảnh bìa dự án, tên và logo 3S có điều khoản riêng, xem [CREDITS.md](CREDITS.md).
