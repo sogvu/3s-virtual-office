@@ -1,0 +1,21 @@
+{
+  "name": "3s-virtual-office",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A living 3D virtual office with 300 animated staff, plus a Vietnamese work-management app. Vanilla JavaScript, Three.js and Cloudflare Workers.",
+  "license": "MIT",
+  "keywords": ["threejs", "virtual-office", "3d", "webgl", "cloudflare-workers", "d1", "kanban", "task-management", "mcp", "zalo-bot", "vietnamese"],
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 execute 3s-db --local --file worker/schema.sql",
+    "db:remote": "wrangler d1 execute 3s-db --remote --file worker/schema.sql",
+    "deploy": "wrangler deploy",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

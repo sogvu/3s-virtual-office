@@ -1,0 +1,30 @@
+# 3S Virtual Office on Cloudflare Workers (runs on the free plan).
+#   npm run dev      – local server with a local database
+#   npm run deploy   – publish to your own Cloudflare account
+name = "3s-virtual-office"
+main = "worker/worker.mjs"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Static site: requests that match a file in public/ never run the Worker.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "none"
+html_handling = "none"
+
+# Shared data + Zalo bot storage.
+# Create your own database with `npx wrangler d1 create 3s-db`, then paste its id below.
+[[d1_databases]]
+binding = "DB"
+database_name = "3s-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Hourly check for the daily Zalo summary (sent once a day at ZALO_SEND_HOUR, Vietnam time).
+[triggers]
+crons = ["0 * * * *"]
+
+# Secrets never go in this file. Set them with `npx wrangler secret put NAME`:
+#   WORK_KEY         company code for shared data (use a long random string)
+#   ZALO_BOT_TOKEN   token of your Zalo bot (optional)
+#   ZALO_ADMIN_KEY   admin password for the Zalo panel, at least 8 characters (optional)
