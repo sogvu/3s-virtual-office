@@ -2552,7 +2552,7 @@ window.__jr={
  today:()=>load()
 };
 /* ---- server sync (only on a real web host with the bot's functions; never on file:// or inside claude.ai) ---- */
-const canNet=/^https?:$/.test(location.protocol)&&!/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname);
+const canNet=/^https?:$/.test(location.protocol)&&!/(^|\.)claude\.ai$|claudeusercontent|anthropic|\.github\.io$/.test(location.hostname);
 const getKey=()=>{try{return localStorage.getItem(KEYK)||''}catch(e){return ''}};
 const call=async(path,body,keepalive)=>{const r=await fetch(API+'/'+path,{method:'POST',keepalive:!!keepalive,headers:{'content-type':'application/json','x-admin-key':getKey()},body:JSON.stringify(body||{})});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,j:j||{}}};
 let syncT=0,lastSync=0,syncState='',syncAt=0,st=null;
@@ -2571,7 +2571,7 @@ const row=(ok,label,val)=>`<div class="zr"><span class="zi ${ok===true?'ok':ok==
 function renderZ(){const j=load(),txt=buildSummary([j],j.date);$('#zPrev').textContent=txt;$('#zLen').textContent=txt.length+'/2000 ký tự · nhật ký máy này';
  const s=st||{},hour=String(s.sendHour!=null?s.sendHour:18).padStart(2,'0')+':00';$('#zHour').textContent=hour;
  let h='';
- if(!canNet)h=row(false,'Máy chủ','Bản này đang chạy ngoài máy chủ (tệp cục bộ hoặc claude.ai), nên không gửi Zalo được. Hãy mở bản trên web của công ty.');
+ if(!canNet)h=row(false,'Máy chủ','Bản này không có máy chủ (trang chạy thử, tệp cục bộ hoặc claude.ai), nên không gửi Zalo được. Phần xem trước nội dung vẫn hoạt động.');
  else if(s.nokey)h=row(null,'Mã quản trị','Nhập mã quản trị bên dưới để kết nối.');
  else if(s.err)h=row(false,'Máy chủ',esc(s.err));
  else if(s.server){
@@ -2582,7 +2582,7 @@ function renderZ(){const j=load(),txt=buildSummary([j],j.date);$('#zPrev').textC
   h+=row(true,'Lịch gửi',`${hour} mỗi ngày (giờ Việt Nam)${s.lastSent?' · lần gần nhất '+esc(s.lastSent.split('-').reverse().join('/')):''}`)}
  else h=row(null,'Máy chủ','Đang kiểm tra…');
  if(canNet&&getKey())h+=row(syncState==='ok'?true:syncState?false:null,'Đồng bộ nhật ký',syncState==='ok'?'Lần cuối '+new Date(syncAt).toLocaleTimeString('vi-VN',{hour12:false}):syncState==='key'?'Sai mã quản trị':syncState==='nofn'?'Máy chủ chưa có chức năng Zalo':syncState?'Lỗi mạng, sẽ thử lại':'Chưa đồng bộ');
- $('#zStat').innerHTML=h;$('#zSend').disabled=!canNet;$('#zHook').disabled=!canNet}
+ $('#zStat').innerHTML=h;$('#zSend').disabled=$('#zHook').disabled=$('#zProd').disabled=!canNet;$('#zKeyF').style.display=canNet?'':'none'}
 const openZ=()=>{zOpen=true;zm.classList.add('on');$('#zKey').value=getKey();say_('');renderZ();refreshStatus();$('#zX').focus()};
 const closeZ=()=>{zOpen=false;zm.classList.remove('on');$('#zaloB').focus()};
 $('#zaloB').addEventListener('click',openZ);$('#zX').addEventListener('click',closeZ);zm.addEventListener('click',e=>{if(e.target===zm)closeZ()});

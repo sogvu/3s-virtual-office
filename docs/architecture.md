@@ -74,3 +74,9 @@ Thêm máy chủ MCP kiểu HTTP với địa chỉ `https://<trang của bạn>
 | Tên, logo | `index.html`, `du-an.html`, `manifest.webmanifest`, `icon*` |
 
 Sau khi sửa tệp trong `public/`, hãy tăng số phiên bản `V` trong `sw.js` để trình duyệt của người dùng tải bản mới.
+
+## Trang chạy thử
+
+Mỗi khi thư mục `public/` trên nhánh `main` thay đổi, [`pages.yml`](../.github/workflows/pages.yml) tự đăng lại [trang chạy thử](https://sogvu.github.io/3s-virtual-office/) trên GitHub Pages. Trang này không có máy chủ: 3S Work lưu trong trình duyệt của người xem, còn chat chung, MCP và bot Zalo đều tắt.
+
+Nếu bạn fork kho này, hãy vào **Settings → Pages** và chọn nguồn **GitHub Actions** để có trang chạy thử của riêng mình.

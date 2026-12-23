@@ -633,6 +633,7 @@ function botProject(p) { const ts = W.tasksOf(p.id), cur = W.T(p.cur);
 function mcpModal() {
   lastFocus = document.activeElement; $('#modal').classList.remove('pal'); const url = location.origin + '/api/mcp';
   $('#modal').innerHTML = `<div class="mh"><h2>${I('code', 18)} Kết nối AI với 3S Work (MCP)</h2><button class="icon-btn" style="margin-left:auto" data-x aria-label="Đóng (Esc)">${I('x', 18)}</button></div><div class="mb" style="display:grid;gap:12px">
+   ${Sync && Sync.reason === 'no_api' ? '<p style="margin:0"><b>Trang này không có máy chủ, nên địa chỉ dưới đây chưa dùng được.</b> Hãy đưa dự án lên Cloudflare Workers trước.</p>' : ''}
    <p style="margin:0">3S Work có cổng <b>MCP</b> để Claude và các AI hỗ trợ MCP đọc dữ liệu thật: tổng quan, tìm việc, chi tiết việc, dự án, khối lượng việc, đọc kênh chat, và gửi tin vào kênh chung / kênh nhóm dưới tên “Trợ lý AI”. AI <b>không</b> sửa được việc, dự án hay tin nhắn riêng.</p>
    <div><small class="mut">Địa chỉ máy chủ MCP</small><div class="code-in"><code>${esc(url)}</code><button class="btn sm" data-copy="${esc(url)}">Chép</button></div></div>
    <div><small class="mut">Claude Code — chạy trong Terminal, thay &lt;MÃ CÔNG TY&gt; bằng mã của bạn</small><div class="code-in"><code>claude mcp add --transport http 3s-work ${esc(url)} --header "x-work-key: &lt;MÃ CÔNG TY&gt;"</code><button class="btn sm" data-copy='claude mcp add --transport http 3s-work ${esc(url)} --header "x-work-key: <MÃ CÔNG TY>"'>Chép</button></div></div>

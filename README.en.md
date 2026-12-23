@@ -23,6 +23,14 @@
 
 **3S Virtual Office** is a miniature company that runs in your browser. Watch every employee at work in a 20-floor tower, and manage what they do with **3S Work**, the task manager that comes with it. It is written in plain JavaScript and Three.js, with no build step.
 
+<p align="center">
+  <a href="https://sogvu.github.io/3s-virtual-office/"><img src="docs/images/try-office-en.webp" alt="Try the 3D office" height="48"></a>
+  &nbsp;
+  <a href="https://sogvu.github.io/3s-virtual-office/du-an.html"><img src="docs/images/try-work-en.webp" alt="Try 3S Work" height="48"></a>
+</p>
+
+<p align="center"><sub>Opens in your browser, with nothing to install and no sign-in. It uses sample data that stays on your computer.</sub></p>
+
 ## Preview
 
 <p align="center">
@@ -100,7 +108,7 @@ When 3S Work asks for a company code, choose **Dùng dữ liệu riêng máy nà
 | Go for a walk | Click **Dạo phố**, move with `W` `A` `S` `D`, press `E` to get in a car and `Esc` to leave |
 
 > [!TIP]
-> Only want to look around? The `public/` folder works on any static web host. Shared data, MCP and the Zalo bot need the Worker.
+> Only want to look around? Open the [live demo](https://sogvu.github.io/3s-virtual-office/). The `public/` folder also works on any static web host. Shared data, MCP and the Zalo bot need the Worker, so they are off in both cases.
 
 ## Deploy
 

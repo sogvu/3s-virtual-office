@@ -26,7 +26,7 @@ const Sync = {
   set me(v) { try { localStorage.setItem(MEK, v); } catch (e) {} },
   now() { return Date.now() + this.skew; },
   async init() {
-    if (location.protocol === 'file:') { this.reason = 'no_api'; return this.mode = 'local'; }
+    if (location.protocol === 'file:' || /\.github\.io$/.test(location.hostname)) { this.reason = 'no_api'; return this.mode = 'local'; }
     let ping = null;
     try { const r = await fetch('/api/work/ping', { cache: 'no-store' }); ping = r.ok ? await r.json() : null; } catch (e) {}
     if (!ping || !ping.ok) { this.reason = 'no_api'; return this.mode = 'local'; }

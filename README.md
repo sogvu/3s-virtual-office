@@ -23,6 +23,14 @@
 
 **3S Virtual Office** là một công ty thu nhỏ chạy trong trình duyệt. Bạn nhìn thấy từng nhân viên làm việc trong tòa nhà 20 tầng, và quản lý công việc của họ bằng ứng dụng **3S Work** đi kèm. Toàn bộ viết bằng JavaScript thuần và Three.js, không cần bước build.
 
+<p align="center">
+  <a href="https://sogvu.github.io/3s-virtual-office/"><img src="docs/images/try-office.webp" alt="Dùng thử văn phòng 3D" height="48"></a>
+  &nbsp;
+  <a href="https://sogvu.github.io/3s-virtual-office/du-an.html"><img src="docs/images/try-work.webp" alt="Dùng thử 3S Work" height="48"></a>
+</p>
+
+<p align="center"><sub>Mở ngay trong trình duyệt, không cần cài đặt hay đăng nhập. Dữ liệu là mẫu và chỉ lưu trên máy bạn.</sub></p>
+
 ## Xem trước
 
 <p align="center">
@@ -100,7 +108,7 @@ Khi 3S Work hỏi mã công ty, chọn **Dùng dữ liệu riêng máy này** đ
 | Đi dạo | Bấm **Dạo phố**, dùng `W` `A` `S` `D` để đi, `E` để lên xe, `Esc` để thoát |
 
 > [!TIP]
-> Chỉ muốn xem giao diện? Đưa thư mục `public/` lên bất kỳ máy chủ web tĩnh nào là được. Khi đó dữ liệu chung, MCP và bot Zalo sẽ không hoạt động.
+> Chỉ muốn xem giao diện? Hãy mở [trang chạy thử](https://sogvu.github.io/3s-virtual-office/). Bạn cũng có thể đưa thư mục `public/` lên bất kỳ máy chủ web tĩnh nào. Ở cả hai cách này, dữ liệu chung, MCP và bot Zalo không hoạt động.
 
 ## Đưa lên mạng
 
