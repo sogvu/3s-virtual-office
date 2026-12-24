@@ -343,6 +343,6 @@ const CHANNELS = [
   { name: 'Daily Paw Stories', url: 'https://www.youtube.com/@Daily_Paw_Stories' },
   { name: 'Doctora Sophia Español', url: 'https://www.youtube.com/@DoctorSophiaESP' },
   { name: 'Natural Days Life', url: 'https://www.youtube.com/@NaturalDaysLife' }];
-G.W3S = { BUILD: 29, CHANNELS, FILMED, film, linkOf, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
+G.W3S = { BUILD: 31, CHANNELS, FILMED, film, linkOf, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
   get S() { return S; }, load, save, reset, init, use, prune, applyAction, index, P, T, tasksOf, stagesOf, createProject, start, submit, approve, rework, comment, setVideo, step, tick, teamStats, health, progress, stageName: TPL_STAGE, nm };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,9 +1,9 @@
 /* 3S Office service worker: the app opens without a network, libraries are kept after the first visit. API calls always go to the network.
    One version is installed as a whole and never changed afterwards, so a page never runs with files of two versions:
-     - scripts carry the version in their address (?v=29); that exact address is the only thing the cache answers to
+     - scripts carry the version in their address (?v=31); that exact address is the only thing the cache answers to
      - every release raises V here and ?v= in index.html and du-an.html together (npm run check refuses anything else)
    Addresses are relative: the same file works at the root of a site and in a subfolder (GitHub Pages). */
-const V = '3s-office-v29', Q = '?v=' + V.slice(11);
+const V = '3s-office-v31', Q = '?v=' + V.slice(11);
 const SHELL = ['./', 'index.html', 'du-an.html', 'manifest.webmanifest', 'work.webmanifest', 'icon-192.png', 'icon-512.png', 'icon.svg', 'work-192.png', 'work-512.png', 'work-180.png', 'badge-96.png', ...['work-core', 'work-selectors', 'work-rules', 'work-gen', 'work-sync', 'work-store', 'work-ops', 'work-flow', 'work-qr', 'work-push', 'work-account', 'work-ui', 'office-art', 'office-iso', 'office-decor', 'office-screens'].map(f => f + '.js' + Q)];
 /* while developing on this computer files change without a new version: always read them again */
 const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);

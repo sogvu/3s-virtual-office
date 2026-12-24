@@ -1,5 +1,15 @@
 # Thay đổi
 
+## 1.4.0 (24/12/2026)
+
+Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
+
+- **Ảnh đúng với tên chủ đề:** mỗi chủ đề mẫu có bộ ba ảnh riêng, dùng cho phương án thumbnail, key visual, ảnh bìa dự án, thư viện thành phẩm và màn hình trong văn phòng 3D.
+- **Chủ đề tự gõ** được ghép ảnh theo từ trong tên, ví dụ "mèo", "bóng đá", "cà phê". Không có từ nào khớp thì dùng ảnh hợp với nhóm.
+- Thư viện thành phẩm hiện ảnh thật của từng thumbnail thay cho nền một màu.
+- Dưới bộ thumbnail có dòng ghi tên tác giả và giấy phép. Danh sách đầy đủ ở [CREDITS.md](CREDITS.md#ảnh-chủ-đề).
+- Bộ ảnh cũ được thay hết. Thêm chủ đề mẫu thì chọn bộ ảnh trong bảng `TOPIC_SET` ở `public/work-gen.js`, thiếu ảnh thì `npm test` báo lỗi.
+
 ## 1.3.0 (24/12/2026)
 
 Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
