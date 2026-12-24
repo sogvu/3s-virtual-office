@@ -5,7 +5,7 @@
    POST /api/zalo/webhook  (Zalo)        – messages sent to the bot: /dangky <mã>, /baocao, /huy, /id */
 import {
   json, checkKey, adminReady, env, zalo, sanitizeJournal, saveJournal, sendSummary, sendText, secretOk, newWebhookSecret,
-  getSubs, setSubs, recipients, getMeta, setMeta, sendHour, vnDate, store, siteUrl, sendProduct
+  getSubs, setSubs, recipients, getMeta, setMeta, sendHour, vnDate, store, siteUrl, sendProduct, message, ST
 } from './core.mjs';
 
 const MAX_BODY = 96 * 1024;
@@ -77,7 +77,9 @@ async function product(req) {
 }
 
 /* ---------- messages sent to the bot ---------- */
-const HELP = 'Bot 3S Office gửi tóm tắt công việc văn phòng mỗi ngày.\n\nLệnh:\n/dangky <mã quản trị> – nhận tóm tắt hằng ngày (gõ mã không cần dấu < >)\n/baocao – xem tóm tắt hôm nay ngay\n/sanpham – nhận link sản phẩm và bản cài đặt\n/huy – ngừng nhận\n/id – xem mã cuộc trò chuyện';
+const at = () => String(sendHour()).padStart(2, '0') + ':00', H = t => [[t, ST.head]], cmdLine = (c, t) => [[c, ST.b], ': ' + t];
+const help = () => message([H('Bot 3S Office'), `Gửi báo cáo công việc của văn phòng 3D lúc ${at()} mỗi ngày.`, '', [['Các lệnh', ST.b]], cmdLine('/baocao', 'nhận báo cáo hôm nay'), cmdLine('/sanpham', 'nhận link và cách cài ứng dụng'), cmdLine('/id', 'xem mã cuộc trò chuyện'), cmdLine('/huy', 'ngừng nhận báo cáo'), cmdLine('/dangky', 'đăng ký nhận báo cáo. Gõ /dangky, dấu cách, rồi mã quản trị')]);
+const NOT_YET = () => message([H('Bạn chưa đăng ký'), 'Gõ /dangky, dấu cách, rồi mã quản trị để nhận báo cáo.']);
 async function webhook(req) {
   if (!await secretOk(req.headers.get('x-bot-api-secret-token') || '')) return json({ ok: false }, 403);
   const body = await readJson(req);
@@ -95,7 +97,7 @@ async function webhook(req) {
     const st = await store();
     const fk = 'fail/' + chatId.replace(/[^\w.-]/g, '').slice(0, 40);
     const f = (await st.get(fk, { type: 'json' })) || { n: 0, until: 0 };
-    if (f.until > Date.now()) { await sendText(chatId, '⏳ Bạn nhập sai mã quá nhiều lần. Thử lại sau 1 giờ.'); return json({ ok: true }); }
+    if (f.until > Date.now()) { await sendText(chatId, message([H('Tạm khóa đăng ký'), 'Bạn nhập sai mã quá nhiều lần. Hãy thử lại sau 1 giờ.'])); return json({ ok: true }); }
     // accept "/dangky <code>", "/dangky code", quotes, or extra words after the code
     const strip = v => v.replace(/^[<«"'“‘\[(]+|[>»"'”’\])]+$/g, '').trim();
     const full = rest.join(' ').trim();
@@ -103,25 +105,25 @@ async function webhook(req) {
     if (!tries.some(v => checkKey(v))) {
       f.n++; if (f.n >= 5) { f.n = 0; f.until = Date.now() + 3600e3; }
       await st.setJSON(fk, f);
-      await sendText(chatId, '❌ Mã quản trị không đúng. Gõ /dangky rồi dấu cách rồi mã, ví dụ: /dangky ma-cua-ban (không cần dấu < >). Sai 5 lần sẽ bị khoá 1 giờ.');
+      await sendText(chatId, message([H('Mã quản trị không đúng'), 'Gõ /dangky, dấu cách, rồi mã. Ví dụ: /dangky 3S-Abc123', 'Sai 5 lần thì phải chờ 1 giờ mới thử lại được.']));
       return json({ ok: true });
     }
     await st.delete(fk);
     if (!isSub) { subs.push({ id: chatId, name, at: Date.now() }); await setSubs(subs); }
-    await sendText(chatId, `✅ Đã đăng ký! Bot sẽ gửi tóm tắt công việc lúc ${String(sendHour()).padStart(2, '0')}:00 mỗi ngày.\nGõ /baocao để xem ngay bản hôm nay.`);
+    await sendText(chatId, message([H('Đã đăng ký nhận báo cáo'), `Báo cáo công việc sẽ đến lúc ${at()} mỗi ngày. Gõ /baocao để nhận ngay bản hôm nay.`, '', 'Để an toàn, bạn nên xóa tin nhắn có mã quản trị ở phía trên.']));
   } else if (cmd === 'huy' || cmd === 'hủy') {
     if (isSub) await setSubs(subs.filter(s => s.id !== chatId));
-    await sendText(chatId, isSub ? '👋 Đã ngừng gửi tóm tắt cho bạn.' : 'Bạn chưa đăng ký.');
+    await sendText(chatId, isSub ? message([H('Đã ngừng gửi báo cáo'), 'Muốn nhận lại, gõ /dangky, dấu cách, rồi mã quản trị.']) : NOT_YET());
   } else if (cmd === 'baocao' || cmd === 'báocáo') {
-    if (!isSub) await sendText(chatId, 'Bạn chưa đăng ký. Gõ: /dangky <mã quản trị>');
+    if (!isSub) await sendText(chatId, NOT_YET());
     else await sendSummary(vnDate(), chatId);
   } else if (cmd === 'sanpham' || cmd === 'sảnphẩm') {
-    if (!isSub) await sendText(chatId, 'Bạn chưa đăng ký. Gõ: /dangky <mã quản trị>');
+    if (!isSub) await sendText(chatId, NOT_YET());
     else await sendProduct(siteUrl(req), chatId);
   } else if (cmd === 'id') {
-    await sendText(chatId, 'Mã cuộc trò chuyện (chat_id): ' + chatId);
+    await sendText(chatId, message([H('Mã cuộc trò chuyện'), chatId]));
   } else {
-    await sendText(chatId, HELP);
+    await sendText(chatId, help());
   }
   return json({ ok: true });
 }

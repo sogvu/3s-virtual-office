@@ -1,8 +1,9 @@
-/* Builds the daily work summary text sent to Zalo (plain text, at most 2000 characters).
-   The same code is inlined into index.html for the in-app preview, so keep it dependency-free. */
+/* Builds the messages the Zalo bot sends: plain text (at most 2000 characters) plus the style runs Zalo draws (bold, size, colour).
+   The styles travel beside the text (text_styles), so a topic that contains * or < can never break the layout, and a client that
+   ignores them still shows a clean message. The same code is inlined into index.html for the in-app preview (a test compares the
+   two copies), so keep it dependency-free. */
 export const ZALO_MAX = 2000;
 const DOW = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-const ICON = { 'Hoàn tất': '✅', 'Đang chạy': '⏳', 'Đã dừng': '⛔', done: '✅', run: '⏳', stop: '⛔' };
 
 export function vnDate(d = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -11,7 +12,14 @@ export function vnHour(d = new Date()) {
   return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', hourCycle: 'h23' }).format(d));
 }
 const hm = ms => new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
-const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+/* shorten at a word, never in the middle of one */
+const cut = (s, n) => {
+  s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s;
+  const t = s.slice(0, n - 1), i = t.lastIndexOf(' ');
+  return (i > n * 0.6 ? t.slice(0, i) : t).replace(/[\s,;:.–-]+$|[\uD800-\uDBFF]$/, '') + '…';
+};
+
+const dot = s => (/[.…!?]$/.test(s) ? s : s + '.');
 
 /* merge the journals of every device that reported on the same day */
 export function mergeJournals(list) {
@@ -33,77 +41,71 @@ export function mergeJournals(list) {
   return out;
 }
 
-const bar = (n, d, w = 10) => { const p = d ? n / d : 0, k = Math.round(p * w); return '▰'.repeat(k) + '▱'.repeat(w - k) + ' ' + Math.round(p * 100) + '%'; };
-const delta = (a, b) => (b == null ? '' : a > b ? ` (▲${a - b})` : a < b ? ` (▼${b - a})` : ' (=)');
-const mins = (a, b) => { if (!a || !b || b < a) return ''; const m = Math.round((b - a) / 60000); return m < 1 ? '<1 phút' : m < 60 ? m + ' phút' : Math.floor(m / 60) + ' giờ ' + (m % 60) + ' phút'; };
-const LINE = '━━━━━━━━━━━━━━━━━━';
-const MEDAL = ['🥇', '🥈', '🥉', '4.', '5.'];
+/* one message: every line is a list of pieces, a piece is a string or [string, style, …]. Offsets are UTF-16 units, as Zalo counts them */
+export const ST = { big: ['b', 'f_20'], head: ['b', 'f_18'], bad: ['b', 'f_18', 'c_db342e'], good: ['b', 'f_18', 'c_15a85f'], b: ['b'], small: ['f_13'] };
+export function message(lines) {
+  let text = ''; const styles = [];
+  lines.forEach((line, i) => {
+    if (i) text += '\n';
+    for (const p of Array.isArray(line) ? line : [line]) {
+      const s = String(Array.isArray(p) ? p[0] : p); if (Array.isArray(p) && s) styles.push({ start: text.length, len: s.length, st: p[1] }); text += s;
+    }
+  });
+  if (text.length > ZALO_MAX) { text = text.slice(0, ZALO_MAX - 1) + '…'; return { text, styles: styles.filter(x => x.start < ZALO_MAX - 1).map(x => ({ ...x, len: Math.min(x.len, ZALO_MAX - 1 - x.start) })) }; }
+  return { text, styles };
+}
+
+/* one named part ("Kết luận", "Tiếp theo", …) of a report written as "• Tên: nội dung" lines, by the office or by Claude */
+const bare = l => l.replace(/[*_#`]+/g, '').replace(/^\s*(?:[•\-–—]|\d+[.)])\s*/, '').trim();
+function part(report, name) {
+  const l = String(report || '').split('\n').map(bare).filter(Boolean), i = l.findIndex(x => x.toLowerCase().startsWith(name.toLowerCase())); if (i < 0) return '';
+  const k = l[i].indexOf(':'); return k < 0 ? '' : l[i].slice(k + 1).trim() || l[i + 1] || '';
+}
+const firstLine = t => String(t || '').split('\n').map(bare).find(Boolean) || '';
 
 export function buildSummary(journals, date, opts = {}) {
-  const J = mergeJournals(journals);
-  const P = opts.prev ? mergeJournals(opts.prev) : null;
-  const [y, m, d] = String(date).split('-').map(Number);
-  const dow = DOW[new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()];
-  const org = opts.org || '3S GROUP';
-  const vDone = J.videos.filter(v => v.status === 'Hoàn tất').length, vRun = J.videos.filter(v => v.status === 'Đang chạy').length, vStop = J.videos.filter(v => v.status === 'Đã dừng').length;
-  const gDone = J.goals.filter(g => g.status === 'done').length;
-  const pvDone = P ? P.videos.filter(v => v.status === 'Hoàn tất').length : null, pgDone = P ? P.goals.filter(g => g.status === 'done').length : null;
-  const render = (nv, ng, np, rep) => {
-    const L = [`🏢 ${org} · BÁO CÁO NGÀY`, `📅 ${dow}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`, LINE, ''];
-    const total = J.videos.length + J.goals.length + J.monthly.length;
-    if (!total) {
-      L.push('📭 Hôm nay văn phòng chưa ghi nhận công việc nào.', '', '💡 Mở văn phòng 3S, bật "Tự động" hoặc giao mục tiêu cho AI Agent để có số liệu.');
+  const J = mergeJournals(journals), P = opts.prev ? mergeJournals(opts.prev) : null, [y, m, d] = String(date).split('-').map(Number);
+  const day = `${DOW[new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()]}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+  const V = s => J.videos.filter(v => v.status === s), A = s => J.goals.filter(g => g.status === s);
+  const done = [...A('done'), ...V('Hoàn tất')], run = [...A('run'), ...V('Đang chạy')], stop = [...V('Đã dừng'), ...A('stop')];
+  const was = (list, ok) => (P && list(P).length ? ` (hôm qua ${list(P).filter(x => x.status === ok).length}/${list(P).length})` : '');
+  const isGoal = x => 'goal' in x, nameOf = x => (isGoal(x) ? x.goal : x.topic) || x.code || 'Chưa đặt tên';
+  const steps = g => (g.tasks ? `${g.doneTasks || 0}/${g.tasks} bước` : ''), about = v => [v.code, v.teamName && 'nhóm ' + cut(v.teamName, 28)].filter(Boolean).join(', ');
+  const render = (most, wide, note) => {
+    const L = [[[opts.org || '3S GROUP', ST.b]], [['Báo cáo công việc ngày', ST.big]], day, ''];
+    /* a heading, the first few items, and how many were left out */
+    const list = (title, style, items, more) => {
+      if (!items.length) return; L.push([[`${title} (${items.length})`, style]]);
+      items.slice(0, most).forEach((x, i) => { L.push([`${i + 1}. `, [cut(nameOf(x), 90), ST.b]]); for (const t of more(x)) if (t) L.push(t); });
+      if (most && items.length > most) L.push(`Và ${items.length - most} việc khác.`); L.push('');
+    };
+    if (!done.length && !run.length && !stop.length && !J.monthly.length) {
+      L.push([['Trong ngày chưa ghi nhận công việc nào.', ST.b]], '', 'Văn phòng 3D chỉ ghi nhận khi trang đang mở. Để có số liệu, hãy mở trang rồi bật Tự động hoặc giao mục tiêu cho AI Agent.', '');
     } else {
-      /* overview */
-      L.push('📌 TỔNG QUAN');
-      if (J.videos.length) L.push(`▸ Video xong: ${vDone}/${J.videos.length}${delta(vDone, pvDone)}`, `   ${bar(vDone, J.videos.length)}`);
-      if (J.goals.length) L.push(`▸ Mục tiêu AI: ${gDone}/${J.goals.length}${delta(gDone, pgDone)}`, `   ${bar(gDone, J.goals.length)}`);
-      if (J.first) L.push(`▸ Giờ hoạt động: ${hm(J.first)}–${hm(J.last || J.first)}`, `▸ Sự kiện ghi nhận: ${J.events}${J.devices > 1 ? ' · ' + J.devices + ' máy' : ''}`);
-      L.push('');
-      /* videos */
-      if (J.videos.length) {
-        L.push('🎬 SẢN XUẤT VIDEO', `✅ ${vDone} xong · ⏳ ${vRun} đang làm · ⛔ ${vStop} dừng`);
-        const teams = {};
-        for (const v of J.videos) teams[v.teamName || v.team || '?'] = (teams[v.teamName || v.team || '?'] || 0) + 1;
-        L.push('Nhóm: ' + Object.entries(teams).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${cut(k, 16)} ${n}`).join(' · '));
-        const show = [...J.videos].sort((a, b) => (a.status === 'Hoàn tất' ? 0 : 1) - (b.status === 'Hoàn tất' ? 0 : 1) || (b.t1 || b.t0 || 0) - (a.t1 || a.t0 || 0)).slice(0, nv);
-        for (const v of show) L.push(` ${ICON[v.status] || '•'} ${v.code ? v.code + ' · ' : ''}${cut(v.topic, 44)}${v.status === 'Đang chạy' && v.step ? ' — ' + cut(v.step, 20) : ''}`);
-        if (J.videos.length > show.length) L.push(` … và ${J.videos.length - show.length} dự án khác`);
-        L.push('');
+      /* the result first, in one sentence */
+      const say = [done.length ? `${done.length} việc đã xong` : done.length + run.length + stop.length ? 'Chưa việc nào xong' : 'Không có video hay mục tiêu nào', run.length && `${run.length} việc đang làm`, stop.length && `${stop.length} việc cần xem lại`].filter(Boolean).join(', ') + '.';
+      L.push([[say, ST.b]], '');
+      const top = Object.entries(J.people).sort((a, b) => b[1] - a[1]), best = top.filter(([, n]) => n > 1 && n === top[0][1]), fig = [];
+      if (J.goals.length) fig.push(['Mục tiêu AI hoàn thành: ', [`${A('done').length}/${J.goals.length}`, ST.b], was(x => x.goals, 'done')]);
+      if (J.videos.length) fig.push(['Video hoàn thành: ', [`${V('Hoàn tất').length}/${J.videos.length}`, ST.b], was(x => x.videos, 'Hoàn tất')]);
+      if (J.videos.length > 2) { const t = {}; for (const v of J.videos) { const k = v.teamName || v.team || 'Khác'; t[k] = (t[k] || 0) + 1; } fig.push('Video theo nhóm: ' + Object.entries(t).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${cut(k, 28)} ${n}`).join(', ')); }
+      if (top.length) fig.push(['Nhân sự tham gia: ', [`${top.length} người`, ST.b], best.length && best.length <= 3 ? `, nhiều việc nhất: ${best.map(([k]) => cut(k, 24)).join(', ')} (${best[0][1]} việc)` : '']);
+      if (fig.length) L.push([['Số liệu chính', ST.head]], ...fig, '');
+      /* what needs a decision comes before what went well */
+      list('Cần xem lại', ST.bad, stop, x => [isGoal(x) ? `Mục tiêu AI, dừng ${steps(x) ? 'khi xong ' + steps(x) : 'trước khi lập kế hoạch'}` : [about(x), x.step && 'dừng ở bước ' + cut(x.step, 40)].filter(Boolean).join(', ')]);
+      list('Đã xong', ST.good, done, x => (isGoal(x) ? (note ? [['Kết luận', part(x.report, 'Kết luận') || x.summary || firstLine(x.report)], ['Tiếp theo', part(x.report, 'Tiếp theo') || part(x.report, 'Quyết định')]].map(([k, t]) => t && dot(`${k}: ${cut(t, wide)}`)) : []) : [about(x)]));
+      list('Đang làm', ST.head, run, x => [isGoal(x) ? (steps(x) ? `Mục tiêu AI, đã xong ${steps(x)}` : 'Mục tiêu AI, đang lập kế hoạch') : [about(x), x.step && 'đang ở bước ' + cut(x.step, 40)].filter(Boolean).join(', ')]);
+      if (J.monthly.length) {
+        const last = J.monthly[J.monthly.length - 1], idea = part(last.text, 'Đề xuất'), gist = idea ? 'Đề xuất: ' + idea : firstLine(last.text);
+        L.push([['Báo cáo tháng', ST.head]], `Lập lúc ${hm(last.at)}${J.monthly.length > 1 ? `, bản mới nhất trong ${J.monthly.length} bản` : ''}.`); if (note && gist) L.push(dot(cut(gist, wide))); L.push('');
       }
-      /* AI agent goals */
-      if (J.goals.length) {
-        L.push('🤖 AI AGENT');
-        J.goals.slice(-ng).forEach((g, i) => {
-          L.push(`${i + 1}. ${ICON[g.status] || '•'} ${cut(g.goal, 58)}`);
-          const meta = g.tasks ? [`${g.doneTasks || 0}/${g.tasks} việc`, `${g.agents || 0} agent`, mins(g.t0, g.t1)].filter(Boolean).join(' · ') : g.status === 'run' ? 'đang lập kế hoạch' : 'dừng trước khi lập kế hoạch';
-          L.push(`   ${meta}`);
-          if (g.report && rep) L.push(`   💬 ${cut(g.report, rep)}`);
-        });
-        if (J.goals.length > ng) L.push(` … và ${J.goals.length - ng} mục tiêu khác`);
-        L.push('');
-      }
-      if (J.monthly.length && rep) {
-        const last = J.monthly[J.monthly.length - 1];
-        L.push(`📑 BÁO CÁO THÁNG · ${hm(last.at)}`, cut(last.text, rep + 60), '');
-      }
-      const top = Object.entries(J.people).sort((a, b) => b[1] - a[1]).slice(0, np);
-      if (top.length) L.push('🏆 NHÂN SỰ TÍCH CỰC', top.map(([k, n], i) => `${MEDAL[i]} ${cut(k, 20)} · ${n}`).join('\n'), '');
-      /* things that need attention */
-      const warn = [];
-      if (vStop) warn.push(`${vStop} video dừng giữa chừng${J.videos.filter(v => v.status === 'Đã dừng').slice(0, 3).map(v => v.code).filter(Boolean).length ? ': ' + J.videos.filter(v => v.status === 'Đã dừng').slice(0, 3).map(v => v.code).filter(Boolean).join(', ') : ''}`);
-      const gStop = J.goals.filter(g => g.status === 'stop').length;
-      if (gStop) warn.push(`${gStop} mục tiêu AI đã dừng, chưa có báo cáo`);
-      if (vRun) warn.push(`${vRun} video còn đang làm, theo dõi tiếp`);
-      if (warn.length) L.push('⚠️ CẦN CHÚ Ý', ...warn.map(w => '• ' + w), '');
     }
-    L.push(LINE, opts.footer || '🤖 Bot 3S Office · gửi tự động mỗi ngày', '/baocao · /sanpham · /huy');
-    return L.join('\n').replace(/\n{3,}/g, '\n\n');
+    const seen = J.first ? `, ghi nhận từ ${hm(J.first)} đến ${hm(J.last || J.first)}${J.devices > 1 ? ` trên ${J.devices} máy` : ''}` : '';
+    L.push([[`Số liệu mô phỏng từ văn phòng 3D${seen}.`, ST.small]], [['Gõ /baocao để nhận bản mới nhất.', ST.small]]);
+    return message(L);
   };
-  /* shrink the lists until the text fits Zalo's 2000-character limit */
-  for (const a of [[8, 4, 5, 160], [6, 3, 5, 120], [5, 3, 3, 90], [4, 2, 3, 70], [3, 2, 3, 0], [2, 1, 3, 0], [0, 1, 0, 0], [0, 0, 0, 0]]) {
-    const t = render(...a);
-    if (t.length <= ZALO_MAX) return t;
-  }
-  return render(0, 0, 0, 0).slice(0, ZALO_MAX - 1) + '…';
+  /* shorten the lists until the text fits Zalo's 2000-character limit */
+  const full = L => L.styles.length && L.text.length < ZALO_MAX;
+  for (const a of [[6, 220, 1], [5, 160, 1], [4, 120, 1], [3, 90, 1], [3, 0, 0], [2, 0, 0]]) { const r = render(...a); if (full(r)) return r; }
+  return render(0, 0, 0);
 }

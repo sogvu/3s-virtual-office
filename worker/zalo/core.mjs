@@ -4,9 +4,9 @@
      ZALO_ADMIN_KEY   – a password you choose (≥ 8 characters); the web page and /dangky use it
    Optional: ZALO_SEND_HOUR (0–23, Vietnam time, default 18), ZALO_CHAT_IDS (extra chat ids, comma separated) */
 import { randomBytes, createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { buildSummary, vnDate, vnHour } from './format.mjs';
+import { buildSummary, message, ST, vnDate, vnHour } from './format.mjs';
 
-export { buildSummary, vnDate, vnHour };
+export { buildSummary, message, ST, vnDate, vnHour };
 
 export const env = k => {
   const cf = globalThis.__ENV; if (cf) { const v = cf[k]; return v == null ? '' : String(v); } /* Cloudflare Worker bindings */
@@ -113,43 +113,53 @@ export async function recipients() {
 export async function getMeta() { const st = await store(); return (await st.get('meta', { type: 'json' })) || {}; }
 export async function setMeta(m) { const st = await store(); await st.setJSON('meta', m); }
 
-export async function sendText(chatId, text) { return zalo('sendMessage', { chat_id: String(chatId), text: String(text).slice(0, 2000) }); }
+/* m is a plain string or { text, styles } from message(). If Zalo ever refuses the styles (400), the same words go out without them */
+export async function sendText(chatId, m) {
+  const { text, styles = [] } = typeof m === 'string' ? { text: m } : m, body = { chat_id: String(chatId), text: String(text).slice(0, 2000) };
+  if (!styles.length) return zalo('sendMessage', body);
+  const r = await zalo('sendMessage', { ...body, text_styles: styles });
+  return !r.ok && Number(r.error_code) === 400 ? zalo('sendMessage', body) : r;
+}
 
 /* build today's (or a given day's) summary and send it to every recipient */
 export async function sendSummary(date = vnDate(), only = null) {
   const prevDate = vnDate(new Date(Date.parse(date + 'T12:00:00+07:00') - 864e5));
   let prev = null; try { prev = await journalsFor(prevDate); if (!prev.length) prev = null; } catch (e) { prev = null; }
-  const text = buildSummary(await journalsFor(date), date, { prev });
+  const msg = buildSummary(await journalsFor(date), date, { prev });
   const ids = only ? [only] : await recipients();
   const res = [];
-  for (const id of ids) { const r = await sendText(id, text); res.push({ id, ok: !!r.ok, error: r.ok ? '' : `${r.error_code || ''} ${r.description || ''}`.trim() }); }
-  return { text, sent: res.filter(r => r.ok).length, failed: res.filter(r => !r.ok), recipients: ids.length };
+  for (const id of ids) { const r = await sendText(id, msg); res.push({ id, ok: !!r.ok, error: r.ok ? '' : `${r.error_code || ''} ${r.description || ''}`.trim() }); }
+  return { text: msg.text, sent: res.filter(r => r.ok).length, failed: res.filter(r => !r.ok), recipients: ids.length };
 }
 
-/* product announcement: link to the installable web app */
+/* product announcement: links to the two pages and how to install them */
 export function siteUrl(req) { return (env('URL') || (req ? new URL(req.url).origin : '')).replace(/\/+$/, ''); }
 export function productText(site) {
-  return [
-    '📦 3S GROUP 3D – VĂN PHÒNG AI AGENT',
-    'Phiên bản ' + vnDate().split('-').reverse().join('/'),
+  return message([
+    [['3S GROUP', ST.b]],
+    [['Văn phòng 3D và 3S Work', ST.big]],
     '',
-    '🌐 Mở ngay: ' + site + '/',
-    '📲 Cài như ứng dụng: mở link trên, bấm nút "⬇ Cài app" (máy tính/Android) hoặc Chia sẻ → Thêm vào MH chính (iPhone).',
+    [['Mở trên trình duyệt', ST.head]],
+    'Văn phòng 3D:', site + '/',
+    '3S Work, quản lý dự án và công việc:', site + '/du-an.html',
     '',
-    'Có gì trong bản này:',
-    '• Thành phố 3D, tòa 3S Tower 20 tầng, 300 nhân sự',
-    '• Trung tâm AI Agent mới: đội agent trực tiếp, Kanban, sơ đồ quy trình, thanh tiến độ',
-    '• Bot Zalo gửi tóm tắt công việc mỗi ngày (/baocao, /sanpham)',
+    [['Cài như ứng dụng', ST.head]],
+    [['Máy tính, Android: ', ST.b], 'mở Văn phòng 3D rồi bấm Cài app.'],
+    [['iPhone: ', ST.b], 'mở bằng Safari, bấm Chia sẻ rồi chọn Thêm vào MH chính.'],
     '',
-    '— Bot 3S Office'
-  ].join('\n');
+    [['Bạn làm được gì', ST.head]],
+    '1. Xem tòa nhà 3S Tower và nhân sự làm việc theo từng tầng.',
+    '2. Giao mục tiêu cho AI Agent và đọc báo cáo kết quả.',
+    '3. Theo dõi dự án, công việc và các bước duyệt trong 3S Work.',
+    `4. Nhận báo cáo công việc qua Zalo lúc ${String(sendHour()).padStart(2, '0')}:00 mỗi ngày.`
+  ]);
 }
 export async function sendProduct(site, only = null) {
-  const text = productText(site);
+  const msg = productText(site);
   const ids = only ? [only] : await recipients();
   const res = [];
-  for (const id of ids) { const r = await sendText(id, text); res.push({ id, ok: !!r.ok, error: r.ok ? '' : `${r.error_code || ''} ${r.description || ''}`.trim() }); }
-  return { text, sent: res.filter(r => r.ok).length, failed: res.filter(r => !r.ok), recipients: ids.length };
+  for (const id of ids) { const r = await sendText(id, msg); res.push({ id, ok: !!r.ok, error: r.ok ? '' : `${r.error_code || ''} ${r.description || ''}`.trim() }); }
+  return { text: msg.text, sent: res.filter(r => r.ok).length, failed: res.filter(r => !r.ok), recipients: ids.length };
 }
 
 export const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });

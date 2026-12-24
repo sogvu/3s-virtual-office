@@ -23,6 +23,7 @@ Hãy ghi rõ:
    npm run check
    npm test
    ```
+   Sửa giao diện thì chạy thêm `npm run test:ui`, cần có Chrome. Đặt biến `CHROME` nếu Chrome không nằm ở chỗ mặc định của máy Mac. Sửa máy chủ thì chạy thêm `npm run test:worker`.
 4. Nếu đổi giao diện hay hình 3D, hãy kèm ảnh trước và sau.
 
 ## Quy ước
@@ -31,4 +32,5 @@ Hãy ghi rõ:
 - **Three.js giữ ở r128**, vì các hiệu ứng hậu kỳ đang dùng phụ thuộc bản này.
 - **Chỉ dùng tài nguyên tự tạo hoặc có giấy phép rõ ràng.** Ghi nguồn vào [CREDITS.md](CREDITS.md).
 - **Giữ hình mượt.** Văn phòng vẽ 300 nhân vật cùng lúc. Hãy gộp các hình giống nhau và tránh thêm đèn.
-- **Kiểm tra quyền ở cả hai nơi:** `applyAction` trong `public/work-core.js` và `allowed` trong `worker/worker.mjs`.
+- **Quyền của Vận hành thật** nằm ở `public/work-rules.js`, trình duyệt và máy chủ dùng chung. Quyền của Mô phỏng nằm ở `policy` trong `public/work-core.js`.
+- **Tăng số phiên bản** khi sửa tệp trong `public/`, theo [hướng dẫn](docs/architecture.md#sửa-cho-công-ty-của-bạn).

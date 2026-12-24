@@ -61,11 +61,11 @@
 
 ### 3S Work
 
-<img src="docs/images/work-overview.webp" alt="Trang tổng quan của 3S Work" width="100%">
+<img src="docs/images/work-today.webp" alt="Trang Hôm nay của 3S Work" width="100%">
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/work-kanban.webp" alt="Bảng Kanban với năm cột trạng thái"><br><b>Kanban, danh sách, hạn chót, khối lượng</b><br>Cùng một dữ liệu, nhiều cách xem.</td>
+    <td width="50%" valign="top"><img src="docs/images/work-kanban.webp" alt="Bảng Kanban với các cột trạng thái"><br><b>Kanban, danh sách, hạn chót, khối lượng</b><br>Cùng một dữ liệu, nhiều cách xem.</td>
     <td width="50%" valign="top"><img src="docs/images/work-project.webp" alt="Trang chi tiết dự án với các bước quy trình"><br><b>Quy trình đủ bước</b><br>Giao, làm, nộp, duyệt hoặc trả về sửa, rồi nghiệm thu. Có sẵn 7 mẫu.</td>
   </tr>
   <tr>
@@ -74,12 +74,26 @@
   </tr>
 </table>
 
+### Vận hành thật
+
+<img src="docs/images/work-phone.webp" alt="Bốn màn hình điện thoại: thông báo trên màn hình khóa, trang Hôm nay, hướng dẫn cho iPhone, chọn loại tin" width="100%">
+
+Đưa lên máy chủ của bạn là cả công ty dùng được cho công việc thật:
+
+- **Mỗi người một tài khoản**, đăng nhập bằng vân tay, khuôn mặt hoặc mã PIN của máy. Không có mật khẩu.
+- **Máy chủ kiểm tra từng lệnh.** Ai chỉ thấy phần của người đó. Không ai tự duyệt bài của mình.
+- **Báo về điện thoại và máy tính** khi có việc mới, bản chờ duyệt hoặc việc bị trả lại. Miễn phí, không cần dịch vụ ngoài.
+- **Mời cả phòng một lần** bằng liên kết riêng hoặc phiếu in có mã QR.
+
+Xem [hướng dẫn Vận hành thật](docs/van-hanh-that.md).
+
 Ngoài ra còn có:
 
 - **Danh bạ nhân sự:** sửa từng người hoặc dán cả danh sách từ Excel. Tên mới hiện luôn trong văn phòng 3D.
 - **Chat nội bộ** theo công ty, nhóm và dự án.
-- **Máy chủ MCP** với 8 công cụ, để trợ lý AI đọc công việc và gửi tin nhắn.
+- **Máy chủ MCP** với 8 công cụ, để trợ lý AI đọc công việc và gửi tin nhắn. Với công việc thật, trợ lý chỉ được đọc.
 - **Bot Zalo** gửi tóm tắt công việc mỗi ngày.
+- **Thử quy trình:** chế độ tập giao, nộp, duyệt mà không ảnh hưởng ai.
 
 ## Chạy thử trên máy
 
@@ -96,7 +110,7 @@ npm run dev
 
 Mở địa chỉ mà lệnh cuối in ra, thường là `http://localhost:8787`. Văn phòng 3D nằm ở `/`, còn 3S Work ở `/du-an.html`.
 
-Khi 3S Work hỏi mã công ty, chọn **Dùng dữ liệu riêng máy này** để dùng thử ngay. Muốn thử dữ liệu dùng chung thì nhập giá trị `WORK_KEY` trong `.dev.vars`.
+Khi 3S Work hỏi mã công ty, chọn **Dùng dữ liệu riêng máy này** để dùng thử ngay. Muốn thử dữ liệu dùng chung thì nhập giá trị `WORK_KEY` trong `.dev.vars`. Muốn thử Vận hành thật thì đổi chế độ ở góc dưới bên trái, rồi tạo người quản trị bằng giá trị `OPS_SETUP_KEY`.
 
 **Vài thứ nên thử đầu tiên**
 
@@ -108,7 +122,7 @@ Khi 3S Work hỏi mã công ty, chọn **Dùng dữ liệu riêng máy này** đ
 | Đi dạo | Bấm **Dạo phố**, dùng `W` `A` `S` `D` để đi, `E` để lên xe, `Esc` để thoát |
 
 > [!TIP]
-> Chỉ muốn xem giao diện? Hãy mở [trang chạy thử](https://sogvu.github.io/3s-virtual-office/). Bạn cũng có thể đưa thư mục `public/` lên bất kỳ máy chủ web tĩnh nào. Ở cả hai cách này, dữ liệu chung, MCP và bot Zalo không hoạt động.
+> Chỉ muốn xem giao diện? Hãy mở [trang chạy thử](https://sogvu.github.io/3s-virtual-office/). Bạn cũng có thể đưa thư mục `public/` lên bất kỳ máy chủ web tĩnh nào. Ở cả hai cách này, Vận hành thật, dữ liệu chung, MCP và bot Zalo không hoạt động.
 
 ## Đưa lên mạng
 
@@ -125,14 +139,18 @@ Dự án chạy được trên gói miễn phí của Cloudflare Workers.
    npm run db:remote
    npm run deploy
    ```
-4. Đặt mã công ty. Hãy dùng một chuỗi ngẫu nhiên dài:
+4. Đặt mã thiết lập, một chuỗi ngẫu nhiên từ 16 ký tự:
    ```bash
-   npx wrangler secret put WORK_KEY
+   npx wrangler secret put OPS_SETUP_KEY
    ```
+5. Mở 3S Work, đổi sang **Vận hành thật**, tạo người quản trị đầu tiên bằng mã đó rồi [mời mọi người](docs/van-hanh-that.md#mời-một-phòng).
+
+Đang dùng bản 1.0? Hãy làm theo [cách nâng cấp](docs/co-so-du-lieu.md#nâng-cấp-từ-bản-10), không cần tạo lại từ đầu.
 
 | Biến bí mật | Bắt buộc | Dùng để |
 |---|---|---|
-| `WORK_KEY` | Khi dùng dữ liệu chung | Mã công ty cho 3S Work, chat và MCP |
+| `OPS_SETUP_KEY` | Khi dùng Vận hành thật | Tạo người quản trị đầu tiên. Xóa sau khi dùng xong |
+| `WORK_KEY` | Khi dùng Mô phỏng dùng chung | Một mã chung cho cả công ty xem bản mô phỏng |
 | `ZALO_BOT_TOKEN` | Không | Token của bot Zalo |
 | `ZALO_ADMIN_KEY` | Không | Mật khẩu quản trị bảng Zalo, ít nhất 8 ký tự |
 
@@ -148,12 +166,15 @@ flowchart LR
     K --- C
   end
   subgraph W[Cloudflare Worker]
-    A["/api/work<br>dữ liệu chung, chat"]
+    R["/api/ops<br>Vận hành thật"]
+    A["/api/work<br>mô phỏng dùng chung"]
     M["/api/mcp<br>công cụ cho AI"]
     Z["/api/zalo<br>bot Zalo"]
   end
   D[(D1)]
+  B <--> R
   B <--> A
+  R --- D
   A --- D
   M --- D
   Z --- D
@@ -169,8 +190,11 @@ public/            Trang web, không cần build
   office-decor.js    38 góc trải nghiệm, trang trí Noel và Tết
   office-screens.js  Ứng dụng trên màn hình máy tính
   du-an.html         Giao diện 3S Work
-  work-core.js       Sơ đồ công ty, quy trình, phân quyền
+  work-core.js       Sơ đồ công ty, quy trình mẫu, mô phỏng
+  work-rules.js      Luật giao, nộp, duyệt. Máy chủ dùng chung tệp này
+  work-ops.js        Gửi lệnh và nhận thay đổi của Vận hành thật
   work-ui.js         Các trang của 3S Work
+  sw.js              Mở khi mất mạng, hiện thông báo
 worker/            API, máy chủ MCP, bot Zalo, cấu trúc cơ sở dữ liệu
 test/  scripts/    Kiểm tra tự động
 docs/              Tài liệu và ảnh
@@ -182,13 +206,17 @@ docs/              Tài liệu và ảnh
 
 - **Dữ liệu là mẫu.** Tên nhân viên, dự án, doanh thu và báo cáo có sẵn đều dùng để minh họa.
 - **AI Agent chạy ở chế độ mô phỏng.** Kế hoạch và kết quả là nội dung mẫu. Mã chỉ gọi Claude thật khi trang được mở bên trong claude.ai.
-- **Chưa có đăng nhập riêng cho từng người.** Ai có mã công ty đều chọn được mọi vai trò, kể cả Chủ tịch. Hãy đọc [SECURITY.md](SECURITY.md) trước khi dùng với dữ liệu thật.
+- **Dữ liệu thật chỉ để ở Vận hành thật.** Ở Mô phỏng dùng chung, ai có mã công ty đều chọn được mọi vai trò, kể cả Chủ tịch. Hãy đọc [SECURITY.md](SECURITY.md) trước.
+- **Chưa thử trên điện thoại thật.** Đăng nhập và thông báo mới thử bằng Chrome trên máy Mac.
 - **Giao diện chỉ có tiếng Việt.**
 
 ## Tài liệu
 
 | Tài liệu | Nội dung |
 |---|---|
+| [Vận hành thật](docs/van-hanh-that.md) | Bật lần đầu, vai trò, mời người, thông báo, giới hạn |
+| [Cơ sở dữ liệu](docs/co-so-du-lieu.md) | Nâng cấp từ bản cũ, sao lưu, quay lại |
+| [Thay đổi](CHANGELOG.md) | Có gì mới trong từng bản |
 | [Kiến trúc và tùy biến](docs/architecture.md) | Cách đồng bộ dữ liệu, API, kết nối MCP, sửa cho công ty của bạn |
 | [Bot Zalo](docs/zalo-bot.md) | Tạo bot, kết nối, các lệnh |
 | [Bảo mật](SECURITY.md) | Giới hạn hiện tại, cách báo lỗ hổng |

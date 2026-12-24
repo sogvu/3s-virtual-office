@@ -20,11 +20,17 @@ binding = "DB"
 database_name = "3s-db"
 database_id = "00000000-0000-0000-0000-000000000000"
 
-# Hourly check for the daily Zalo summary (sent once a day at ZALO_SEND_HOUR, Vietnam time).
+# Every hour: the daily Zalo summary (sent once a day at ZALO_SEND_HOUR, Vietnam time) and cleaning up.
+# 8:00 to 8:55 in Vietnam (1:00 UTC), every five minutes: the morning summary on phones and computers, up to 36 devices each time.
 [triggers]
-crons = ["0 * * * *"]
+crons = ["0 * * * *", "*/5 1 * * *"]
+
+# Seconds between two questions of an open page. 60 keeps about 300 people inside the 100,000 requests a day of the free plan.
+[vars]
+OPS_POLL = "60"
 
 # Secrets never go in this file. Set them with `npx wrangler secret put NAME`:
+#   OPS_SETUP_KEY    creates the first administrator of real operation, at least 16 characters. Delete it afterwards
 #   WORK_KEY         company code for shared data (use a long random string)
 #   ZALO_BOT_TOKEN   token of your Zalo bot (optional)
 #   ZALO_ADMIN_KEY   admin password for the Zalo panel, at least 8 characters (optional)

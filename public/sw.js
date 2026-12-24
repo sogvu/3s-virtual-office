@@ -1,19 +1,51 @@
-/* 3S Office service worker: app shell offline, CDN libraries cached after first visit. API calls always go to the network.
-   Paths are relative, so the site also works from a subfolder such as GitHub Pages. */
-const V = '3s-office-v21';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg', './du-an.html', './work-core.js','./office-art.js','./office-iso.js','./office-decor.js','./office-screens.js', './work-gen.js', './work-ui.js', './work-sync.js'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+/* 3S Office service worker: the app opens without a network, libraries are kept after the first visit. API calls always go to the network.
+   One version is installed as a whole and never changed afterwards, so a page never runs with files of two versions:
+     - scripts carry the version in their address (?v=27); that exact address is the only thing the cache answers to
+     - every release raises V here and ?v= in index.html and du-an.html together (npm run check refuses anything else)
+   Addresses are relative: the same file works at the root of a site and in a subfolder (GitHub Pages). */
+const V = '3s-office-v27', Q = '?v=' + V.slice(11);
+const SHELL = ['./', 'index.html', 'du-an.html', 'manifest.webmanifest', 'work.webmanifest', 'icon-192.png', 'icon-512.png', 'icon.svg', 'work-192.png', 'work-512.png', 'work-180.png', 'badge-96.png', ...['work-core', 'work-selectors', 'work-rules', 'work-gen', 'work-sync', 'work-store', 'work-ops', 'work-flow', 'work-qr', 'work-push', 'work-account', 'work-ui', 'office-art', 'office-iso', 'office-decor', 'office-screens'].map(f => f + '.js' + Q)];
+/* while developing on this computer files change without a new version: always read them again */
+const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('3s-office-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const kept = (req, o) => caches.open(V).then(c => c.match(req, o));
 self.addEventListener('fetch', e => {
-  const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.endsWith('.zip')) return;
-  const same = url.origin === location.origin;
-  if (same && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js'))) {
-    // network first so new versions show up, cache as fallback offline
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); return r; }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
-    return;
+  const req = e.request, url = new URL(req.url), same = url.origin === location.origin;
+  if (req.method !== 'GET' || (same && url.pathname.startsWith('/api/')) || url.pathname.endsWith('.zip')) return;
+  if (same && (req.mode === 'navigate' || url.pathname.endsWith('.html'))) { /* newest page first; without a network the installed one */
+    return e.respondWith(fetch(req).catch(async () => await kept(req, { ignoreSearch: true }) || await kept('index.html') || Response.error()));
   }
+  if (same && url.pathname.endsWith('.js')) return e.respondWith(DEV ? fetch(req).catch(async () => await kept(req) || Response.error()) : kept(req).then(hit => hit || fetch(req)));
   if (same || /cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(url.hostname)) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); } return r; })));
+    e.respondWith(kept(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); } return r; })));
   }
+});
+
+/* ---------- notices of 3S Work, real operation ----------
+   The push that arrives is empty. This asks the company's own server what is new, with the session of whoever is signed in here, and shows it.
+   MEMO remembers what this device has already shown or seen, so that nothing appears twice; the open page writes there too. */
+const MEMO = '3s-news', WORK = '/du-an.html', here = u => new URL(u, self.registration.scope).href;
+const memo = async o => { const c = await caches.open(MEMO); if (o) return c.put('memo', new Response(JSON.stringify(o))); const r = await c.match('memo'); return r ? r.json().catch(() => ({})) : {}; };
+const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+/* Safari takes the permission away from a site that receives a push and shows nothing, so there something is always shown */
+const STRICT = /^((?!chrom|crios|android|edg).)*safari/i.test(navigator.userAgent), PHONE = /Android/.test(navigator.userAgent);
+const show = (x, silent) => self.registration.showNotification(x.title, { body: x.body, tag: x.tag, data: x.url, lang: 'vi', icon: here('work-192.png'), badge: here('badge-96.png'), silent: !!silent, renotify: !silent, ...(x.at ? { timestamp: x.at } : {}) });
+async function news() {
+  let had = {}, j = null; try { had = await memo(); const s = await self.registration.pushManager.getSubscription(); j = await (await fetch('/api/ops/news?h=' + await hex(s.endpoint), { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(12000) })).json(); } catch (e) {}
+  const open = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => new URL(c.url).pathname.endsWith(WORK)), watching = !STRICT && open.some(c => c.focused || (PHONE && c.visibilityState === 'visible'));
+  if (!j || !j.ok) { open.forEach(c => c.postMessage({ k: '3s-news', items: [] })); return watching ? undefined : show({ title: '3S Work', body: j && j.error === 'login' ? 'Bạn có thông báo mới. Mở và đăng nhập để xem.' : 'Bạn có thông báo mới. Mở để xem.', tag: '3s', url: 'du-an.html#/today' }); }
+  let l = j.items.filter(x => x.l ? x.l > (had.l || 0) : x.c ? x.c > (had.c || 0) : x.d ? x.d !== had.d : x.t !== had.t); if (l.some(x => !x.soft)) l = l.filter(x => !x.soft);
+  const d = l.find(x => x.d), t = l.find(x => x.t), n = watching ? 0 : (had.n || 0) + l.length; await memo({ l: j.l, c: j.c, d: d ? d.d : had.d, t: t ? t.t : had.t, n }); open.forEach(c => c.postMessage({ k: '3s-news', items: l }));
+  if (watching && !t) return; /* the page in front of the person says it itself */
+  if (n && navigator.setAppBadge) navigator.setAppBadge(n).catch(() => {});
+  if (!l.length) return watching ? undefined : show(j.items.find(x => !x.t) || { title: '3S Work', body: 'Không còn thông báo nào chưa xem.', tag: '3s', url: 'du-an.html#/today' }, true);
+  if (l.length > 3) return show({ title: `${l.length} thông báo mới`, body: l.slice(0, 3).map(x => x.title + ': ' + x.body).join('\n'), tag: 'many', url: 'du-an.html#/today' });
+  for (const x of l.reverse()) await show(x);
+}
+let line = Promise.resolve(); /* one after another: two pushes at once must not both show the same thing */
+self.addEventListener('push', e => e.waitUntil(line = line.then(news, news)));
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const u = here(e.notification.data || 'du-an.html');
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { const c = l.find(x => new URL(x.url).pathname.endsWith(WORK)); if (!c) return self.clients.openWindow(u); c.postMessage({ k: '3s-go', hash: new URL(u).hash }); return c.focus(); }));
 });

@@ -3,6 +3,7 @@
    This Worker only answers /api/*:
      /api/zalo/*  – the Zalo bot (daily summary, commands, webhook)
      /api/work/*  – shared company data for 3S Work (+ /api/work/chat)
+     /api/ops/*   – real operation: personal accounts, every change checked and saved here (see ops.mjs)
      /api/mcp     – MCP server for AI assistants (see chat-mcp.mjs)
 
    Free plan = about 10 ms of CPU per request, so the server never parses the 600 KB state:
@@ -20,6 +21,8 @@ import zaloDaily from './zalo/daily.mjs';
 import { d1Store } from './store-d1.mjs';
 import '../public/work-core.js';
 import { chat, mcp } from './chat-mcp.mjs';
+import { ops, prune } from './ops.mjs';
+import { morning } from './push.mjs';
 
 const W = globalThis.W3S;
 const LEASE = 45000, MAX_STATE = 1900000, MAX_ACT = 8 * 1024, KEEP_ACTS = 10 * 60000;
@@ -36,7 +39,7 @@ const cut = (v, n) => String(v ?? '').trim().slice(0, n);
 
 /* clean, size-limited copy of an action; anything not listed is dropped */
 function clean(b) {
-  const o = { op: cut(b.op, 10), who: cut(b.who, 12) };
+  const o = { op: cut(b.op, 10), who: cut(b.who, 12) }; if (/^[a-f0-9]{16,24}$/.test(b.n || '')) o.n = b.n; /* the sender's own number: the same action sent twice is queued once */
   if (!OPS.has(o.op)) return null;
   if (!W.PERSON[o.who]) return null;
   if (b.t != null) o.t = cut(b.t, 16);
@@ -48,17 +51,12 @@ function clean(b) {
   if (o.op === 'settings') { if (typeof b.on === 'boolean') o.on = b.on; if ([1, 10, 60].includes(b.speed)) o.speed = b.speed; if (typeof b.mine === 'boolean') o.mine = b.mine; }
   return o;
 }
-/* the same permission rules as W3S.applyAction, checked against the leader's index */
-function allowed(o, idx) {
-  const boss = o.who === 'ct';
-  if (o.op === 'settings') return ['ct', 'gd'].includes(o.who);
-  if (o.op === 'people') return W.canPeople(o.who);
-  if (o.op === 'create') { const tm = W.TEAM[o.team]; return !!tm && (boss || (o.who === 'gd' && tm.owner === 'gd')); }
-  const t = idx && idx.t && idx.t[o.t]; if (!t) return 'bad_task';
-  const [assignee, reviewer, status] = t;
-  if (o.op === 'start' || o.op === 'submit') return boss || assignee === o.who;
-  if (o.op === 'approve' || o.op === 'rework') return status === 'review' ? boss || reviewer === o.who : 'bad_state';
-  return true; // comment, check: any member
+/* the rules of the page itself (W3S.policy) on the leader's short list, brought up to date with what is queued for that task. true or the reason */
+function allowed(o, idx, queued) {
+  if (['settings', 'people', 'create'].includes(o.op)) return W.policy(o, o.who) || true;
+  const r = idx && idx.t && idx.t[o.t]; if (!r) return 'bad_task'; let t = { assignee: r[0], reviewer: r[1], status: r[2], checklist: typeof r[3] === 'string' ? [...r[3]].map(c => ({ ok: c === '1' })) : null }; /* a list made by an older page has no steps */
+  for (const b of queued) if (t && !W.policy(b, b.who, t)) t = W.stepOf(b, t);
+  return t ? W.policy(o, o.who, t) || true : 'bad_task';
 }
 
 async function work(req, env, route) {
@@ -78,7 +76,7 @@ async function work(req, env, route) {
     if (!row) return json({ ok: false, error: 'no_schema' });
     const acts = await db.prepare('SELECT id, at, body FROM work_actions WHERE id > ? ORDER BY id LIMIT 300').bind(row.applied).all();
     const pending = '[' + acts.results.map(a => `{"id":${a.id},"at":${a.at},"b":${a.body}}`).join(',') + ']';
-    const head = `{"ok":true,"rev":${row.rev},"applied":${row.applied},"lead":${lead},"leader":${row.until > now},"now":${now},"updated":${row.updated},"pending":${pending}`;
+    const head = `{"ok":true,"rev":${row.rev},"applied":${row.applied},"lead":${lead},"leader":${row.until > now},"now":${now},"b":${W.BUILD},"updated":${row.updated},"pending":${pending}`;
     const rev = u.searchParams.has('rev') ? +u.searchParams.get('rev') : -1;
     if (rev === row.rev) return text(head + ',"same":true}');
     const b = await db.prepare('SELECT body FROM work_state WHERE id = 1').first();
@@ -89,10 +87,12 @@ async function work(req, env, route) {
     const t = await req.text(); if (t.length > MAX_ACT) return json({ ok: false, error: 'too_large' });
     let b; try { b = JSON.parse(t); } catch { return json({ ok: false, error: 'bad_json' }); }
     const o = b && typeof b === 'object' ? clean(b) : null; if (!o) return json({ ok: false, error: 'bad_action' });
-    const ix = await db.prepare('SELECT idx FROM work_state WHERE id = 1').first();
+    const [ix, q, dup] = (await db.batch([db.prepare('SELECT idx FROM work_state WHERE id = 1'), db.prepare("SELECT body FROM work_actions WHERE id > (SELECT applied FROM work_state WHERE id = 1) AND body ->> 't' = ? ORDER BY id LIMIT 100").bind(o.t || ''), db.prepare("SELECT id FROM work_actions WHERE body ->> 'n' = ?").bind(o.n || '')])).map((r, i) => i === 1 ? r.results : r.results[0]);
+    if (dup) return json({ ok: true, id: dup.id, again: true });
     let idx = null; try { idx = ix && ix.idx ? JSON.parse(ix.idx) : null; } catch {}
-    const ok = allowed(o, idx); if (ok !== true) return json({ ok: false, error: ok || 'forbidden' });
-    const r = await db.prepare('INSERT INTO work_actions (at, who, body) VALUES (?, ?, ?)').bind(now, o.who, JSON.stringify(o)).run();
+    const ok = allowed(o, idx, q.map(x => JSON.parse(x.body))); if (ok !== true) return json({ ok: false, error: ok });
+    const same = "SELECT id FROM work_actions WHERE body ->> 'n' = ?1", r = await db.prepare(`INSERT INTO work_actions (at, who, body) SELECT ?2, ?3, ?4 WHERE NOT EXISTS (${same})`).bind(o.n || '', now, o.who, JSON.stringify(o)).run();
+    if (!r.meta.changes) return json({ ok: true, id: (await db.prepare(same).bind(o.n).first()).id, again: true }); /* the first one arrived a moment ago */
     return json({ ok: true, id: r.meta.last_row_id });
   }
 
@@ -115,12 +115,13 @@ async function work(req, env, route) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     bind(env);
     const p = new URL(req.url).pathname;
     try {
       if (p.startsWith('/api/zalo/')) return await zaloHandler(req);
       if (p.startsWith('/api/work/')) return await work(req, env, p.slice(10).replace(/\/+$/, ''));
+      if (p.startsWith('/api/ops/')) return await ops(req, env, p.slice(9).replace(/\/+$/, ''), ctx);
       if (p === '/api/mcp' || p === '/api/mcp/') return await mcp(req, env, keyOk);
     } catch (e) {
       return json({ ok: false, error: 'server' }, 500);
@@ -130,6 +131,9 @@ export default {
   },
   async scheduled(event, env, ctx) {
     bind(env);
+    /* two timers, see wrangler.toml: the morning summary on people's phones, and everything that happens once an hour */
+    if (event.cron === '*/5 1 * * *') return ctx.waitUntil(morning(env, event.scheduledTime).catch(e => console.log('push_fail', String(e.message).slice(0, 80))));
+    ctx.waitUntil(prune(env).catch(() => {}));
     ctx.waitUntil(zaloDaily(new Request('https://cron.local/api/zalo/daily')));
   }
 };

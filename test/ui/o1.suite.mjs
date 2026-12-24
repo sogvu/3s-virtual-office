@@ -1,0 +1,31 @@
+/* The 3D office still starts and hands people over to the right place in 3S Work. */
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { a11, plant } from './fixture.mjs';
+import { video, W } from '../office.mjs';
+import { opsSite, signedIn } from './ops-site.mjs';
+
+export default async function ({ browser, serve, step, wait, shots }) {
+  const site = await serve(), { S, by } = a11(), p = await browser.page({ ctx: await browser.context(), init: plant(S, { '3s-work-hb': String(Date.now() + 9e6) }) }), txt = s => p.eval(`(document.querySelector(${JSON.stringify(s)})||{}).textContent||''`);
+  await p.goto(site.url + '/index.html');
+  await step('the 3D scene starts without an error', async () => { await p.until('window.__office&&window.workCard', 25000); await wait(1500); assert.ok(await p.eval("[...document.querySelectorAll('canvas')].some(c=>c.width>600)")); assert.deepEqual(p.errors, []); });
+  await step('the Work button says what it is and leads to Hôm nay', async () => { assert.match(await txt('#workL'), /3S Work/); assert.equal(await p.eval("document.querySelector('#workL').getAttribute('href')"), 'du-an.html'); await p.until("document.querySelector('#workN').textContent==='5 dự án'"); });
+  await step('a department card lists tasks that open that very task on its board (A3.1)', async () => {
+    await p.eval("workCard('gm')"); await p.until("document.querySelector('#wcard.on li a')"); const h = await p.eval(`[...document.querySelectorAll('#wcard li a')].map(a=>a.getAttribute('href'))`);
+    assert.ok(h.includes(`du-an.html#/kanban?team=gm&src=mau&task=${by.late.id}`), h.join('\n')); await p.shot(path.join(shots, 'a1-office-card.jpg'));
+    await p.eval(`document.querySelector('#wcard li a[href$="task=${by.late.id}"]').click()`); await p.until("document.querySelector('#drawer.on .code')", 12000); assert.match(await txt('#drawer .code'), new RegExp(by.late.code)); assert.equal(await p.eval("document.querySelector('[data-f=team]').value"), 'gm');
+  });
+  await step('a leader card says whose queue it opens', async () => { await p.goto(site.url + '/index.html'); await p.until('window.__office&&window.workCard', 25000); await p.eval("workCard('gd')"); await p.until("document.querySelector('#wcard.on .a a')"); assert.match(await txt('#wcard .a a'), /Gia Huy duyệt/); await p.eval("document.querySelector('#wcard .a a').click()"); await p.until("document.querySelector('.tlr')", 12000); assert.ok(await p.eval("document.querySelectorAll('.tlr[data-t]').length>=1")); assert.deepEqual(p.errors, []); });
+  await step('the Zalo panel shows the report as Zalo will draw it: bold headings, colour only where it means something, a hostile topic stays text', async () => {
+    await p.goto(site.url + '/index.html'); await p.until('window.__office&&window.__jr', 25000); await p.eval(`(()=>{const v=(n,s,t)=>window.__jr.vid({code:'VID-00'+n,team:'gm',topic:t,status:s,step:'Dựng',t0:Date.now()-6e5,t1:Date.now()});v(1,'Hoàn tất','<img src=x onerror=alert(1)> Top 10 mẹo');v(2,'Đã dừng','Đánh giá tay cầm');window.__jr.goal({goal:'Lập kế hoạch quý',active:false,stop:false,report:'• Kết luận: Mỗi nhóm một mục tiêu\\n• Tiếp theo: An theo dõi',summary:'',tasks:[{st:'done',who:1}]});document.querySelector('#zaloB').click()})()`);
+    await p.until("/Cần xem lại/.test(document.querySelector('#zPrev').textContent)"); const o = await p.eval(`(()=>{const e=document.querySelector('#zPrev'),q=[...e.querySelectorAll('span')].map(x=>({t:x.textContent,w:+getComputedStyle(x).fontWeight,s:parseFloat(getComputedStyle(x).fontSize),c:getComputedStyle(x).color}));return{img:e.querySelectorAll('img').length,wide:e.scrollWidth-e.clientWidth,text:e.textContent,q}})()`), of = t => o.q.find(x => x.t.startsWith(t));
+    assert.equal(o.img, 0); assert.ok(o.wide <= 0); assert.match(o.text, /2 việc đã xong, 1 việc cần xem lại\./); assert.match(o.text, /<img src=x onerror=alert\(1\)> Top 10 mẹo/); assert.ok(of('Báo cáo công việc ngày').w >= 700 && of('Báo cáo công việc ngày').s > of('Số liệu chính').s); assert.notEqual(of('Cần xem lại').c, of('Số liệu chính').c); assert.ok(!/\p{Extended_Pictographic}/u.test(o.text)); assert.deepEqual(p.errors, []); await wait(300); await p.shot(path.join(shots, 'o1-zalo-panel.jpg'));
+  });
+  await p.close();
+  await step('real operation in the 3D office: the same names, projects and queue as in Work; a colleague of another department sees nothing of it', async () => {
+    const live = await opsSite(serve, ['hc-0', 'gd', 'gm-0', 'gm-1', 'gm-2', 'kd-1']), O = live.O, id = await video(O, 'Dự án thật trong văn phòng'), t = await O.hand(id); O.db.raw.exec("UPDATE ops_meta SET n = n + 1 WHERE k = 'seq'; UPDATE ops_people SET name = 'Tên Đã Đổi', seq = (SELECT n FROM ops_meta WHERE k = 'seq') WHERE id = 'gm-1'");
+    const g = await signedIn(browser, live, 'gd'); assert.equal(await g.eval("W3S.PERSON['gm-1'].name"), 'Tên Đã Đổi'); await g.goto(live.url + '/index.html'); await g.until("window.__office&&window.workCard&&W3S.S.real&&W3S.S.projects.length===1", 25000); assert.equal(await g.eval("W3S.PERSON['gm-1'].name"), 'Tên Đã Đổi'); await g.until("document.querySelector('#workN').textContent==='1 dự án · thật'"); await g.eval("workCard('gm')"); await g.until("document.querySelector('#wcard.on li a')");
+    const h = await g.eval("document.querySelector('#wcard li a').getAttribute('href')"); assert.ok(h.includes(t.id), h); assert.doesNotMatch(await g.eval("document.querySelector('#wcard').textContent"), /Chuyến tàu đêm|Điểm \d/); await wait(500); await g.shot(path.join(shots, 'o1-real-card.jpg')); await g.eval("document.querySelector('#wcard li a').click()"); await g.until("document.querySelector('#drawer.on [data-dt]')", 12000); assert.match(await g.eval("document.querySelector('#drawer').innerText"), /Dự án thật trong văn phòng/); assert.deepEqual(g.errors, []); await g.close();
+    const k = await signedIn(browser, live, 'kd-1'); await k.goto(live.url + '/index.html'); await k.until("window.__office&&window.workCard&&W3S.S.real", 25000); await k.eval("workCard('gm')"); await wait(400); assert.equal(await k.eval('W3S.S.projects.length'), 0); assert.doesNotMatch(await k.eval('document.body.innerText'), /Dự án thật trong văn phòng/); assert.deepEqual(k.errors, []); await k.close();
+  }, 60000);
+}

@@ -1,19 +1,26 @@
 {
   "name": "3s-virtual-office",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "A living 3D virtual office with 300 animated staff, plus a Vietnamese work-management app. Vanilla JavaScript, Three.js and Cloudflare Workers.",
+  "description": "A living 3D virtual office with 300 animated staff, plus a Vietnamese work-management app with accounts, approvals and push notices. Vanilla JavaScript, Three.js and Cloudflare Workers.",
   "license": "MIT",
-  "keywords": ["threejs", "virtual-office", "3d", "webgl", "cloudflare-workers", "d1", "kanban", "task-management", "mcp", "zalo-bot", "vietnamese"],
+  "keywords": ["threejs", "virtual-office", "3d", "webgl", "cloudflare-workers", "d1", "kanban", "task-management", "mcp", "web-push", "passkeys", "zalo-bot", "vietnamese"],
   "engines": { "node": ">=22.19" },
   "scripts": {
     "dev": "wrangler dev",
-    "db:local": "wrangler d1 execute 3s-db --local --file worker/schema.sql",
-    "db:remote": "wrangler d1 execute 3s-db --remote --file worker/schema.sql",
+    "db:local": "wrangler d1 execute 3s-db --local --file worker/schema.sql && npm run db:ops:local",
+    "db:remote": "wrangler d1 execute 3s-db --remote --file worker/schema.sql && npm run db:ops:remote",
+    "db:ops:local": "wrangler d1 execute 3s-db --local --file worker/migrations/0001_ops.sql",
+    "db:ops:remote": "wrangler d1 execute 3s-db --remote --file worker/migrations/0001_ops.sql",
+    "db": "node scripts/ops-db.mjs",
     "deploy": "wrangler deploy",
     "check": "node scripts/check.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "test:ui": "node test/ui/run.mjs",
+    "test:worker": "node test/worker/run.mjs",
+    "test:perf": "node test/perf/run.mjs",
+    "test:perf:d1": "node test/perf/d1.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.176.0"

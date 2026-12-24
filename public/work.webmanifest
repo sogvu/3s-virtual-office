@@ -1,0 +1,18 @@
+{
+  "id": "3s-work",
+  "name": "3S Work",
+  "short_name": "3S Work",
+  "description": "Giao việc, nộp bản và duyệt công việc của 3S Group.",
+  "lang": "vi",
+  "start_url": "du-an.html?app=ops",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f8",
+  "theme_color": "#eef1f7",
+  "icons": [
+    { "src": "work-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "work-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "work-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

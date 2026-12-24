@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { shipped } from '../scripts/pack.mjs';
+import { d1 } from './d1.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -48,17 +50,17 @@ test('every task produces a complete document and every cover photo exists', () 
 });
 
 test('files listed in the service worker exist', () => {
-  const list = /const SHELL = \[([\s\S]*?)\]/.exec(read('public/sw.js'))[1].match(/'[^']+'/g).map(s => s.slice(1, -1));
-  for (const f of list) if (f !== '/') assert.ok(fs.existsSync(path.join(root, 'public', f)), f);
+  const { V, files } = shipped();
+  assert.match(V, /^3s-office-v\d+$/); assert.ok(files.length > 80);
+  for (const f of files) assert.ok(fs.existsSync(path.join(root, 'public', f)), f);
 });
 
 /* ---------- API ---------- */
 const KEY = 'test-only-company-code';
 const api = async () => {
-  const { W3S: W } = loadCore(), saved = [];
-  const DB = { prepare: () => ({
-    bind: (...a) => ({ run: async () => { saved.push(a); return { meta: { last_row_id: saved.length, changes: 1 } }; }, first: async () => null, all: async () => ({ results: [] }) }),
-    first: async () => ({ idx: JSON.stringify(W.index()) }) }) };
+  const { W3S: W } = loadCore(), DB = d1(); /* the real tables, in memory */
+  DB.raw.prepare('UPDATE work_state SET idx = ? WHERE id = 1').run(JSON.stringify(W.index()));
+  const saved = () => DB.raw.prepare('SELECT body FROM work_actions ORDER BY id').all().map(r => r.body);
   const worker = (await import('../worker/worker.mjs')).default;
   const call = async (body, key = KEY, env = { WORK_KEY: KEY, DB }) =>
     (await worker.fetch(new Request('http://localhost/api/work/act', { method: 'POST', headers: { 'x-work-key': key }, body: JSON.stringify(body) }), env)).json();
@@ -69,15 +71,15 @@ test('the API refuses a wrong company code and stays closed when none is set', a
   const { call, DB, saved } = await api(), act = { op: 'people', who: 'ct', list: [['cs-1', 'A', 'B']] };
   assert.equal((await call(act, 'wrong')).error, 'bad_key');
   assert.equal((await call(act, KEY, { DB })).error, 'no_work_key');
-  assert.equal(saved.length, 0);
+  assert.equal(saved().length, 0);
 });
 
 test('the API cleans what it accepts and refuses staff without permission', async () => {
   const { call, saved } = await api();
   assert.ok((await call({ op: 'people', who: 'ct', list: [['cs-1', 'A<b>', 'T'], ['nobody', 'x', 'y']] })).ok);
-  const stored = JSON.parse(saved[0][2]);
+  const stored = JSON.parse(saved()[0]);
   assert.equal(stored.list.length, 1);
-  assert.doesNotMatch(saved[0][2], /[<>]/);
+  assert.doesNotMatch(saved()[0], /[<>]/);
   assert.equal((await call({ op: 'people', who: 'cs-3', list: [['cs-1', 'A', 'T']] })).ok, false);
   assert.equal((await call({ op: 'drop_everything', who: 'ct' })).error, 'bad_action');
 });

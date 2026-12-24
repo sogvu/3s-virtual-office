@@ -124,14 +124,19 @@ const APPROVE = ['Tốt, chuyển bước tiếp nhé!','Ổn rồi, duyệt.','
 let S = null;
 const fresh = () => ({ v: 1, clock: Date.now(), seq: { p: 0, t: 0, f: 0 }, projects: [], tasks: [], feed: [], auto: { on: true, speed: 10, mine: false }, me: 'ct', nextProj: 0 });
 const LS = typeof localStorage !== 'undefined' ? localStorage : null;
-const save = () => { if (!LS) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full: trim feed */ S.feed = S.feed.slice(0, 150); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} } };
-const load = () => { if (!LS) return init(); try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) { S = s; applyNames(S.names); return S; } } catch (e) {} S = fresh(); seed(); save(); return S; };
+/* S.real = records of real work (trial area or server). The simulation never saves over them, runs them, trims them or invents for them */
+const save = () => { if (!LS || S.real || S.realAt) return; /* realAt = the shared company copy: it lives on the server and is never written over this computer's own copy */ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full: trim feed */ S.feed = S.feed.slice(0, 150); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} } };
+const load = () => { if (!LS) return init(); try { const raw = localStorage.getItem(KEY); let s = JSON.parse(raw || 'null'); if (s && s.realAt) { /* up to v21 the shared copy landed here: put it aside under its own name */ localStorage.removeItem(KEY); try { localStorage.setItem(KEY + '-chung-cu', raw); } catch (e) {} s = null; } if (s && s.v === 1) { S = s; applyNames(S.names); return S; } } catch (e) {} S = fresh(); seed(); save(); return S; };
 const reset = () => { const keep = S && S.names; S = fresh(); if (keep) S.names = keep; applyNames(S.names); seed(); save(); return S; };
 const init = () => { S = fresh(); applyNames(null); seed(); return S; };
 const use = s => { S = s; applyNames(S && S.names); return S; };
-const P = id => S.projects.find(p => p.id === id), T = id => S.tasks.find(t => t.id === id);
-const tasksOf = pid => S.tasks.filter(t => t.pid === pid);
-const stagesOf = p => TPL[p.tpl].stages;
+/* lookups by id go through an index that is rebuilt only when the list itself was replaced or grew */
+const finder = (key, of) => { let l = null, n = -1, m = null; return () => { const a = S[key]; if (a !== l || a.length !== n) { l = a; n = a.length; m = of(a); } return m; }; };
+const pIdx = finder('projects', a => new Map(a.map(p => [p.id, p]))), tIdx = finder('tasks', a => new Map(a.map(t => [t.id, t]))),
+  gIdx = finder('tasks', a => { const m = new Map(); for (const t of a) { const g = m.get(t.pid); g ? g.push(t) : m.set(t.pid, [t]); } return m; });
+const P = id => pIdx().get(id), T = id => tIdx().get(id);
+const tasksOf = pid => (gIdx().get(pid) || []).slice();
+const stagesOf = p => p.stages || (S && S.real && G.W3SRules && TPL[p.tpl] ? G.W3SRules.stagesOf(p.tpl) : TPL[p.tpl].stages); /* a project may carry its own agreed steps */
 const feed = (who, text, ref, kind) => { S.feed.unshift({ id: ++S.seq.f, at: S.clock, who, text, ref: ref || null, kind: kind || 'info' }); if (S.feed.length > 250) S.feed.length = 250; };
 const load_ = pid => S.tasks.filter(t => t.assignee === pid && t.status !== 'done').length;
 const chooseStaff = (team, role) => { let c = members(team, role); if (!c.length) c = members(team).filter(p => p.role !== 'lead'); c = c.slice().sort((a, b) => load_(a.id) - load_(b.id) || R() - .5); return c[0].id; };
@@ -157,6 +162,7 @@ function checklistFor(k) {
   return L[k] || ['Chuẩn bị','Thực hiện','Tự kiểm tra','Nộp thành phẩm'];
 }
 function createProject(o) {
+  if (S.real) return null;
   const team = TEAM[o.team], tpl = o.tpl || team.tpl, id = 'p' + (++S.seq.p);
   const p = { id, code: 'DA-' + String(S.seq.p).padStart(3, '0'), topic: o.topic, name: (TPL[tpl].icon || '') + ' ' + o.topic, tpl, team: team.id, owner: o.owner || team.owner, lead: team.lead,
     goal: o.goal || TPL[tpl].kpi, priority: o.priority || 'normal', status: 'plan', stage: -1, created: S.clock, due: o.due || S.clock + (o.days || 10) * DAY, done: null, plan: null, cur: null, result: null, seed: hashStr(id + o.topic), manual: !!o.manual, nonce: o.nonce ? String(o.nonce).slice(0, 16) : undefined };
@@ -168,60 +174,79 @@ function createProject(o) {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------------- actions (who = person id) ---------------- */
-function start(t, who) { if (!['new', 'rework'].includes(t.status)) return; if (t.status === 'rework') t.checklist.forEach(c => c.ok = false); t.status = 'doing'; t.started = t.started || S.clock; if (t.progress >= 100) t.progress = 60; t.hist.push({ at: S.clock, who, s: 'doing' });
+function start(t, who) { if (S.real) return; if (!['new', 'rework'].includes(t.status)) return; if (t.status === 'rework') t.checklist.forEach(c => c.ok = false); t.status = 'doing'; t.started = t.started || S.clock; if (t.progress >= 100) t.progress = 60; t.hist.push({ at: S.clock, who, s: 'doing' });
   feed(t.assignee, `bắt đầu làm <b>${esc(TPL_STAGE(t))}</b> · ${esc(P(t.pid).topic)}`, { t: t.id }, 'start'); }
 function submit(t, who) {
-  if (t.status !== 'doing') return; const p = P(t.pid); t.progress = 100; t.submitted = S.clock; t.out = { rev: t.rev, seed: hashStr(t.id + ':' + t.rev), at: S.clock }; t.checklist.forEach(c => c.ok = true);
+  if (S.real || t.status !== 'doing') return; const p = P(t.pid); t.progress = 100; t.submitted = S.clock; t.out = { rev: t.rev, seed: hashStr(t.id + ':' + t.rev), at: S.clock }; t.checklist.forEach(c => c.ok = true);
   if (t.k === 'plan') p.plan = stagesOf(p).map(s => chooseStaff(p.team, s.role));
   if (t.k === 'accept') { finishProject(p, t, who); return; }
   t.status = 'review'; t.next = S.clock + rnd(1, 4) * HOUR; t.hist.push({ at: S.clock, who, s: 'review' });
   feed(t.assignee, `nộp thành phẩm <b>${esc(TPL_STAGE(t))}</b>${t.rev ? ' (bản v' + (t.rev + 1) + ')' : ''} · chờ ${nm(t.reviewer)} duyệt`, { t: t.id }, 'submit');
 }
 function approve(t, who, note) {
-  if (t.status !== 'review') return; const p = P(t.pid); t.status = 'done'; t.done = S.clock; t.hist.push({ at: S.clock, who, s: 'done' });
+  if (S.real || t.status !== 'review') return; const p = P(t.pid); t.status = 'done'; t.done = S.clock; t.hist.push({ at: S.clock, who, s: 'done' });
   t.comments.push({ at: S.clock, who, text: note || pick(APPROVE) });
   feed(who, `duyệt <b>${esc(TPL_STAGE(t))}</b> của ${nm(t.assignee)} → chuyển bước tiếp`, { t: t.id }, 'approve');
   advance(p, t);
 }
 function rework(t, who, note) {
-  if (t.status !== 'review') return; t.status = 'rework'; t.rev++; t.progress = 55; t.next = S.clock + rnd(.5, 2) * HOUR; t.hist.push({ at: S.clock, who, s: 'rework' });
+  if (S.real || t.status !== 'review') return; t.status = 'rework'; t.rev++; t.progress = 55; t.next = S.clock + rnd(.5, 2) * HOUR; t.hist.push({ at: S.clock, who, s: 'rework' });
   const text = note || pick(REWORK); t.comments.push({ at: S.clock, who, text });
   feed(who, `yêu cầu sửa <b>${esc(TPL_STAGE(t))}</b>: “${esc(text)}”`, { t: t.id }, 'rework');
+}
+/* What a person may do in the simulation, the same answer for every way in: the page's buttons, drag and drop, the browser that folds the
+   queued actions, and the server, which only knows the short list made by index(). null = allowed, otherwise the reason. */
+function policy(b, who, t) {
+  if (b.op === 'settings') return ['ct', 'gd'].includes(who) ? null : 'forbidden'; if (b.op === 'people') return canPeople(who) ? null : 'forbidden';
+  if (b.op === 'create') { const tm = TEAM[b.team]; return !tm ? 'bad_team' : who === 'ct' || (who === 'gd' && tm.owner === 'gd') ? null : 'forbidden'; }
+  if (!t) return 'bad_task'; const boss = who === 'ct', mine = boss || t.assignee === who, ck = t.checklist;
+  switch (b.op) {
+    case 'comment': return null;
+    case 'start': return !mine ? 'forbidden' : ['new', 'rework'].includes(t.status) ? null : 'bad_state';
+    case 'check': { if (!mine) return 'forbidden'; if (t.status !== 'doing') return 'bad_state'; if (!ck) return null; const i = +b.i, f = ck.findIndex(c => !c.ok); if (!ck[i]) return 'bad_item'; return (b.ok ? i === f : i === (f < 0 ? ck.length : f) - 1) ? null : 'bad_order'; }
+    case 'submit': return !mine ? 'forbidden' : t.status !== 'doing' ? 'bad_state' : ck && ck.some(c => !c.ok) ? 'need_checklist' : null;
+    case 'approve': case 'rework': return !boss && t.reviewer !== who ? 'forbidden' : t.status !== 'review' ? 'bad_state' : b.op === 'rework' && !String(b.note || '').trim() ? 'need_reason' : null;
+  }
+  return 'bad_op';
+}
+/* the same step on a record of the short list, so the server also counts actions that are queued but not folded in yet */
+function stepOf(b, t) {
+  if (b.op === 'approve') return null; if (b.op === 'submit') return t.reviewer ? { ...t, status: 'review' } : null; if (b.op === 'rework') return { ...t, status: 'rework' };
+  if (b.op === 'start') return { ...t, status: 'doing', checklist: t.checklist && t.status === 'rework' ? t.checklist.map(() => ({ ok: false })) : t.checklist };
+  if (b.op === 'check' && t.checklist) return { ...t, checklist: t.checklist.map((c, i) => i === +b.i ? { ok: !!b.ok } : c) }; return t;
 }
 /* One shared-mode action, re-checked against the real state. Used by the browser that runs the company clock.
    Returns null when applied, or an error code. */
 function applyAction(b) {
   const str = (v, n) => String(v ?? '').trim().slice(0, n), who = str(b && b.who, 12);
-  if (!PERSON[who]) return 'bad_who';
+  if (S.real) return 'bad_op'; if (!PERSON[who]) return 'bad_who';
+  const no = policy(b, who, T(str(b.t, 16))); if (no) return no;
   if (b.op === 'settings') {
-    if (!['ct', 'gd'].includes(who)) return 'forbidden';
     if (typeof b.on === 'boolean') S.auto.on = b.on;
     if ([1, 10, 60].includes(b.speed)) S.auto.speed = b.speed;
     if (typeof b.mine === 'boolean') S.auto.mine = b.mine;
     return null;
   }
   if (b.op === 'create') {
-    const team = TEAM[str(b.team, 8)]; if (!team) return 'bad_team';
-    if (!(who === 'ct' || (who === 'gd' && team.owner === 'gd'))) return 'forbidden';
+    const team = TEAM[str(b.team, 8)];
     const topic = str(b.topic, 120); if (!topic) return 'bad_topic';
     if (b.nonce && S.projects.some(p => p.nonce === b.nonce)) return null;
     createProject({ team: team.id, topic, days: Math.max(2, Math.min(60, Math.round(+b.days || 10))), priority: b.priority === 'high' ? 'high' : 'normal', goal: str(b.goal, 200) || undefined, owner: who, manual: true, nonce: b.nonce });
     return null;
   }
-  if (b.op === 'people') { if (!canPeople(who)) return 'forbidden'; if (!Array.isArray(b.list)) return 'bad_action'; setPeople(b.list.filter(Array.isArray)); return null; }
-  const t = T(str(b.t, 16)); if (!t) return 'bad_task';
-  const boss = who === 'ct';
+  if (b.op === 'people') { if (!Array.isArray(b.list)) return 'bad_action'; setPeople(b.list.filter(Array.isArray)); return null; }
+  const t = T(str(b.t, 16));
   switch (b.op) {
-    case 'start': if (!['new', 'rework'].includes(t.status)) return 'bad_state'; if (t.assignee !== who && !boss) return 'forbidden'; start(t, who); return null;
-    case 'submit': if (!['new', 'rework', 'doing'].includes(t.status)) return 'bad_state'; if (t.assignee !== who && !boss) return 'forbidden'; if (t.status !== 'doing') start(t, who); submit(t, who); return null;
-    case 'approve': case 'rework': if (t.status !== 'review') return 'bad_state'; if (t.reviewer !== who && !boss) return 'forbidden'; (b.op === 'approve' ? approve : rework)(t, who, str(b.note, 300) || undefined); return null;
+    case 'start': start(t, who); return null;
+    case 'submit': submit(t, who); return null;
+    case 'approve': case 'rework': (b.op === 'approve' ? approve : rework)(t, who, str(b.note, 300) || undefined); return null;
     case 'comment': { const text = str(b.text, 500); if (!text) return 'bad_text'; comment(t, who, text); return null; }
-    case 'check': { const c = t.checklist[+b.i]; if (!c) return 'bad_item'; c.ok = !!b.ok; return null; }
+    case 'check': t.checklist[+b.i].ok = !!b.ok; return null;
   }
   return 'bad_op';
 }
 /* compact who-may-do-what list the server uses to refuse actions without reading the whole state */
-const index = () => { const o = {}; for (const t of S.tasks) if (t.status !== 'done') o[t.id] = [t.assignee, t.reviewer, t.status]; return { t: o }; };
+const index = () => { const o = {}; for (const t of S.tasks) if (t.status !== 'done') o[t.id] = [t.assignee, t.reviewer, t.status, t.checklist.map(c => c.ok ? 1 : 0).join('')]; return { t: o }; };
 function comment(t, who, text) { t.comments.push({ at: S.clock, who, text }); feed(who, `bình luận ở <b>${esc(TPL_STAGE(t))}</b>: “${esc(text)}”`, { t: t.id }, 'comment'); }
 function advance(p, t) {
   if (t.k === 'plan') { p.status = 'run'; p.stage = 0; feed(p.lead, `phân công xong, dự án <b>${esc(p.topic)}</b> bắt đầu chạy`, { p: p.id }, 'run'); newTask(p, 0); return; }
@@ -235,10 +260,11 @@ function finishProject(p, t, who) {
   p.status = 'done'; p.done = S.clock; p.result = { score: Math.round(78 + r() * 20 - late * 3), late, reworks: ts.reduce((a, x) => a + x.rev, 0), kpi: Math.round(85 + r() * 40) };
   feed(who, `nghiệm thu dự án <b>${esc(p.topic)}</b> · đạt ${p.result.kpi}% KPI`, { p: p.id }, 'done');
 }
-const TPL_STAGE = t => t.k === 'plan' ? 'Lập kế hoạch' : t.k === 'accept' ? 'Nghiệm thu' : stagesOf(P(t.pid))[t.stage].name;
+const TPL_STAGE = t => t.name ? t.name : t.k === 'plan' ? 'Lập kế hoạch' : t.k === 'accept' ? 'Nghiệm thu' : stagesOf(P(t.pid))[t.stage].name;
 
 /* ---------------- simulation: everyone works on their own; "me" waits for the user unless auto.mine ---------------- */
 function step(dtMs) {
+  if (S.real) return;
   S.clock += dtMs; const h = dtMs / HOUR, me = S.me, mine = S.auto.mine, hold = (who, t) => { if (mine) return false; const p = P(t.pid) || {}; return p.manual && (who === me || who === p.owner); };
   for (const t of S.tasks) {
     if (t.status === 'done') continue;
@@ -252,7 +278,7 @@ function step(dtMs) {
   prune();
 }
 /* keep storage small: only the 60 most recent finished projects are kept */
-function prune() { const d = S.projects.filter(p => p.status === 'done'); if (d.length <= 66) return; const drop = new Set(d.sort((a, b) => a.done - b.done).slice(0, d.length - 60).map(p => p.id));
+function prune() { if (S.real) return; const d = S.projects.filter(p => p.status === 'done'); if (d.length <= 66) return; const drop = new Set(d.sort((a, b) => a.done - b.done).slice(0, d.length - 60).map(p => p.id));
   S.projects = S.projects.filter(p => !drop.has(p.id)); S.tasks = S.tasks.filter(t => !drop.has(t.pid)); }
 function seed() {
   R = rng(20261217); S.clock = Date.now() - 21 * DAY; S.nextProj = S.clock; S.auto.mine = true;
@@ -260,7 +286,7 @@ function seed() {
   S.auto.mine = false; S.clock = Date.now(); R = Math.random;
 }
 /* real-time driver: speed × 2 virtual minutes per real second */
-function tick(dtReal) { if (!S.auto.on) { S.clock += dtReal; return; } let v = dtReal * S.auto.speed * 120; while (v > 0) { const d = Math.min(v, HOUR / 4); step(d); v -= d; } }
+function tick(dtReal) { if (S.real) return; if (!S.auto.on) { S.clock += dtReal; return; } let v = dtReal * S.auto.speed * 120; while (v > 0) { const d = Math.min(v, HOUR / 4); step(d); v -= d; } }
 
 /* ---------------- stats for dashboards and the 3D office ---------------- */
 function teamStats(team) {
@@ -276,8 +302,9 @@ function health(p) {
   const timeUse = (S.clock - p.created) / Math.max(1, p.due - p.created), prog = progress(p) / 100;
   return Math.max(20, Math.min(99, Math.round(92 - late * 9 - rw * 3 - Math.max(0, timeUse - prog) * 40)));
 }
-function progress(p) { if (p.status === 'done') return 100; const n = stagesOf(p).length + 2, cur = T(p.cur); let k = p.stage < 0 ? 0 : p.stage + 1; return Math.round((k + (cur ? cur.progress / 100 : 0)) / n * 100); }
+function progress(p) { if (p.status === 'done') return 100; if (p.kind === 'quick') return Math.round((T(p.cur) || { progress: 0 }).progress); const n = stagesOf(p).length + 2, cur = T(p.cur); let k = p.stage < 0 ? 0 : p.stage + 1; return Math.round((k + (cur ? cur.progress / 100 : 0)) / n * 100); }
 
-G.W3S = { KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
+/* one number for the whole release, the same as in sw.js: a page and a server of different releases notice it */
+G.W3S = { BUILD: 27, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
   get S() { return S; }, load, save, reset, init, use, prune, applyAction, index, P, T, tasksOf, stagesOf, createProject, start, submit, approve, rework, comment, step, tick, teamStats, health, progress, stageName: TPL_STAGE, nm };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,4 +1,4 @@
--- 3S on Cloudflare D1. Run once: wrangler d1 execute 3s-db --remote --file cloudflare/schema.sql
+-- 3S on Cloudflare D1. Run once: wrangler d1 execute 3s-db --remote --file worker/schema.sql
 -- Shared company data: one row holds the whole state as text; actions queue up until the browser running the clock folds them in.
 CREATE TABLE IF NOT EXISTS work_state (
   id INTEGER PRIMARY KEY CHECK (id = 1),

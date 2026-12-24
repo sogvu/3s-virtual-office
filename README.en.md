@@ -61,11 +61,11 @@
 
 ### 3S Work
 
-<img src="docs/images/work-overview.webp" alt="3S Work overview page" width="100%">
+<img src="docs/images/work-today.webp" alt="The Today page of 3S Work" width="100%">
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/work-kanban.webp" alt="Kanban board with five status columns"><br><b>Kanban, list, deadlines, workload</b><br>One set of data, several ways to see it.</td>
+    <td width="50%" valign="top"><img src="docs/images/work-kanban.webp" alt="Kanban board with status columns"><br><b>Kanban, list, deadlines, workload</b><br>One set of data, several ways to see it.</td>
     <td width="50%" valign="top"><img src="docs/images/work-project.webp" alt="Project page showing workflow steps"><br><b>Complete workflows</b><br>Assign, start, submit, approve or send back, then sign off. Seven templates included.</td>
   </tr>
   <tr>
@@ -74,12 +74,26 @@
   </tr>
 </table>
 
+### Real operation
+
+<img src="docs/images/work-phone.webp" alt="Four phone screens: notices on the lock screen, the Today page, steps for iPhone, choosing kinds of notices" width="100%">
+
+Put it on your own server and the whole company can use it for real work:
+
+- **One account per person**, signed in with a fingerprint, face or device PIN. There are no passwords.
+- **The server checks every command.** People see only their own part, and nobody approves their own work.
+- **Notices on phones and computers** for new tasks, work waiting for approval and work sent back. Free, with no outside service.
+- **Invite a whole department at once** with private links or printed cards with QR codes.
+
+See the [guide to real operation](docs/van-hanh-that.md) (in Vietnamese).
+
 Also included:
 
 - **Staff directory:** edit people one by one or paste a whole list from Excel. New names show up in the 3D office.
 - **Internal chat** for the company, teams and projects.
-- **MCP server** with 8 tools, so AI assistants can read tasks and post messages.
+- **MCP server** with 8 tools, so AI assistants can read tasks and post messages. For real work they can only read.
 - **Zalo bot** that sends a daily work summary.
+- **Practice space** to try assigning, submitting and approving without affecting anyone.
 
 ## Run it locally
 
@@ -96,7 +110,7 @@ npm run dev
 
 Open the address printed by the last command, usually `http://localhost:8787`. The 3D office is at `/` and 3S Work is at `/du-an.html`.
 
-When 3S Work asks for a company code, choose **Dùng dữ liệu riêng máy này** ("use this computer's own data") to try it right away. To try shared data, enter the `WORK_KEY` value from `.dev.vars`.
+When 3S Work asks for a company code, choose **Dùng dữ liệu riêng máy này** ("use this computer's own data") to try it right away. To try shared data, enter the `WORK_KEY` value from `.dev.vars`. To try real operation, switch modes at the bottom left (**Vận hành thật**) and create the administrator with the `OPS_SETUP_KEY` value.
 
 **Good things to try first**
 
@@ -108,7 +122,7 @@ When 3S Work asks for a company code, choose **Dùng dữ liệu riêng máy nà
 | Go for a walk | Click **Dạo phố**, move with `W` `A` `S` `D`, press `E` to get in a car and `Esc` to leave |
 
 > [!TIP]
-> Only want to look around? Open the [live demo](https://sogvu.github.io/3s-virtual-office/). The `public/` folder also works on any static web host. Shared data, MCP and the Zalo bot need the Worker, so they are off in both cases.
+> Only want to look around? Open the [live demo](https://sogvu.github.io/3s-virtual-office/). The `public/` folder also works on any static web host. Real operation, shared data, MCP and the Zalo bot need the Worker, so they are off in both cases.
 
 ## Deploy
 
@@ -125,14 +139,18 @@ The project runs on the Cloudflare Workers free plan.
    npm run db:remote
    npm run deploy
    ```
-4. Set the company code. Use a long random string:
+4. Set the setup key, a random string of at least 16 characters:
    ```bash
-   npx wrangler secret put WORK_KEY
+   npx wrangler secret put OPS_SETUP_KEY
    ```
+5. Open 3S Work, switch to **Vận hành thật** ("real operation"), create the first administrator with that key, then [invite everyone](docs/van-hanh-that.md#mời-một-phòng).
+
+Upgrading from 1.0? Follow [the upgrade steps](docs/co-so-du-lieu.md#nâng-cấp-từ-bản-10); there is no need to start over.
 
 | Secret | Required | Used for |
 |---|---|---|
-| `WORK_KEY` | For shared data | Company code for 3S Work, chat and MCP |
+| `OPS_SETUP_KEY` | For real operation | Creates the first administrator. Delete it afterwards |
+| `WORK_KEY` | For the shared simulation | One code for the whole company to watch the simulation |
 | `ZALO_BOT_TOKEN` | No | Token of your Zalo bot |
 | `ZALO_ADMIN_KEY` | No | Admin password for the Zalo panel, at least 8 characters |
 
@@ -148,12 +166,15 @@ flowchart LR
     K --- C
   end
   subgraph W[Cloudflare Worker]
-    A["/api/work<br>shared data, chat"]
+    R["/api/ops<br>real operation"]
+    A["/api/work<br>shared simulation"]
     M["/api/mcp<br>tools for AI"]
     Z["/api/zalo<br>Zalo bot"]
   end
   D[(D1)]
+  B <--> R
   B <--> A
+  R --- D
   A --- D
   M --- D
   Z --- D
@@ -169,8 +190,11 @@ public/            The website, no build step
   office-decor.js    38 themed corners, Christmas and Tết decorations
   office-screens.js  Apps shown on the monitors
   du-an.html         3S Work interface
-  work-core.js       Company structure, workflows, permissions
+  work-core.js       Company structure, workflow templates, simulation
+  work-rules.js      Rules for assigning and approving, shared with the server
+  work-ops.js        Sends commands and receives changes in real operation
   work-ui.js         3S Work pages
+  sw.js              Works offline, shows notices
 worker/            API, MCP server, Zalo bot, database schema
 test/  scripts/    Automated checks
 docs/              Documentation and pictures
@@ -182,7 +206,8 @@ docs/              Documentation and pictures
 
 - **The data is sample data.** Staff names, projects, revenue and reports are there for illustration.
 - **AI agents run in simulation.** Their plans and results are sample text. The code only calls the real Claude when the page is opened inside claude.ai.
-- **There are no personal accounts yet.** Anyone with the company code can pick any role, including the chairman. Read [SECURITY.md](SECURITY.md) before using it with real data.
+- **Keep real data in real operation only.** In the shared simulation, anyone with the company code can pick any role, including the chairman. Read [SECURITY.md](SECURITY.md) first.
+- **Not yet tried on real phones.** Sign-in and notices have been tested in Chrome on a Mac.
 - **The interface is in Vietnamese only.**
 
 ## Documentation
@@ -191,6 +216,9 @@ Most guides are in Vietnamese.
 
 | Guide | What it covers |
 |---|---|
+| [Real operation](docs/van-hanh-that.md) | First setup, roles, inviting people, notices, limits |
+| [Database](docs/co-so-du-lieu.md) | Upgrading, backups, going back |
+| [Changelog](CHANGELOG.md) | What is new in each version |
 | [Architecture and customizing](docs/architecture.md) | Data sync, API, connecting over MCP, adapting it to your company |
 | [Zalo bot](docs/zalo-bot.md) | Creating the bot, connecting it, commands |
 | [Security](SECURITY.md) | Current limits, how to report a vulnerability |

@@ -1,0 +1,30 @@
+# Thay đổi
+
+## 1.1.0 (24/12/2026)
+
+Đang dùng bản 1.0 với dữ liệu trên máy chủ thì đọc [cách nâng cấp](docs/co-so-du-lieu.md#nâng-cấp-từ-bản-10) trước.
+
+**Vận hành thật**
+- Mỗi người một tài khoản, đăng nhập bằng khóa truy cập (vân tay, khuôn mặt hoặc mã PIN của máy). Không có mật khẩu.
+- Máy chủ kiểm tra quyền, trạng thái và phiên bản của từng lệnh. Mất mạng thì lệnh nằm trong hàng chờ, gửi lại không bị trùng.
+- Giao, nộp, duyệt hoặc trả sửa, nghiệm thu, có đủ lịch sử bản nộp và quyết định.
+- Mời cả phòng một lần bằng liên kết riêng hoặc phiếu in có mã QR.
+- Trợ lý AI đọc được công việc thật qua MCP bằng mã riêng, chỉ đọc, có hạn dùng.
+
+**Thông báo trên điện thoại và máy tính**
+- Báo khi có việc mới, bản chờ duyệt, việc bị trả lại, bình luận, tin nhắn riêng. Tóm tắt lúc 8 giờ sáng.
+- Miễn phí, không cần dịch vụ ngoài. Nội dung công việc không đi qua Google, Apple, Microsoft hay Mozilla.
+
+**3S Work**
+- Trang **Hôm nay**: việc cần xử lý, việc trễ ở trên cùng.
+- Chế độ **Thử quy trình** để tập mà không ảnh hưởng ai.
+- Bố cục mới cho máy tính, máy tính bảng và điện thoại.
+
+**Khác**
+- Tin nhắn của bot Zalo trình bày lại bằng chữ đậm, cỡ chữ và màu.
+- Bản cập nhật cài trọn bộ, không trộn tệp của hai phiên bản. Mở được khi mất mạng.
+- Thêm kiểm thử giao diện (`npm run test:ui`) và kiểm thử trên máy chủ Cloudflare chạy cục bộ (`npm run test:worker`).
+
+## 1.0.0 (23/12/2026)
+
+Bản mở mã đầu tiên: văn phòng 3D 20 tầng, 300 nhân vật, 3S Work, máy chủ MCP và bot Zalo.

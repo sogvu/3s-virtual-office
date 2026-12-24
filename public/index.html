@@ -269,7 +269,7 @@ body{-webkit-font-smoothing:antialiased}
 @media(max-width:680px){.frm,.frm2{grid-template-columns:minmax(0,1fr)}.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}.rl span{display:none}}
 .zgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:14px}
 .zgrid h4{margin:0 0 8px;font:700 13px 'Chakra Petch',sans-serif}
-.zout{max-height:46vh;font-size:12.5px}
+.zout{max-height:46vh;font-size:13px;line-height:1.55}.z-b{font-weight:700}.z-f_13{font-size:.88em;color:#64748b}.z-f_18{font-size:1.15em}.z-f_20{font-size:1.32em}.z-c_db342e{color:#c02a25}.z-c_15a85f{color:#0f7a45}
 .zstat{display:grid;gap:6px}.zr{display:grid;grid-template-columns:20px 96px 1fr;gap:6px;align-items:start;font-size:12.5px}
 .zr b{font-weight:600}.zr span:last-child{color:var(--mute);overflow-wrap:anywhere}
 .zi{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#e5e7eb;color:#374151}
@@ -352,7 +352,7 @@ body.lean .toasts{top:74px}
 body>.flr{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;align-items:stretch;gap:3px;padding:7px;border-radius:14px;background:rgba(24,38,59,.92);box-shadow:0 10px 26px -10px rgba(15,30,50,.6);max-height:calc(100vh - 170px);overflow:auto;flex-wrap:nowrap}
 body>.flr b{color:#a9e6e2;padding:4px 8px}body>.flr button{align-items:flex-start;color:#fff;padding:6px 10px}body>.flr button small{color:#9fb4c6}body>.flr button:hover{background:rgba(255,255,255,.1)}
 body>.flr button[aria-pressed="true"]{background:#08685c;color:#fff}body>.flr button[aria-pressed="true"] small{color:#c9f3ec}}
-@media(min-width:1101px){.find{position:fixed;left:236px;top:14px;z-index:7;width:250px}body:not(.lean) .find,body.tv .find{display:none}body.lean .people{top:76px;bottom:84px}
+@media(min-width:1101px){.find{position:fixed;left:236px;top:14px;z-index:7;width:250px}body:not(.lean) .find,body.tv .find{display:none}body.lean .people{top:76px;bottom:84px}body.lean .brand p{display:none}
 body>.flr button{flex-direction:row;align-items:baseline;gap:7px;padding:2px 9px;font-size:12px;line-height:1.35}body>.flr button[data-g] small{display:none}body>.flr button small{font-size:10.5px}body>.flr{gap:1px;top:calc(50% + 4px);max-height:calc(100vh - 172px);scrollbar-width:thin}}
 @media(max-width:1340px) and (min-width:1101px){.find{width:190px}}
 .find input{width:100%;box-sizing:border-box;border:1px solid rgba(24,38,59,.14);border-radius:12px;padding:11px 13px;font:600 13px 'Be Vietnam Pro',sans-serif;background:rgba(255,255,255,.94);color:#18263b;box-shadow:0 8px 20px -12px rgba(15,30,50,.6)}.find input:focus{outline:2px solid #08685c}
@@ -375,7 +375,7 @@ body.roam .flr{display:none!important}
 </div>
 <div class="find" id="find"><input type="search" id="findI" placeholder="🔍 Tìm nhân viên…" title="Gõ tên, chức vụ, phòng hoặc tầng, không cần dấu" aria-label="Tìm nhân viên" autocomplete="off"><div class="fr" id="findR" role="listbox"></div></div>
 <div class="acts card">
-  <a class="b pri" id="workL" href="du-an.html" title="Giao dự án, Kanban, duyệt thành phẩm theo quy trình">📋 Dự án <em id="workN"></em></a><button class="b pri" id="roamB" title="Tự đi bộ và lái xe trong thành phố (cần bàn phím)">🎮 Dạo phố</button><button class="b" id="leanB" aria-pressed="false" title="Hiện hoặc ẩn các bảng danh sách, sơ đồ, giao việc">☰ Hiện bảng</button><button class="b" id="bizB">Nghiệp vụ</button><button class="b" id="dirB">Nhân sự</button><button class="b" id="nameB">Tên: gần</button><button class="b" id="nightB" aria-pressed="false" title="Đổi thời điểm: ngày → hoàng hôn → đêm">☀ Ngày</button><button class="b" id="wxB" aria-pressed="false" title="Bật/tắt trời mưa">🌤 Nắng</button>
+  <a class="b pri" id="workL" href="du-an.html" title="Mở 3S Work: việc hôm nay, giao dự án, duyệt thành phẩm">3S Work <em id="workN"></em></a><button class="b pri" id="roamB" title="Tự đi bộ và lái xe trong thành phố (cần bàn phím)">🎮 Dạo phố</button><button class="b" id="leanB" aria-pressed="false" title="Hiện hoặc ẩn các bảng danh sách, sơ đồ, giao việc">☰ Hiện bảng</button><button class="b" id="bizB">Nghiệp vụ</button><button class="b" id="dirB">Nhân sự</button><button class="b" id="nameB">Tên: gần</button><button class="b" id="nightB" aria-pressed="false" title="Đổi thời điểm: ngày → hoàng hôn → đêm">☀ Ngày</button><button class="b" id="wxB" aria-pressed="false" title="Bật/tắt trời mưa">🌤 Nắng</button>
   <button class="b" id="gfxB" aria-pressed="false" title="Tự động: máy yếu sẽ tự giảm để luôn mượt. Bấm để chọn Cao hoặc Nhẹ">✦ Đồ họa: Tự động</button><button class="b" id="seaB" title="Trang trí theo mùa. Tự động: Noel từ 1/12 đến 3/1, Tết từ 25 ngày trước đến 12 ngày sau mùng Một">🎄 Lễ hội</button><button class="b" id="tourB" aria-pressed="false">▶ Tham quan</button><button class="b" id="tvB" aria-pressed="false" title="Chế độ trình chiếu cho TV ở sảnh: toàn màn hình, tự tham quan, số liệu 3S Work trực tiếp (Esc để thoát)">📺 Trình chiếu</button><span class="views" style="display:contents"><button class="b" data-v="overview" aria-pressed="true">Thành phố</button><button class="b" data-v="tower" aria-pressed="false">3S Tower</button><button class="b" data-v="glass" aria-pressed="false" title="Nhìn xuyên kính 3S Tower thấy nhân viên các tầng">🔍 Xuyên kính</button><button class="b" data-v="lift" aria-pressed="false" title="Thang máy kính lộ thiên: nhân viên đổi tầng đi bằng cabin kính">🛗 Thang kính</button><button class="b" data-v="lobby" aria-pressed="false" title="Sảnh chính tầng trệt: lễ tân, cổng an ninh, cửa kính tự động">🛎 Sảnh lễ tân</button><button class="b" data-v="cafe" aria-pressed="false" title="Tầng trệt 3S Tower: 3S Café">☕ 3S Café</button><button class="b" data-v="park2" aria-pressed="false" title="Lối xuống hầm gửi xe B1–B2">🅿 Hầm xe</button><button class="b" data-v="park" aria-pressed="false">Công viên</button><button class="b" data-v="campus" aria-pressed="false">Quảng trường</button><button class="b" data-v="media" aria-pressed="false" title="Xem tầng 10 · 3S Media">Tầng Media</button><button class="b" data-v="group" aria-pressed="false" title="Xem tầng 17 · Chủ tịch">Tầng Chủ tịch</button><button class="b" data-v="top" aria-pressed="false">Trên xuống</button></span>
 </div>
 
@@ -386,7 +386,7 @@ body.roam .flr{display:none!important}
 
 <section class="dock card" id="dock">
   <div class="dh"><h2>Điều phối liên phòng ban</h2>
-    <button class="b pri" id="agB" aria-haspopup="dialog">🤖 AI Agent</button><button class="b on" id="autoB" aria-pressed="true">Tự động: BẬT</button><button class="b" id="repB">Báo cáo tháng</button><button class="b" id="zaloB" aria-haspopup="dialog" title="Bot Zalo gửi tóm tắt công việc mỗi ngày">📲 Zalo</button><button class="b" id="instB" hidden title="Cài 3S Office như một ứng dụng">⬇ Cài app</button><button class="b" id="resetB">Đặt lại</button><button class="b" id="bigB">Mở rộng</button></div>
+    <button class="b pri" id="agB" aria-haspopup="dialog">🤖 AI Agent</button><button class="b on" id="autoB" aria-pressed="true">Tự động: BẬT</button><button class="b" id="repB">Báo cáo tháng</button><button class="b" id="zaloB" aria-haspopup="dialog" title="Bot Zalo gửi báo cáo công việc mỗi ngày">📲 Zalo</button><button class="b" id="instB" hidden title="Cài 3S Office như một ứng dụng">⬇ Cài app</button><button class="b" id="resetB">Đặt lại</button><button class="b" id="bigB">Mở rộng</button></div>
   <div class="feed" id="feed"></div>
   <form class="frm" id="jobF">
     <select id="team" aria-label="Nhóm sản xuất"></select>
@@ -432,10 +432,10 @@ body.roam .flr{display:none!important}
 </div></div>
 
 <div class="modal" id="zm" role="dialog" aria-modal="true" aria-labelledby="zT"><div class="mb card zmb">
-  <div class="mh"><div><h3 id="zT">📲 Zalo Bot · tóm tắt công việc hằng ngày</h3><p>Văn phòng tự ghi nhật ký công việc trong ngày (video, mục tiêu AI Agent, báo cáo tháng). Bot Zalo gửi bản tóm tắt cho bạn lúc <b id="zHour">18:00</b> mỗi ngày.</p></div><button class="b" id="zX">Đóng</button></div>
+  <div class="mh"><div><h3 id="zT">📲 Bot Zalo · báo cáo công việc hằng ngày</h3><p>Văn phòng tự ghi nhật ký công việc trong ngày (video, mục tiêu AI Agent, báo cáo tháng). Bot Zalo gửi báo cáo cho bạn lúc <b id="zHour">18:00</b> mỗi ngày.</p></div><button class="b" id="zX">Đóng</button></div>
   <div class="zgrid">
     <section><h4>Nội dung sẽ gửi hôm nay</h4><div class="out zout" id="zPrev"></div><p class="hint" id="zLen" style="padding:4px 2px 0"></p>
-      <div class="agrow" style="margin-top:6px"><button class="b pri" type="button" id="zSend">📨 Gửi ngay qua Zalo</button><button class="b" type="button" id="zCopy">Sao chép</button><button class="b" type="button" id="zProd" title="Gửi link sản phẩm, cách cài app và bản tải về qua Zalo">📦 Gửi sản phẩm qua Zalo</button></div>
+      <div class="agrow" style="margin-top:6px"><button class="b pri" type="button" id="zSend">📨 Gửi ngay qua Zalo</button><button class="b" type="button" id="zCopy">Sao chép</button><button class="b" type="button" id="zProd" title="Gửi link văn phòng 3D, 3S Work và cách cài ứng dụng qua Zalo">📦 Gửi sản phẩm qua Zalo</button></div>
       <p class="hint zmsg" id="zMsg" role="status" aria-live="polite"></p></section>
     <section><h4>Kết nối</h4><div id="zStat" class="zstat"></div>
       <form id="zKeyF" class="zkf"><label for="zKey" class="hint" style="display:block;padding:10px 0 4px">Mã quản trị (giá trị ZALO_ADMIN_KEY bạn đặt trên máy chủ Cloudflare)</label>
@@ -462,11 +462,11 @@ body.roam .flr{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="office-art.js"></script>
-<script src="office-iso.js"></script>
-<script src="office-decor.js"></script>
-<script src="work-core.js"></script>
-<script src="office-screens.js"></script>
+<script src="office-art.js?v=27"></script>
+<script src="office-iso.js?v=27"></script>
+<script src="office-decor.js?v=27"></script>
+<script src="work-core.js?v=27"></script>
+<script src="office-screens.js?v=27"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -2423,11 +2423,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(agOpen)closeAg()
 {
 const ZK='3s-journal-',SES=Date.now().toString(36),KEYK='3s-zalo-key',API='/api/zalo';
 let dev='';try{dev=localStorage.getItem('3s-dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,10);localStorage.setItem('3s-dev',dev)}}catch(e){dev='t'+SES}
-/* Builds the daily work summary text sent to Zalo (plain text, at most 2000 characters).
-   The same code is inlined into index.html for the in-app preview, so keep it dependency-free. */
+/* Builds the messages the Zalo bot sends: plain text (at most 2000 characters) plus the style runs Zalo draws (bold, size, colour).
+   The styles travel beside the text (text_styles), so a topic that contains * or < can never break the layout, and a client that
+   ignores them still shows a clean message. The same code is inlined into index.html for the in-app preview (a test compares the
+   two copies), so keep it dependency-free. */
 const ZALO_MAX = 2000;
 const DOW = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-const ICON = { 'Hoàn tất': '✅', 'Đang chạy': '⏳', 'Đã dừng': '⛔', done: '✅', run: '⏳', stop: '⛔' };
 
 function vnDate(d = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -2436,7 +2437,14 @@ function vnHour(d = new Date()) {
   return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', hourCycle: 'h23' }).format(d));
 }
 const hm = ms => new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
-const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+/* shorten at a word, never in the middle of one */
+const cut = (s, n) => {
+  s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s;
+  const t = s.slice(0, n - 1), i = t.lastIndexOf(' ');
+  return (i > n * 0.6 ? t.slice(0, i) : t).replace(/[\s,;:.–-]+$|[\uD800-\uDBFF]$/, '') + '…';
+};
+
+const dot = s => (/[.…!?]$/.test(s) ? s : s + '.');
 
 /* merge the journals of every device that reported on the same day */
 function mergeJournals(list) {
@@ -2458,79 +2466,73 @@ function mergeJournals(list) {
   return out;
 }
 
-const bar = (n, d, w = 10) => { const p = d ? n / d : 0, k = Math.round(p * w); return '▰'.repeat(k) + '▱'.repeat(w - k) + ' ' + Math.round(p * 100) + '%'; };
-const delta = (a, b) => (b == null ? '' : a > b ? ` (▲${a - b})` : a < b ? ` (▼${b - a})` : ' (=)');
-const mins = (a, b) => { if (!a || !b || b < a) return ''; const m = Math.round((b - a) / 60000); return m < 1 ? '<1 phút' : m < 60 ? m + ' phút' : Math.floor(m / 60) + ' giờ ' + (m % 60) + ' phút'; };
-const LINE = '━━━━━━━━━━━━━━━━━━';
-const MEDAL = ['🥇', '🥈', '🥉', '4.', '5.'];
+/* one message: every line is a list of pieces, a piece is a string or [string, style, …]. Offsets are UTF-16 units, as Zalo counts them */
+const ST = { big: ['b', 'f_20'], head: ['b', 'f_18'], bad: ['b', 'f_18', 'c_db342e'], good: ['b', 'f_18', 'c_15a85f'], b: ['b'], small: ['f_13'] };
+function message(lines) {
+  let text = ''; const styles = [];
+  lines.forEach((line, i) => {
+    if (i) text += '\n';
+    for (const p of Array.isArray(line) ? line : [line]) {
+      const s = String(Array.isArray(p) ? p[0] : p); if (Array.isArray(p) && s) styles.push({ start: text.length, len: s.length, st: p[1] }); text += s;
+    }
+  });
+  if (text.length > ZALO_MAX) { text = text.slice(0, ZALO_MAX - 1) + '…'; return { text, styles: styles.filter(x => x.start < ZALO_MAX - 1).map(x => ({ ...x, len: Math.min(x.len, ZALO_MAX - 1 - x.start) })) }; }
+  return { text, styles };
+}
+
+/* one named part ("Kết luận", "Tiếp theo", …) of a report written as "• Tên: nội dung" lines, by the office or by Claude */
+const bare = l => l.replace(/[*_#`]+/g, '').replace(/^\s*(?:[•\-–—]|\d+[.)])\s*/, '').trim();
+function part(report, name) {
+  const l = String(report || '').split('\n').map(bare).filter(Boolean), i = l.findIndex(x => x.toLowerCase().startsWith(name.toLowerCase())); if (i < 0) return '';
+  const k = l[i].indexOf(':'); return k < 0 ? '' : l[i].slice(k + 1).trim() || l[i + 1] || '';
+}
+const firstLine = t => String(t || '').split('\n').map(bare).find(Boolean) || '';
 
 function buildSummary(journals, date, opts = {}) {
-  const J = mergeJournals(journals);
-  const P = opts.prev ? mergeJournals(opts.prev) : null;
-  const [y, m, d] = String(date).split('-').map(Number);
-  const dow = DOW[new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()];
-  const org = opts.org || '3S GROUP';
-  const vDone = J.videos.filter(v => v.status === 'Hoàn tất').length, vRun = J.videos.filter(v => v.status === 'Đang chạy').length, vStop = J.videos.filter(v => v.status === 'Đã dừng').length;
-  const gDone = J.goals.filter(g => g.status === 'done').length;
-  const pvDone = P ? P.videos.filter(v => v.status === 'Hoàn tất').length : null, pgDone = P ? P.goals.filter(g => g.status === 'done').length : null;
-  const render = (nv, ng, np, rep) => {
-    const L = [`🏢 ${org} · BÁO CÁO NGÀY`, `📅 ${dow}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`, LINE, ''];
-    const total = J.videos.length + J.goals.length + J.monthly.length;
-    if (!total) {
-      L.push('📭 Hôm nay văn phòng chưa ghi nhận công việc nào.', '', '💡 Mở văn phòng 3S, bật "Tự động" hoặc giao mục tiêu cho AI Agent để có số liệu.');
+  const J = mergeJournals(journals), P = opts.prev ? mergeJournals(opts.prev) : null, [y, m, d] = String(date).split('-').map(Number);
+  const day = `${DOW[new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()]}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+  const V = s => J.videos.filter(v => v.status === s), A = s => J.goals.filter(g => g.status === s);
+  const done = [...A('done'), ...V('Hoàn tất')], run = [...A('run'), ...V('Đang chạy')], stop = [...V('Đã dừng'), ...A('stop')];
+  const was = (list, ok) => (P && list(P).length ? ` (hôm qua ${list(P).filter(x => x.status === ok).length}/${list(P).length})` : '');
+  const isGoal = x => 'goal' in x, nameOf = x => (isGoal(x) ? x.goal : x.topic) || x.code || 'Chưa đặt tên';
+  const steps = g => (g.tasks ? `${g.doneTasks || 0}/${g.tasks} bước` : ''), about = v => [v.code, v.teamName && 'nhóm ' + cut(v.teamName, 28)].filter(Boolean).join(', ');
+  const render = (most, wide, note) => {
+    const L = [[[opts.org || '3S GROUP', ST.b]], [['Báo cáo công việc ngày', ST.big]], day, ''];
+    /* a heading, the first few items, and how many were left out */
+    const list = (title, style, items, more) => {
+      if (!items.length) return; L.push([[`${title} (${items.length})`, style]]);
+      items.slice(0, most).forEach((x, i) => { L.push([`${i + 1}. `, [cut(nameOf(x), 90), ST.b]]); for (const t of more(x)) if (t) L.push(t); });
+      if (most && items.length > most) L.push(`Và ${items.length - most} việc khác.`); L.push('');
+    };
+    if (!done.length && !run.length && !stop.length && !J.monthly.length) {
+      L.push([['Trong ngày chưa ghi nhận công việc nào.', ST.b]], '', 'Văn phòng 3D chỉ ghi nhận khi trang đang mở. Để có số liệu, hãy mở trang rồi bật Tự động hoặc giao mục tiêu cho AI Agent.', '');
     } else {
-      /* overview */
-      L.push('📌 TỔNG QUAN');
-      if (J.videos.length) L.push(`▸ Video xong: ${vDone}/${J.videos.length}${delta(vDone, pvDone)}`, `   ${bar(vDone, J.videos.length)}`);
-      if (J.goals.length) L.push(`▸ Mục tiêu AI: ${gDone}/${J.goals.length}${delta(gDone, pgDone)}`, `   ${bar(gDone, J.goals.length)}`);
-      if (J.first) L.push(`▸ Giờ hoạt động: ${hm(J.first)}–${hm(J.last || J.first)}`, `▸ Sự kiện ghi nhận: ${J.events}${J.devices > 1 ? ' · ' + J.devices + ' máy' : ''}`);
-      L.push('');
-      /* videos */
-      if (J.videos.length) {
-        L.push('🎬 SẢN XUẤT VIDEO', `✅ ${vDone} xong · ⏳ ${vRun} đang làm · ⛔ ${vStop} dừng`);
-        const teams = {};
-        for (const v of J.videos) teams[v.teamName || v.team || '?'] = (teams[v.teamName || v.team || '?'] || 0) + 1;
-        L.push('Nhóm: ' + Object.entries(teams).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${cut(k, 16)} ${n}`).join(' · '));
-        const show = [...J.videos].sort((a, b) => (a.status === 'Hoàn tất' ? 0 : 1) - (b.status === 'Hoàn tất' ? 0 : 1) || (b.t1 || b.t0 || 0) - (a.t1 || a.t0 || 0)).slice(0, nv);
-        for (const v of show) L.push(` ${ICON[v.status] || '•'} ${v.code ? v.code + ' · ' : ''}${cut(v.topic, 44)}${v.status === 'Đang chạy' && v.step ? ' — ' + cut(v.step, 20) : ''}`);
-        if (J.videos.length > show.length) L.push(` … và ${J.videos.length - show.length} dự án khác`);
-        L.push('');
+      /* the result first, in one sentence */
+      const say = [done.length ? `${done.length} việc đã xong` : done.length + run.length + stop.length ? 'Chưa việc nào xong' : 'Không có video hay mục tiêu nào', run.length && `${run.length} việc đang làm`, stop.length && `${stop.length} việc cần xem lại`].filter(Boolean).join(', ') + '.';
+      L.push([[say, ST.b]], '');
+      const top = Object.entries(J.people).sort((a, b) => b[1] - a[1]), best = top.filter(([, n]) => n > 1 && n === top[0][1]), fig = [];
+      if (J.goals.length) fig.push(['Mục tiêu AI hoàn thành: ', [`${A('done').length}/${J.goals.length}`, ST.b], was(x => x.goals, 'done')]);
+      if (J.videos.length) fig.push(['Video hoàn thành: ', [`${V('Hoàn tất').length}/${J.videos.length}`, ST.b], was(x => x.videos, 'Hoàn tất')]);
+      if (J.videos.length > 2) { const t = {}; for (const v of J.videos) { const k = v.teamName || v.team || 'Khác'; t[k] = (t[k] || 0) + 1; } fig.push('Video theo nhóm: ' + Object.entries(t).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${cut(k, 28)} ${n}`).join(', ')); }
+      if (top.length) fig.push(['Nhân sự tham gia: ', [`${top.length} người`, ST.b], best.length && best.length <= 3 ? `, nhiều việc nhất: ${best.map(([k]) => cut(k, 24)).join(', ')} (${best[0][1]} việc)` : '']);
+      if (fig.length) L.push([['Số liệu chính', ST.head]], ...fig, '');
+      /* what needs a decision comes before what went well */
+      list('Cần xem lại', ST.bad, stop, x => [isGoal(x) ? `Mục tiêu AI, dừng ${steps(x) ? 'khi xong ' + steps(x) : 'trước khi lập kế hoạch'}` : [about(x), x.step && 'dừng ở bước ' + cut(x.step, 40)].filter(Boolean).join(', ')]);
+      list('Đã xong', ST.good, done, x => (isGoal(x) ? (note ? [['Kết luận', part(x.report, 'Kết luận') || x.summary || firstLine(x.report)], ['Tiếp theo', part(x.report, 'Tiếp theo') || part(x.report, 'Quyết định')]].map(([k, t]) => t && dot(`${k}: ${cut(t, wide)}`)) : []) : [about(x)]));
+      list('Đang làm', ST.head, run, x => [isGoal(x) ? (steps(x) ? `Mục tiêu AI, đã xong ${steps(x)}` : 'Mục tiêu AI, đang lập kế hoạch') : [about(x), x.step && 'đang ở bước ' + cut(x.step, 40)].filter(Boolean).join(', ')]);
+      if (J.monthly.length) {
+        const last = J.monthly[J.monthly.length - 1], idea = part(last.text, 'Đề xuất'), gist = idea ? 'Đề xuất: ' + idea : firstLine(last.text);
+        L.push([['Báo cáo tháng', ST.head]], `Lập lúc ${hm(last.at)}${J.monthly.length > 1 ? `, bản mới nhất trong ${J.monthly.length} bản` : ''}.`); if (note && gist) L.push(dot(cut(gist, wide))); L.push('');
       }
-      /* AI agent goals */
-      if (J.goals.length) {
-        L.push('🤖 AI AGENT');
-        J.goals.slice(-ng).forEach((g, i) => {
-          L.push(`${i + 1}. ${ICON[g.status] || '•'} ${cut(g.goal, 58)}`);
-          const meta = g.tasks ? [`${g.doneTasks || 0}/${g.tasks} việc`, `${g.agents || 0} agent`, mins(g.t0, g.t1)].filter(Boolean).join(' · ') : g.status === 'run' ? 'đang lập kế hoạch' : 'dừng trước khi lập kế hoạch';
-          L.push(`   ${meta}`);
-          if (g.report && rep) L.push(`   💬 ${cut(g.report, rep)}`);
-        });
-        if (J.goals.length > ng) L.push(` … và ${J.goals.length - ng} mục tiêu khác`);
-        L.push('');
-      }
-      if (J.monthly.length && rep) {
-        const last = J.monthly[J.monthly.length - 1];
-        L.push(`📑 BÁO CÁO THÁNG · ${hm(last.at)}`, cut(last.text, rep + 60), '');
-      }
-      const top = Object.entries(J.people).sort((a, b) => b[1] - a[1]).slice(0, np);
-      if (top.length) L.push('🏆 NHÂN SỰ TÍCH CỰC', top.map(([k, n], i) => `${MEDAL[i]} ${cut(k, 20)} · ${n}`).join('\n'), '');
-      /* things that need attention */
-      const warn = [];
-      if (vStop) warn.push(`${vStop} video dừng giữa chừng${J.videos.filter(v => v.status === 'Đã dừng').slice(0, 3).map(v => v.code).filter(Boolean).length ? ': ' + J.videos.filter(v => v.status === 'Đã dừng').slice(0, 3).map(v => v.code).filter(Boolean).join(', ') : ''}`);
-      const gStop = J.goals.filter(g => g.status === 'stop').length;
-      if (gStop) warn.push(`${gStop} mục tiêu AI đã dừng, chưa có báo cáo`);
-      if (vRun) warn.push(`${vRun} video còn đang làm, theo dõi tiếp`);
-      if (warn.length) L.push('⚠️ CẦN CHÚ Ý', ...warn.map(w => '• ' + w), '');
     }
-    L.push(LINE, opts.footer || '🤖 Bot 3S Office · gửi tự động mỗi ngày', '/baocao · /sanpham · /huy');
-    return L.join('\n').replace(/\n{3,}/g, '\n\n');
+    const seen = J.first ? `, ghi nhận từ ${hm(J.first)} đến ${hm(J.last || J.first)}${J.devices > 1 ? ` trên ${J.devices} máy` : ''}` : '';
+    L.push([[`Số liệu mô phỏng từ văn phòng 3D${seen}.`, ST.small]], [['Gõ /baocao để nhận bản mới nhất.', ST.small]]);
+    return message(L);
   };
-  /* shrink the lists until the text fits Zalo's 2000-character limit */
-  for (const a of [[8, 4, 5, 160], [6, 3, 5, 120], [5, 3, 3, 90], [4, 2, 3, 70], [3, 2, 3, 0], [2, 1, 3, 0], [0, 1, 0, 0], [0, 0, 0, 0]]) {
-    const t = render(...a);
-    if (t.length <= ZALO_MAX) return t;
-  }
-  return render(0, 0, 0, 0).slice(0, ZALO_MAX - 1) + '…';
+  /* shorten the lists until the text fits Zalo's 2000-character limit */
+  const full = L => L.styles.length && L.text.length < ZALO_MAX;
+  for (const a of [[6, 220, 1], [5, 160, 1], [4, 120, 1], [3, 90, 1], [3, 0, 0], [2, 0, 0]]) { const r = render(...a); if (full(r)) return r; }
+  return render(0, 0, 0);
 }
 
 let jr=null;
@@ -2568,7 +2570,9 @@ const errText=r=>ERR[r.j.error]||(r.status===404?'Máy chủ chưa có chức n�
 async function refreshStatus(){if(!canNet){st={net:false};renderZ();return}if(!getKey()){st={nokey:true};renderZ();return}
  try{const r=await call('status');st=r.status===200?r.j:{err:errText(r)}}catch(e){st={err:'Không kết nối được máy chủ.'}}renderZ()}
 const row=(ok,label,val)=>`<div class="zr"><span class="zi ${ok===true?'ok':ok===false?'no':'mid'}" aria-hidden="true">${ok===true?'✓':ok===false?'✕':'•'}</span><b>${label}</b><span>${val}</span></div>`;
-function renderZ(){const j=load(),txt=buildSummary([j],j.date);$('#zPrev').textContent=txt;$('#zLen').textContent=txt.length+'/2000 ký tự · nhật ký máy này';
+/* the preview draws the same style runs Zalo gets */
+const drawn=m=>{let h='',at=0;for(const r of m.styles){h+=esc(m.text.slice(at,r.start))+`<span class="${r.st.map(c=>'z-'+c).join(' ')}">${esc(m.text.slice(r.start,r.start+r.len))}</span>`;at=r.start+r.len}return h+esc(m.text.slice(at))};
+function renderZ(){const j=load(),m=buildSummary([j],j.date);$('#zPrev').innerHTML=drawn(m);$('#zLen').textContent=m.text.length+'/2000 ký tự · chỉ gồm nhật ký máy này';
  const s=st||{},hour=String(s.sendHour!=null?s.sendHour:18).padStart(2,'0')+':00';$('#zHour').textContent=hour;
  let h='';
  if(!canNet)h=row(false,'Máy chủ','Bản này không có máy chủ (trang chạy thử, tệp cục bộ hoặc claude.ai), nên không gửi Zalo được. Phần xem trước nội dung vẫn hoạt động.');
@@ -2590,7 +2594,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&zOpen)closeZ()});
 $('#zKeyF').addEventListener('submit',async e=>{e.preventDefault();const v=$('#zKey').value.trim();try{v?localStorage.setItem(KEYK,v):localStorage.removeItem(KEYK)}catch(e){}
  say_(v?'Đã lưu mã trên trình duyệt này. Đang kiểm tra…':'Đã xoá mã.');st=null;await refreshStatus();if(st&&st.server){say_('✓ Kết nối máy chủ thành công.');sync(true)}else if(st&&st.err)say_(st.err,true)});
 $('#zSend').addEventListener('click',async()=>{if(!getKey())return say_('Hãy nhập và lưu mã quản trị trước.',true);const b=$('#zSend');b.disabled=true;say_('Đang gửi…');
- try{const r=await call('report',{journal:load(),send:true});if(r.status===200&&r.j.ok){say_(`✓ Đã gửi tới ${r.j.sent} người nhận trên Zalo.`);toast('📲','Đã gửi tóm tắt qua Zalo',`${r.j.sent} người nhận`)}else say_(r.j.failed&&r.j.failed.length?'Zalo từ chối: '+r.j.failed.map(f=>f.error).join('; '):errText(r),true)}
+ try{const r=await call('report',{journal:load(),send:true});if(r.status===200&&r.j.ok){say_(`✓ Đã gửi tới ${r.j.sent} người nhận trên Zalo.`);toast('📲','Đã gửi báo cáo qua Zalo',`${r.j.sent} người nhận`)}else say_(r.j.failed&&r.j.failed.length?'Zalo từ chối: '+r.j.failed.map(f=>f.error).join('; '):errText(r),true)}
  catch(e){say_('Không kết nối được máy chủ.',true)}finally{b.disabled=false;refreshStatus()}});
 $('#zHook').addEventListener('click',async()=>{if(!getKey())return say_('Hãy nhập và lưu mã quản trị trước.',true);say_('Đang kết nối bot…');
  try{const r=await call('setup');if(r.status===200&&r.j.ok)say_('✓ Bot đã kết nối. Giờ mở Zalo, nhắn cho bot: /dangky <mã quản trị>');else say_(r.j.error?errText(r)+(r.j.error&&!ERR[r.j.error]?'':''):errText(r),true)}
@@ -2629,7 +2633,7 @@ log('Khởi tạo','3S Media HQ → Người dùng','Sẵn sàng! Đã tải '+P
 #wcard .ic{width:36px;height:36px;border-radius:10px;background:var(--c);display:grid;place-items:center;font-size:18px}
 #wcard .bz{display:inline-flex;align-items:center;gap:6px;margin:10px 0 8px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08)}#wcard .bz i{width:8px;height:8px;border-radius:50%;background:var(--bz)}
 #wcard .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#wcard .g div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px}#wcard .g small{display:block;color:#9aa3b2;font-size:11px}#wcard .g b{font-size:19px}
-#wcard ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}#wcard li{display:flex;gap:8px;align-items:center;font-size:12px;background:rgba(255,255,255,.04);border-radius:8px;padding:6px 8px}#wcard li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#wcard li em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--s);color:#fff}
+#wcard ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}#wcard li{display:flex;gap:8px;align-items:center;font-size:12px;background:rgba(255,255,255,.04);border-radius:8px;padding:6px 8px}#wcard li a{display:flex;gap:8px;align-items:center;flex:1;min-width:0;color:inherit;text-decoration:none}#wcard li:has(a:hover){background:rgba(255,255,255,.1)}#wcard li a:focus-visible{outline:2px solid #FE9E1D;outline-offset:3px;border-radius:6px}#wcard li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#wcard li em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--s);color:#fff}
 #wcard .a{display:flex;gap:8px;margin-top:12px}#wcard .a a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:12.5px;padding:8px;border-radius:10px;background:rgba(255,255,255,.08);color:#e8ebf1}#wcard .a a.p{background:#FE9E1D;color:#1a1206}
 body.tv .brand,body.tv .kpis,body.tv .acts,body.tv .zones,body.tv .people,body.tv .dock,body.tv .mm,body.tv #wcard,body.tv #agHud,body.tv .flr{display:none!important}
 body.tv.tvidle,body.tv.tvidle *{cursor:none!important}
@@ -2655,28 +2659,35 @@ body.tv.tvidle #tvO .tvc button{opacity:0}
 <div class="tvc"><b data-tc>--:--</b><small data-td></small><button type="button" data-x aria-label="Thoát chế độ trình chiếu">✕ Thoát (Esc)</button></div>
 <div class="tvbar"><div class="tvk"><div><small>Đang làm</small><b data-k="doing">0</b></div><div><small>Chờ duyệt</small><b data-k="review">0</b></div><div><small>Xong hôm nay</small><b data-k="done">0</b></div><div><small>Dự án đang chạy</small><b data-k="proj">0</b></div></div><div class="tvt" data-tk></div></div></div>
 <div id="wcard" role="dialog" aria-label="Tình hình công việc phòng ban"></div>
-<script src="work-gen.js"></script>
-<script src="work-sync.js"></script>
+<script src="work-gen.js?v=27"></script>
+<script src="work-sync.js?v=27"></script>
+<script src="work-selectors.js?v=27"></script>
+<script src="work-rules.js?v=27"></script>
+<script src="work-store.js?v=27"></script>
+<script src="work-ops.js?v=27"></script>
 <script>
 /* Office ↔ 3S Work bridge: the 3D office reads the same project data as du-an.html */
-(function(){const W=window.W3S;if(!W)return;let S=W.load();const Y=window.W3SSync;let sh=false,pc=0;if(Y)Y.init().then(m=>{sh=m==='shared';if(sh)S=W.S});const card=document.getElementById('wcard');let cur=null;
+/* RW: the trial area or the server, when that is the mode chosen in 3S Work. The office then only shows those records: no company clock, no simulated work */
+(function(){const W=window.W3S;if(!W)return;const RW=window.W3SStore?window.W3SStore.cur:null;let S=RW?RW.open():W.load();const Y=RW?null:window.W3SSync;let sh=false,pc=0;if(RW){RW.on(()=>{S=W.S});RW.init().then(()=>{S=W.S},()=>{})}if(Y)Y.init().then(m=>{sh=m==='shared';if(sh)S=W.S});const card=document.getElementById('wcard');let cur=null;
  const STC={new:'#64748b',doing:'#3b82f6',review:'#f59e0b',rework:'#ef4444',done:'#22c55e'};
+ /* a link to one task says which copy of the data it was made from, so Work never opens a same-numbered task of another copy */
+ const tlink=(t,r)=>'du-an.html#/'+r+(r.includes('?')?'&':'?')+(sh?'':'src='+(RW?RW.space==='trial'?'thu':'that':'mau')+'&')+'task='+encodeURIComponent(t.id);
  const hbOld=()=>Date.now()-(+localStorage.getItem('3s-work-hb')||0)>6000;
  function counts(f){const ts=S.tasks.filter(f),wk=S.clock-7*W.DAY;return{doing:ts.filter(t=>t.status==='doing').length,new:ts.filter(t=>t.status==='new').length,review:ts.filter(t=>t.status==='review').length,rework:ts.filter(t=>t.status==='rework').length,out:ts.filter(t=>t.status==='done'&&t.done>wk).length,list:ts.filter(t=>t.status!=='done').sort((a,b)=>({review:0,rework:1,doing:2,new:3}[a.status]-{review:0,rework:1,doing:2,new:3}[b.status])).slice(0,4)}}
  function render(){if(!cur){card.classList.remove('on');return}const tm=W.TEAM[cur],boss=cur==='ct'||cur==='gd';if(!tm&&!boss){card.classList.remove('on');return}
   const pid=boss?cur:null,c=boss?counts(t=>t.reviewer===pid||t.assignee===pid||W.P(t.pid).owner===pid):counts(t=>t.team===cur),act=c.doing+c.review+c.rework;
   const color=boss?(cur==='ct'?'#C9A227':'#FE9E1D'):tm.color,name=boss?W.PERSON[cur].name+' · '+W.PERSON[cur].title:tm.name;
   const bz=act>=6?['Đang bận rộn','#f97316']:act>0?['Đang làm việc','#22c55e']:['Đang rảnh','#94a3b8'];
-  const e=W.esc,link=boss?'du-an.html#/approvals':'du-an.html#/kanban?team='+cur;
+  const e=W.esc,link=boss?'du-an.html#/tasks?role=all&f=review&rv='+cur:'du-an.html#/kanban?team='+cur;
   card.style.setProperty('--c',color);
   card.innerHTML=`<div class="h"><span class="ic">${boss?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5h16M4.5 8l4 4 3.5-6.5 3.5 6.5 4-4-1.8 10H6.3z"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 7.5h2M13 7.5h2M9 11h2M13 11h2M9 14.5h2M13 14.5h2M10.5 20.5v-3h3v3"/></svg>'}</span><div><b>${e(name)}</b><small>${tm?'Tầng '+tm.fl+' · '+W.members(cur).length+' nhân sự · trưởng nhóm '+e(W.nm(tm.lead)):'Duyệt & nghiệm thu dự án'}</small></div><button class="x" aria-label="Đóng">✕</button></div>
   <span class="bz" style="--bz:${bz[1]}"><i></i>${bz[0]}</span>
   <div class="g"><div><small>Đang làm</small><b>${c.doing}</b></div><div><small>Chờ nhận</small><b>${c.new}</b></div><div><small>Chờ duyệt</small><b>${c.review}</b></div><div><small>Cần sửa</small><b>${c.rework}</b></div><div><small>Thành phẩm 7 ngày</small><b>${c.out}</b></div><div><small>Đúng hạn</small><b>${(()=>{const d=S.tasks.filter(t=>t.status==='done'&&(boss?t.assignee===pid||t.reviewer===pid:t.team===cur)).slice(-40);return d.length?Math.round(d.filter(t=>t.done<=t.due).length/d.length*100)+'%':'—'})()}</b></div></div>
-  <ul>${c.list.map(t=>`<li><span><b>${e(W.stageName(t))}</b> · ${e(W.P(t.pid).topic)} — ${e(W.nm(t.assignee))}</span><em style="--s:${STC[t.status]}">${W.STATUS[t.status]}</em></li>`).join('')||'<li><span>Chưa có việc đang mở</span></li>'}</ul>
-  <div class="a"><a class="p" href="${link}">${boss?'Mở hàng chờ duyệt →':'Mở Kanban →'}</a><a href="du-an.html#/projects${tm?'?team='+cur:''}">Dự án</a></div>`;
+  <ul>${c.list.map(t=>`<li><a href="${tlink(t,boss?'tasks?role=all&f=open&team='+t.team:'kanban?team='+cur)}"><span><b>${e(W.stageName(t))}</b> · ${e(W.P(t.pid).topic)} — ${e(W.nm(t.assignee))}</span><em style="--s:${STC[t.status]}">${W.STATUS[t.status]}</em></a></li>`).join('')||'<li><span>Chưa có việc đang mở</span></li>'}</ul>
+  <div class="a"><a class="p" href="${link}">${boss?'Bản chờ '+e(W.PERSON[cur].name)+' duyệt →':'Mở Kanban →'}</a><a href="du-an.html#/projects${tm?'?team='+cur:''}">Dự án</a></div>`;
   card.classList.add('on');card.querySelector('.x').onclick=()=>{cur=null;render()}}
  function badges(){document.querySelectorAll('.rl[data-id]').forEach(el=>{const id=el.dataset.id,wc=el.querySelector('.wc');if(!wc)return;const n=W.TEAM[id]?S.tasks.filter(t=>t.team===id&&t.status!=='done').length:(id==='ct'||id==='gd')?S.tasks.filter(t=>t.status==='review'&&t.reviewer===id).length:0;wc.textContent=n||''});
-  const n=S.projects.filter(p=>p.status!=='done').length,el=document.getElementById('workN');if(el)el.textContent=n||''}
+  const n=S.projects.filter(p=>p.status!=='done').length,el=document.getElementById('workN');if(el){el.textContent=(n?n+' dự án':'')+(RW?(n?' · ':'')+(RW.space==='trial'?'thử':'thật'):'');el.title=n+' dự án đang chạy'+(RW?RW.space==='trial'?' trong vùng Thử quy trình':' ở chế độ Vận hành thật':'')}}
  window.workCard=id=>{cur=id;render()};
  /* live link: the tower LED wall reads S; real 3S Work events make the matching 3D employee speak */
  window.__workLive=()=>S;
@@ -2695,21 +2706,21 @@ body.tv.tvidle #tvO .tvc button{opacity:0}
   const e=W.esc,mine=S.tasks.filter(t=>t.assignee===id&&t.status!=='done').sort((a,b)=>({rework:0,doing:1,new:2,review:3}[a.status]-{rework:0,doing:1,new:2,review:3}[b.status])||a.due-b.due),
    rv=S.tasks.filter(t=>t.reviewer===id&&t.status==='review').length,wk=S.clock-7*W.DAY,dn=S.tasks.filter(t=>t.assignee===id&&t.status==='done'),d7=dn.filter(t=>t.done>wk).length,last=dn.slice(-30),
    ot=last.length?Math.round(last.filter(t=>t.done<=t.due).length/last.length*100)+'%':'—',wp=W.PERSON[id],q=wp.team?'?team='+wp.team:'';
-  el.innerHTML=`<p style="margin:0 0 8px"><a href="du-an.html#/people?q=${encodeURIComponent(id)}" style="color:inherit;font-weight:600">✎ Đổi tên, chức vụ</a></p><h4>Việc thật trên 3S Work</h4><div class="chips"><span class="chip">Đang mở: <b>${mine.length}</b></span><span class="chip">Xong 7 ngày: <b>${d7}</b></span><span class="chip">Đúng hạn: <b>${ot}</b></span>${rv?`<span class="chip">Chờ người này duyệt: <b>${rv}</b></span>`:''}</div>
-   <ul class="agmem">${mine.slice(0,4).map(t=>`<li><a href="du-an.html#/kanban${q}${q?'&':'?'}task=${encodeURIComponent(t.id)}" style="color:inherit">${e(W.stageName(t))} · ${e(W.P(t.pid).topic)}</a> <small>${W.STATUS[t.status]}</small></li>`).join('')||'<li>Không có việc đang mở <small>—</small></li>'}</ul>`};
+  el.innerHTML=`<p style="margin:0 0 8px"><a href="du-an.html#/people?q=${encodeURIComponent(id)}" style="color:inherit;font-weight:600">✎ Đổi tên, chức vụ</a></p><h4>Công việc trên 3S Work</h4><div class="chips"><span class="chip">Đang mở: <b>${mine.length}</b></span><span class="chip">Xong 7 ngày: <b>${d7}</b></span><span class="chip">Đúng hạn: <b>${ot}</b></span>${rv?`<span class="chip">Chờ người này duyệt: <b>${rv}</b></span>`:''}</div>
+   <ul class="agmem">${mine.slice(0,4).map(t=>`<li><a href="${tlink(t,'kanban'+q)}" style="color:inherit">${e(W.stageName(t))} · ${e(W.P(t.pid).topic)}</a> <small>${W.STATUS[t.status]}</small></li>`).join('')||'<li>Không có việc đang mở <small>—</small></li>'}</ul>`};
  /* what each 3D workstation shows: the person's real open task, team board and generated drafts */
  const GN=window.W3SGen,covOf=t=>{try{return GN?GN.cover(W.P(t.pid),W.hashStr(t.id)%5):null}catch(e){return null}},rowOf=t=>({stage:W.stageName(t),topic:W.P(t.pid).topic,who:W.nm(t.assignee),status:t.status,prog:t.status==='done'||t.status==='review'?100:Math.round(t.progress||0),cover:covOf(t)});
  const linesOf=t=>{try{const d=new DOMParser().parseFromString(GN.gen(t).replace(/<br\s*\/?>/g,'</p><p>'),'text/html'),o=[];d.querySelectorAll('p,li,tr,h3').forEach(e=>{if(e.matches('.ok-head p,h3'))return;const s=(e.tagName==='TR'?[...e.children].map(c=>c.textContent.trim()).join('  ·  '):e.textContent).trim();if(s)o.push(s)});return o.slice(0,26)}catch(e){return[]}};
  window.__workScr=op=>{const id=wid(op);if(!id||!S||!S.tasks)return null;const wp=W.PERSON[id],mine=S.tasks.filter(t=>t.assignee===id),open=mine.filter(t=>t.status!=='done').sort((a,b)=>({doing:0,rework:1,new:2,review:3}[a.status]-{doing:0,rework:1,new:2,review:3}[b.status])),cur=open[0]||mine.slice().sort((a,b)=>(b.done||0)-(a.done||0))[0],boss=id==='ct'||id==='gd',
    tm=S.tasks.filter(t=>boss?true:t.team===wp.team).sort((a,b)=>(b.done||b.created)-(a.done||a.created)),op2=tm.filter(t=>t.status!=='done'),team=[...op2,...tm.filter(t=>t.status==='done').slice(0,6)].slice(0,16).map(rowOf);
   const covers=[...new Set([cur&&covOf(cur),...(cur&&GN?[0,1,2,3,4,5].map(k=>GN.cover(W.P(cur.pid),k)):[]),...team.map(t=>t.cover)].filter(Boolean))].slice(0,6);
-  let stats=null;if(boss){const dn=S.tasks.filter(t=>t.status==='done').slice(-120);stats={proj:S.projects.filter(p=>p.status!=='done').length,open:S.tasks.filter(t=>t.status!=='done').length,review:S.tasks.filter(t=>t.status==='review').length,ontime:dn.length?Math.round(dn.filter(t=>t.done<=t.due).length/dn.length*100):100,teams:W.TEAMS.map(q=>({n:q.short,c:q.color,v:S.tasks.filter(t=>t.team===q.id&&t.status!=='done').length/6})).sort((a,b)=>b.v-a.v)}}
-  return{task:cur?{title:W.P(cur.pid).topic,stage:W.stageName(cur),status:cur.status,prog:rowOf(cur).prog,rev:cur.rev||0}:null,lines:cur?linesOf(cur):[],cover:covers[0],covers,list:open.map(rowOf),team,stats}};
+  let stats=null;if(boss){const dn=S.tasks.filter(t=>t.status==='done').slice(-120);stats={proj:S.projects.filter(p=>p.status!=='done').length,open:S.tasks.filter(t=>t.status!=='done').length,review:S.tasks.filter(t=>t.status==='review').length,ontime:dn.length?Math.round(dn.filter(t=>t.done<=t.due).length/dn.length*100):null,teams:W.TEAMS.map(q=>({n:q.short,c:q.color,v:S.tasks.filter(t=>t.team===q.id&&t.status!=='done').length/6})).sort((a,b)=>b.v-a.v)}}
+  return{task:cur?{title:W.P(cur.pid).topic,stage:W.stageName(cur),status:cur.status,prog:rowOf(cur).prog,rev:cur.rev||0}:null,lines:cur?RW?[...(cur.criteria?[cur.criteria]:[]),...cur.checklist.map(c=>(c.ok?'✓ ':'○ ')+c.t)]:linesOf(cur):[],cover:covers[0],covers,list:open.map(rowOf),team,stats}};
  function boardsUp(){const O=window.__office;if(!O||!O.world.board||!S||!S.tasks)return;const wk=S.clock-7*W.DAY,by={},ix={new:0,doing:1,review:2,rework:3};W.TEAMS.forEach(t=>by[t.id]=[0,0,0,0,0]);by.ct=[0,0,0,0,0];by.gd=[0,0,0,0,0];
   S.tasks.forEach(t=>{const i=t.status==='done'?(t.done>wk?4:-1):ix[t.status];if(i<0||i==null)return;const tm=W.TEAM[t.team];if(!tm)return;by[t.team][i]++;by.ct[i]++;if(tm.co==='3S Media')by.gd[i]++});for(const k in by)O.world.board(k,by[k])}
  let last=performance.now(),nv=W.namesVer;setTimeout(boardsUp,1200);
  setInterval(()=>{const now=performance.now(),dt=Math.min(5000,now-last);last=now;
-  if(sh){if(++pc%5===0&&!document.hidden)Y.pull().then(r=>{if(r==='changed')S=W.S})}else if(hbOld()){W.tick(dt);W.save()}else S=W.load();
+  if(RW){S=W.S;S.clock=RW.now();if(RW.poll)RW.poll()}else if(sh){if(++pc%5===0&&!document.hidden)Y.pull().then(r=>{if(r==='changed')S=W.S})}else if(hbOld()){W.tick(dt);W.save()}else S=W.load();
   if(W.namesVer!==nv){nv=W.namesVer;if(window.__names)window.__names()}
   badges();events();boardsUp();if(cur)render()},2000);
  setTimeout(badges,1500);

@@ -5,6 +5,8 @@
           Read-only tools over the shared state, plus one tool that posts a chat message as "Trợ lý AI".
    Channels: all · team:<team> · p:<project> · dm:<a>|<b> (ids sorted). Anyone holding the company code can read every
    channel, the same trust model as the rest of 3S Work; the page only lists the channels a role belongs to. */
+import { opsState, opsTask, tokenOf } from './ops.mjs';
+
 const W = globalThis.W3S;
 const HDR = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
@@ -38,8 +40,10 @@ export async function chat(req, env) {
   await table(db);
   if (req.method === 'GET') {
     const since = Math.max(0, parseInt(u.searchParams.get('since'), 10) || 0);
-    const rs = since ? await db.prepare('SELECT id, at, ch, who, text FROM work_chat WHERE id > ? ORDER BY id LIMIT 300').bind(since).all()
-      : await db.prepare('SELECT id, at, ch, who, text FROM (SELECT * FROM work_chat ORDER BY id DESC LIMIT 400) ORDER BY id').all();
+    /* private messages only for the role that asks; without a role, none. (Roles in the shared simulation are chosen, not proven: real privacy is in real operation) */
+    const me = cut(u.searchParams.get('who'), 12), mine = "(substr(ch, 1, 3) <> 'dm:' OR instr('|' || substr(ch, 4) || '|', '|' || ?1 || '|') > 0)", as = W.PERSON[me] ? me : '-';
+    const rs = since ? await db.prepare(`SELECT id, at, ch, who, text FROM work_chat WHERE id > ?2 AND ${mine} ORDER BY id LIMIT 300`).bind(as, since).all()
+      : await db.prepare(`SELECT id, at, ch, who, text FROM (SELECT * FROM work_chat WHERE ${mine} ORDER BY id DESC LIMIT 400) ORDER BY id`).bind(as).all();
     return json({ ok: true, msgs: rs.results, now: Date.now() });
   }
   if (req.method === 'POST') {
@@ -80,8 +84,9 @@ function brief(S, t) { const p = S.projects.find(x => x.id === t.pid) || {};
   return { ma: t.code, buoc: t.title.split(' · ')[0], du_an: (p.code || '') + ' · ' + (p.topic || ''), nhom: (W.TEAM[t.team] || {}).short, thuc_hien: W.nm(t.assignee), duyet: t.reviewer ? W.nm(t.reviewer) : null,
     trang_thai: ST[t.status], tien_do: Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress), han: d(t.due), tre_han: t.status !== 'done' && S.clock > t.due, xong_luc: d(t.done) }; }
 
-async function callTool(env, name, a) {
+async function callTool(env, name, a, tk) {
   const db = env.DB; a = a || {};
+  if (tk) { if (name === 'gui_tin_nhan' || name === 'doc_chat') throw new Error('Tài khoản tích hợp này chỉ được đọc dự án và công việc.'); if (tk.team) a = { ...a, nhom: tk.team }; }
   if (name === 'nhan_su') return W.TEAMS.filter(t => !a.nhom || t.id === a.nhom).map(t => ({ nhom: t.id, ten: t.name, nhan_su: W.members(t.id).map(p => ({ ma: p.id, ten: p.name, chuc_danh: p.title })) }));
   if (name === 'doc_chat') { const ch = cut(a.kenh, 40); if (!CH_RE.test(ch) || ch.startsWith('dm:')) throw new Error('Kênh không hợp lệ (tin riêng không đọc được qua MCP).'); await table(db);
     const n = Math.max(1, Math.min(100, Math.round(+a.so_tin || 30)));
@@ -91,7 +96,7 @@ async function callTool(env, name, a) {
     if (!(ch === 'all' || (ch.startsWith('team:') && W.TEAM[ch.slice(5)]))) throw new Error('Chỉ gửi được vào kênh all hoặc team:<mã nhóm>.');
     if (!text) throw new Error('Nội dung trống.');
     return { da_gui: true, id: await post(db, ch, 'ai', text) }; }
-  const S = await state(db), late = t => t.status !== 'done' && S.clock > t.due;
+  const S = tk ? await opsState(db, tk, Date.now()) : await state(db), late = t => t.status !== 'done' && S.clock > t.due;
   if (name === 'tong_quan') { const open = S.tasks.filter(t => t.status !== 'done');
     return { gio_cong_ty: d(S.clock), viec_dang_mo: open.length, theo_trang_thai: Object.fromEntries(Object.keys(ST).map(k => [ST[k], S.tasks.filter(t => t.status === k).length])), tre_han: open.filter(late).length,
       du_an_dang_chay: S.projects.filter(p => p.status !== 'done').length, du_an_da_nghiem_thu: S.projects.filter(p => p.status === 'done').length,
@@ -100,7 +105,7 @@ async function callTool(env, name, a) {
     const l = S.tasks.filter(t => (!a.nhom || t.team === a.nhom) && (!a.trang_thai || (a.trang_thai === 'open' ? t.status !== 'done' : t.status === a.trang_thai)) && (!pid || t.assignee === pid || t.reviewer === pid) && (!a.chi_tre_han || late(t))
       && (!k || fold(t.code + ' ' + t.title + ' ' + W.nm(t.assignee)).includes(k))).sort((x, y) => x.due - y.due);
     return { tong: l.length, viec: l.slice(0, 40).map(t => brief(S, t)) }; }
-  if (name === 'chi_tiet_viec') { const c = String(a.ma || '').toUpperCase().replace(/^CV-?/, ''), t = S.tasks.find(x => x.code === 'CV-' + c.padStart(4, '0'));
+  if (name === 'chi_tiet_viec') { const c = String(a.ma || '').toUpperCase().replace(/^CV-?/, ''), t0 = S.tasks.find(x => x.code === 'CV-' + c.padStart(4, '0')), t = t0 && tk ? await opsTask(db, t0) : t0;
     if (!t) throw new Error('Không tìm thấy việc ' + a.ma);
     return { ...brief(S, t), nguoi_giao: W.nm(t.creator), so_lan_sua: t.rev, checklist: t.checklist.map(x => (x.ok ? '[x] ' : '[ ] ') + x.t),
       binh_luan: t.comments.slice(-15).map(x => ({ luc: d(x.at), nguoi: W.nm(x.who), noi_dung: x.text })), lich_su: t.hist.map(h => ({ luc: d(h.at), nguoi: W.nm(h.who), trang_thai: ST[h.s] })) }; }
@@ -118,8 +123,9 @@ async function callTool(env, name, a) {
 const rpc = (id, result) => ({ jsonrpc: '2.0', id, result });
 const rpcErr = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 export async function mcp(req, env, keyOk) {
-  const k = req.headers.get('x-work-key') || (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!keyOk(env, k)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { ...HDR, 'www-authenticate': 'Bearer' } });
+  /* a 3so_… token reads real operation with the rights it was given; the company code keeps reading the shared simulation only */
+  const k = req.headers.get('x-work-key') || (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''), tk = k.startsWith('3so_') ? await tokenOf(req, env, Date.now()) : null;
+  if (!tk && !keyOk(env, k)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { ...HDR, 'www-authenticate': 'Bearer' } });
   if (req.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } });
   const t = await req.text(); if (t.length > 32768) return json(rpcErr(null, -32600, 'too large'), 413);
   let m; try { m = JSON.parse(t); } catch { return json(rpcErr(null, -32700, 'parse error')); }
@@ -127,11 +133,11 @@ export async function mcp(req, env, keyOk) {
     if (!x || x.jsonrpc !== '2.0' || typeof x.method !== 'string') return rpcErr(x && x.id, -32600, 'invalid request');
     if (x.id === undefined) return null; /* notification, e.g. notifications/initialized */
     if (x.method === 'initialize') return rpc(x.id, { protocolVersion: (x.params && x.params.protocolVersion) || '2025-06-18', capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: '3s-work', title: '3S Work', version: '1.0.0' }, instructions: 'Dữ liệu dự án và công việc của 3S Group (tiếng Việt). Giờ hiển thị theo giờ Việt Nam. Dùng tong_quan trước, rồi tim_viec / du_an / khoi_luong.' });
+      serverInfo: { name: '3s-work', title: '3S Work', version: '1.0.0' }, instructions: (tk ? 'Dữ liệu vận hành thật, chỉ đọc. ' : 'Dữ liệu mô phỏng dùng chung. ') + 'Dữ liệu dự án và công việc của 3S Group (tiếng Việt). Giờ hiển thị theo giờ Việt Nam. Dùng tong_quan trước, rồi tim_viec / du_an / khoi_luong.' });
     if (x.method === 'ping') return rpc(x.id, {});
-    if (x.method === 'tools/list') return rpc(x.id, { tools: TOOLS });
+    if (x.method === 'tools/list') return rpc(x.id, { tools: tk ? TOOLS.filter(t => !['doc_chat', 'gui_tin_nhan'].includes(t.name)) : TOOLS });
     if (x.method === 'tools/call') { const p = x.params || {};
-      try { const r = await callTool(env, p.name, p.arguments); return rpc(x.id, { content: [{ type: 'text', text: JSON.stringify(r, null, 1) }] }); }
+      try { const r = await callTool(env, p.name, p.arguments, tk); return rpc(x.id, { content: [{ type: 'text', text: JSON.stringify(r, null, 1) }] }); }
       catch (e) { return rpc(x.id, { content: [{ type: 'text', text: 'Lỗi: ' + (e && e.message || 'không rõ') }], isError: true }); } }
     return rpcErr(x.id, -32601, 'method not found');
   };

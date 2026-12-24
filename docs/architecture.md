@@ -6,15 +6,20 @@
 
 | Tệp | Vai trò |
 |---|---|
-| `work-core.js` | Nhân sự, mẫu quy trình, việc, phân quyền |
+| `work-core.js` | Nhân sự, mẫu quy trình, bộ máy của chế độ Mô phỏng |
+| `work-rules.js` | **Một bộ luật** cho Thử quy trình và Vận hành thật: ai được làm gì, ở trạng thái nào. Trình duyệt và Worker chạy cùng tệp này |
+| `work-selectors.js` | Hàng việc Hôm nay, bộ lọc, số liệu. Danh sách, báo cáo và Excel cùng lấy từ đây |
 | `work-gen.js` | Tạo nội dung thành phẩm mẫu, chọn ảnh bìa |
-| `work-sync.js` | Đồng bộ với `/api/work` |
-| `work-ui.js` | Giao diện 3S Work |
+| `work-store.js` | Chọn chế độ, lưu vùng Thử quy trình |
+| `work-sync.js` | Mô phỏng dùng chung, qua `/api/work` |
+| `work-ops.js` | Vận hành thật, qua `/api/ops` |
+| `work-ui.js`, `work-flow.js`, `work-account.js` | Màn hình chung, biểu mẫu giao và duyệt, đăng nhập và tài khoản |
+| `work-push.js`, `work-qr.js` | Bật thông báo trên thiết bị, vẽ mã QR |
 | `office-art.js`, `office-iso.js` | Hình khối 3D: nhân vật, cây, xe, đồ vật |
 | `office-decor.js` | Góc trải nghiệm và trang trí lễ hội |
 | `office-screens.js` | Nội dung trên màn hình máy tính |
 
-## Đồng bộ dữ liệu
+## Mô phỏng dùng chung: đồng bộ dữ liệu
 
 Gói miễn phí của Cloudflare chỉ cho khoảng 10 ms CPU mỗi yêu cầu, nên Worker không xử lý toàn bộ dữ liệu công ty. Phần đó do một trình duyệt đảm nhận.
 
@@ -35,6 +40,33 @@ sequenceDiagram
 - Nếu trình duyệt A đóng, trình duyệt khác tự nhận việc sau tối đa 45 giây.
 - Khi không có máy chủ hoặc mã công ty, 3S Work chuyển sang lưu trong trình duyệt.
 
+## Vận hành thật: một lệnh đi như thế nào
+
+1. Trình duyệt tạo mã yêu cầu, cất lệnh vào hàng chờ trên máy rồi gửi. Lệnh nói người dùng **muốn làm gì** và đang xem phiên bản nào.
+2. Máy chủ xác minh phiên đăng nhập, kiểm tra quyền bằng `work-rules.js`, so phiên bản.
+3. Quyết định, công việc, bước tiếp theo, nhật ký và biên nhận được ghi trong **một giao dịch**.
+4. Màn hình chỉ báo đã lưu sau khi máy chủ trả lời.
+
+Mất mạng thì lệnh gửi lại với đúng mã cũ, nên không thực hiện hai lần. Hai người cùng quyết định một bản nộp thì khóa chính của bảng `ops_decisions` chỉ cho một quyết định đứng.
+
+Mỗi lần lưu tăng số `seq`. Trình duyệt hỏi "có gì mới sau N?" và chỉ nhận phần được xem. Khoảng hỏi đặt bằng `OPS_POLL`, tự giãn ra khi không ai thao tác hoặc trang bị che.
+
+### Thông báo
+
+```mermaid
+sequenceDiagram
+  participant W as Worker
+  participant P as Google, Apple, Microsoft, Mozilla
+  participant T as Thiết bị (sw.js)
+  W->>P: Tín hiệu trống, có chữ ký
+  P->>T: Đánh thức
+  T->>W: Có gì mới? (kèm phiên đăng nhập)
+  W-->>T: Đúng phần người này được xem
+  T->>T: Hiện thông báo
+```
+
+Tín hiệu không có nội dung, nên dịch vụ ở giữa chỉ biết có một tín hiệu đến lúc nào. Hết phiên đăng nhập thì thiết bị chỉ báo "có thông báo mới".
+
 ### API
 
 | Đường dẫn | Việc |
@@ -44,14 +76,18 @@ sequenceDiagram
 | `POST /api/work/act` | Gửi một hành động |
 | `POST /api/work/snapshot` | Tải bản lưu, chỉ dành cho máy giữ đồng hồ |
 | `/api/work/chat` | Chat nội bộ |
+| `/api/ops/*` | Vận hành thật: đăng nhập, lệnh, thay đổi, chat, thông báo |
 | `POST /api/mcp` | Máy chủ MCP |
 | `POST /api/zalo/*` | Bot Zalo |
 
-Trừ `ping`, mọi đường dẫn `/api/work` cần header `x-work-key`.
+Trừ `ping`, mọi đường dẫn `/api/work` cần header `x-work-key`. `/api/ops` dùng cookie phiên đăng nhập.
 
 ## Kết nối trợ lý AI qua MCP
 
-Thêm máy chủ MCP kiểu HTTP với địa chỉ `https://<trang của bạn>/api/mcp` và header `Authorization: Bearer <WORK_KEY>`.
+Thêm máy chủ MCP kiểu HTTP với địa chỉ `https://<trang của bạn>/api/mcp` và header `Authorization: Bearer <mã>`.
+
+- `WORK_KEY` đọc Mô phỏng dùng chung, đủ 8 công cụ.
+- Mã `3so_…` do quản trị tạo trong **Tài khoản** đọc Vận hành thật. Mã này chỉ đọc, có hạn dùng, giới hạn được một phòng và thu hồi được.
 
 | Công cụ | Việc |
 |---|---|
@@ -73,10 +109,10 @@ Thêm máy chủ MCP kiểu HTTP với địa chỉ `https://<trang của bạn>
 | Ngày Tết những năm sau 2031 | `TET` trong `office-decor.js` |
 | Tên, logo | `index.html`, `du-an.html`, `manifest.webmanifest`, `icon*` |
 
-Sau khi sửa tệp trong `public/`, hãy tăng số phiên bản `V` trong `sw.js` để trình duyệt của người dùng tải bản mới.
+Sau khi sửa tệp trong `public/`, hãy tăng số phiên bản ở cả bốn nơi: `V` trong `sw.js`, `?v=` trong `index.html` và `du-an.html`, `BUILD` trong `work-core.js`. `npm run check` báo lỗi nếu các số lệch nhau.
 
 ## Trang chạy thử
 
-Mỗi khi thư mục `public/` trên nhánh `main` thay đổi, [`pages.yml`](../.github/workflows/pages.yml) tự đăng lại [trang chạy thử](https://sogvu.github.io/3s-virtual-office/) trên GitHub Pages. Trang này không có máy chủ: 3S Work lưu trong trình duyệt của người xem, còn chat chung, MCP và bot Zalo đều tắt.
+Mỗi khi thư mục `public/` trên nhánh `main` thay đổi, [`pages.yml`](../.github/workflows/pages.yml) tự đăng lại [trang chạy thử](https://sogvu.github.io/3s-virtual-office/) trên GitHub Pages. Trang này không có máy chủ: 3S Work lưu trong trình duyệt của người xem, còn Vận hành thật, chat chung, MCP và bot Zalo đều tắt.
 
 Nếu bạn fork kho này, hãy vào **Settings → Pages** và chọn nguồn **GitHub Actions** để có trang chạy thử của riêng mình.
