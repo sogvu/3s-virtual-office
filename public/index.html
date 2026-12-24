@@ -207,6 +207,15 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f6f7f8}
 .agtr li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;padding:7px 0;border-bottom:1px dashed var(--line)}
 .agtr li small{display:block;color:var(--mute);font-size:11px}
 #agRepW{margin-top:16px}#agRep{max-height:none}
+.tk ul.ago{padding-left:24px;white-space:normal}.tk ul.ago li{margin:2px 0}
+.agund{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12.5px}.agund span{border:1px solid var(--line);border-radius:999px;background:#fff;padding:2px 10px}.agund small{color:var(--mute);font-size:11px}
+.agfix{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#eef7f8;font-size:12.5px}.agfix ol{margin:4px 0 0;padding-left:20px}.agfix li{margin:2px 0}
+.agrep{font-size:13px;line-height:1.5}.agrep section{margin-top:12px}.agrep h5{margin:0 0 4px;font-size:12.5px}.agrep ul{margin:0;padding-left:20px}.agrep li{margin:2px 0}
+.agv{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#f1f5f2;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}.agv b{flex:1 1 260px;font-size:14px;line-height:1.4}.agv span{flex:none;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--gD);color:#fff}
+.agv.v-part{background:var(--soft)}.agv.v-part span{background:var(--oD)}.agv.v-no,.agv.v-ask{background:#fdeeea}.agv.v-no span,.agv.v-ask span{background:var(--rD)}.agv.v-done span{background:var(--cD)}
+.agtw{overflow-x:auto}.agt{width:100%;border-collapse:collapse;font-size:12.5px}.agt th,.agt td{text-align:left;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);font-weight:400}.agt tbody th{font-weight:600}.agt thead th{color:var(--mute);font-size:11.5px}.agt .y{color:var(--gD);white-space:nowrap;font-weight:600}.agt .n{color:var(--rD);white-space:nowrap;font-weight:600}
+.agrep .ask{padding:10px 12px;border-radius:10px;background:var(--soft)}.agrep details{margin-top:12px}.agrep summary,.agold summary{cursor:pointer;font-weight:600;font-size:12.5px}.agdo{margin-top:14px}.agdo a{text-decoration:none}
+.agold{margin-top:10px;font-size:12.5px}.agold ul{list-style:none;margin:6px 0 8px;padding:0}.agold li{padding:4px 0;border-bottom:1px dashed var(--line)}.agold li button{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--cD);text-align:left;cursor:pointer}.agold li small{display:block;color:var(--mute)}
 .agmem{margin:4px 0 0;padding-left:18px;font-size:12px}.agmem small{color:var(--mute)}
 @keyframes agp{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
 .nt.ai::before{content:'';display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--o);vertical-align:1px;animation:agp .55s infinite alternate}
@@ -377,7 +386,7 @@ body.roam .flr{display:none!important}
 <div class="find" id="find"><input type="search" id="findI" placeholder="🔍 Tìm nhân viên…" title="Gõ tên, chức vụ, phòng hoặc tầng, không cần dấu" aria-label="Tìm nhân viên" autocomplete="off"><div class="fr" id="findR" role="listbox"></div></div>
 <div class="acts card">
   <a class="b pri" id="workL" href="du-an.html" title="Mở 3S Work: việc hôm nay, giao dự án, duyệt thành phẩm">3S Work <em id="workN"></em></a><button class="b pri" id="roamB" title="Tự đi bộ và lái xe trong thành phố (cần bàn phím)">🎮 Dạo phố</button><button class="b" id="leanB" aria-pressed="false" title="Hiện hoặc ẩn các bảng danh sách, sơ đồ, giao việc">☰ Hiện bảng</button><button class="b" id="bizB">Nghiệp vụ</button><button class="b" id="dirB">Nhân sự</button><button class="b" id="nameB">Tên: gần</button><button class="b" id="nightB" aria-pressed="false" title="Đổi thời điểm: ngày → hoàng hôn → đêm">☀ Ngày</button><button class="b" id="wxB" aria-pressed="false" title="Bật/tắt trời mưa">🌤 Nắng</button>
-  <button class="b" id="gfxB" aria-pressed="false" title="Tự động: máy yếu sẽ tự giảm để luôn mượt. Bấm để chọn Cao hoặc Nhẹ">✦ Đồ họa: Tự động</button><button class="b" id="seaB" title="Trang trí theo mùa. Tự động: Noel từ 1/12 đến 3/1, Tết từ 25 ngày trước đến 12 ngày sau mùng Một">🎄 Lễ hội</button><button class="b" id="tourB" aria-pressed="false">▶ Tham quan</button><button class="b" id="tvB" aria-pressed="false" title="Chế độ trình chiếu cho TV ở sảnh: toàn màn hình, tự tham quan, số liệu 3S Work trực tiếp (Esc để thoát)">📺 Trình chiếu</button><span class="views" style="display:contents"><button class="b" data-v="overview" aria-pressed="true">Thành phố</button><button class="b" data-v="tower" aria-pressed="false">3S Tower</button><button class="b" data-v="glass" aria-pressed="false" title="Nhìn xuyên kính 3S Tower thấy nhân viên các tầng">🔍 Xuyên kính</button><button class="b" data-v="lift" aria-pressed="false" title="Thang máy kính lộ thiên: nhân viên đổi tầng đi bằng cabin kính">🛗 Thang kính</button><button class="b" data-v="lobby" aria-pressed="false" title="Sảnh chính tầng trệt: lễ tân, cổng an ninh, cửa kính tự động">🛎 Sảnh lễ tân</button><button class="b" data-v="cafe" aria-pressed="false" title="Tầng trệt 3S Tower: 3S Café">☕ 3S Café</button><button class="b" data-v="park2" aria-pressed="false" title="Lối xuống hầm gửi xe B1–B2">🅿 Hầm xe</button><button class="b" data-v="park" aria-pressed="false">Công viên</button><button class="b" data-v="campus" aria-pressed="false">Quảng trường</button><button class="b" data-v="media" aria-pressed="false" title="Xem tầng 10 · 3S Media">Tầng Media</button><button class="b" data-v="group" aria-pressed="false" title="Xem tầng 17 · Chủ tịch">Tầng Chủ tịch</button><button class="b" data-v="top" aria-pressed="false">Trên xuống</button></span>
+  <button class="b" id="gfxB" aria-pressed="false" title="Tự động: máy yếu sẽ tự giảm để luôn mượt. Bấm để chọn Cao hoặc Nhẹ">✦ Đồ họa: Tự động</button><button class="b" id="seaB" title="Trang trí theo mùa. Tự động: Noel từ 1/12 đến 3/1, Tết từ 25 ngày trước đến 12 ngày sau mùng Một">🎄 Lễ hội</button><button class="b" id="tourB" aria-pressed="false">▶ Tham quan</button><button class="b" id="tvB" aria-pressed="false" title="Chế độ trình chiếu cho TV ở sảnh: toàn màn hình, tự tham quan, số liệu 3S Work trực tiếp (Esc để thoát)">📺 Trình chiếu</button><span class="views" style="display:contents"><button class="b" data-v="overview" aria-pressed="true">Thành phố</button><button class="b" data-v="tower" aria-pressed="false">3S Tower</button><button class="b" data-v="glass" aria-pressed="false" title="Nhìn xuyên kính 3S Tower thấy nhân viên các tầng">🔍 Xuyên kính</button><button class="b" data-v="lift" aria-pressed="false" title="Thang máy kính lộ thiên: nhân viên đổi tầng đi bằng cabin kính">🛗 Thang kính</button><button class="b" data-v="lobby" aria-pressed="false" title="Sảnh chính tầng trệt: lễ tân, cổng an ninh, cửa kính tự động">🛎 Sảnh lễ tân</button><button class="b" data-v="cafe" aria-pressed="false" title="Tầng trệt 3S Tower: 3S Café">☕ 3S Café</button><button class="b" data-v="park2" aria-pressed="false" title="Lối xuống hầm gửi xe B1–B2">🅿 Hầm xe</button><button class="b" data-v="park" aria-pressed="false">Công viên</button><button class="b" data-v="stadium" aria-pressed="false" title="Sân vận động dựng đúng tỷ lệ sân Old Trafford, trận đấu đang diễn ra">🏟 Sân vận động</button><button class="b" data-v="campus" aria-pressed="false">Quảng trường</button><button class="b" data-v="media" aria-pressed="false" title="Xem tầng 10 · 3S Media">Tầng Media</button><button class="b" data-v="group" aria-pressed="false" title="Xem tầng 17 · Chủ tịch">Tầng Chủ tịch</button><button class="b" data-v="top" aria-pressed="false">Trên xuống</button></span>
 </div>
 
 <div id="scene"><div class="loading" id="loading">Đang dựng trụ sở 3D…</div></div>
@@ -420,16 +429,18 @@ body.roam .flr{display:none!important}
 
 <div id="agHud" class="card" hidden role="button" tabindex="0" aria-label="Tiến độ AI Agent, bấm để mở"></div>
 <div class="modal" id="agm" role="dialog" aria-modal="true" aria-labelledby="agT"><div class="mb card">
-  <div class="mh"><div><h3 id="agT">Trung tâm AI Agent</h3><p>Giao một mục tiêu: Chủ tịch AI tự lập kế hoạch, chọn đúng agent trong 5 công ty của tập đoàn, các agent dùng công cụ, bàn giao cho nhau và Chủ tịch tổng hợp báo cáo.</p></div><button class="b" id="agX">Đóng</button></div>
+  <div class="mh"><div><h3 id="agT">Trung tâm AI Agent</h3><p>Giao việc hoặc hỏi bằng lời thường. Chủ tịch AI đọc số lượng, hạn, ngân sách trong câu của bạn, chọn người theo việc họ đang giữ, đối chiếu kết quả với yêu cầu và cho làm lại phần chưa đạt.</p></div><button class="b" id="agX">Đóng</button></div>
   <form class="agf" id="agF" style="margin-top:12px">
     <label for="agGoal" class="hint" style="display:block;padding:0 0 4px">Mục tiêu giao cho Chủ tịch AI</label>
-    <textarea id="agGoal" maxlength="400">Lập mục tiêu quý cho toàn tập đoàn</textarea>
+    <textarea id="agGoal" maxlength="400" aria-describedby="agHow">Làm 3 video Shorts về mèo trong 1 tuần, dưới 8 triệu</textarea>
+    <p class="hint" id="agHow" style="padding:4px 0 0">Nói càng rõ số lượng, hạn, ngân sách thì kết quả càng sát. Sau khi có báo cáo, bạn hỏi tiếp được: “rút còn 2 video”, “rẻ hơn”, “vì sao?”.</p>
     <div class="agx" id="agEx"></div>
     <div class="agrow"><button class="b pri" type="submit" id="agRun">🤖 Giao cho Chủ tịch AI</button><button class="b" type="button" id="agStop" disabled>Dừng</button><span class="hint" id="agMode"></span></div>
+    <details class="agold" id="agOld" hidden></details>
   </form>
   <div class="agmis" id="agMis" hidden aria-live="polite"></div>
-  <div class="aggrid"><section><h4>Kế hoạch &amp; tiến độ agent <span class="agtabs" role="tablist" aria-label="Kiểu xem"><button type="button" role="tab" data-agv="list" aria-selected="true">Danh sách</button><button type="button" role="tab" data-agv="kan" aria-selected="false">Kanban</button><button type="button" role="tab" data-agv="graph" aria-selected="false">Sơ đồ</button></span></h4><div id="agPlan"></div><div id="agKan" class="agkan" hidden></div><div id="agGraph" class="aggraph" hidden></div></section><section><h4>Nhật ký suy luận</h4><ol class="agtr" id="agTrace"></ol></section></div>
   <section id="agRepW" hidden><h4>🏁 Báo cáo của Chủ tịch AI</h4><div class="out" id="agRep"></div></section>
+  <div class="aggrid"><section><h4>Kế hoạch &amp; tiến độ agent <span class="agtabs" role="tablist" aria-label="Kiểu xem"><button type="button" role="tab" data-agv="list" aria-selected="true">Danh sách</button><button type="button" role="tab" data-agv="kan" aria-selected="false">Kanban</button><button type="button" role="tab" data-agv="graph" aria-selected="false">Sơ đồ</button></span></h4><div id="agPlan"></div><div id="agKan" class="agkan" hidden></div><div id="agGraph" class="aggraph" hidden></div></section><section><h4>Nhật ký suy luận</h4><ol class="agtr" id="agTrace"></ol></section></div>
 </div></div>
 
 <div class="modal" id="ytM" role="dialog" aria-modal="true" aria-labelledby="ytT"><div class="mb sm card">
@@ -468,11 +479,13 @@ body.roam .flr{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="office-art.js?v=33"></script>
-<script src="office-iso.js?v=33"></script>
-<script src="office-decor.js?v=33"></script>
-<script src="work-core.js?v=33"></script>
-<script src="office-screens.js?v=33"></script>
+<script src="office-art.js?v=34"></script>
+<script src="office-iso.js?v=34"></script>
+<script src="office-decor.js?v=34"></script>
+<script src="office-arena.js?v=34"></script>
+<script src="office-brain.js?v=34"></script>
+<script src="work-core.js?v=34"></script>
+<script src="office-screens.js?v=34"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -711,6 +724,8 @@ const world=(()=>{
  const plkT=(()=>{const c=cv(512,512),x=c.getContext('2d');x.fillStyle='#dcbd94';x.fillRect(0,0,512,512);for(let r=0;r<8;r++){let px=-((r*197)%260);while(px<512){const L=230+((r*83+px*7)%90+90)%90;x.fillStyle=['#dcbd94','#e0c29b','#d8b88e','#debf98'][((r*3+Math.round(px))%4+4)%4];x.fillRect(px,r*64,L,64);x.fillStyle='rgba(140,98,58,.30)';x.fillRect(px,r*64,2,64);px+=L}x.fillStyle='rgba(140,98,58,.30)';x.fillRect(0,r*64,512,2)}return c})();
  const floorT=(w,d)=>M(0xffffff,{map:tx(plkT,[w/4.4,d/4.4])});
  const K3=ISO.props({add,B,C,PL,M,tx,cv,scene,tree:(...a)=>tree(...a)}),DEC=window.Decor3S?Decor3S({THREE,add,B,C,PL,M,tx,cv,ART}):null;
+ /* the football ground: Old Trafford's plan at 22 cm to the metre, between the west road and the plaza */
+ let ARENA=null;
  /* floors */
  /* campus: lawn, paving, road */
  const grassC=cv(256,256);{const x=grassC.getContext('2d');x.fillStyle='#5f8a4a';x.fillRect(0,0,256,256);for(let i=0;i<5200;i++){x.fillStyle=['#6b9a52','#557f41','#4c7239','#79a85e','#638f4c'][i%5];x.fillRect(rnd()*256,rnd()*256,1+rnd()*2,2+rnd()*3)}}
@@ -901,14 +916,14 @@ const world=(()=>{
 
 
  /* ---------- old low-rise campus removed: all rooms moved into 3S Tower; the site becomes 3S Plaza ---------- */
- {const keep=new Set(DEPTS.map(d=>d.g));for(let i=st.children.length-1;i>=0;i--){const o=st.children[i];if(keep.has(o))continue;const q=o.position;if(q.x>-36&&q.x<75.6&&q.z>-14.7&&q.z<14.7)st.remove(o)}
+ {const keep=new Set(DEPTS.map(d=>d.g));for(let i=st.children.length-1;i>=0;i--){const o=st.children[i];if(keep.has(o))continue;const q=o.position;if(q.x>-36&&q.x<75.6&&q.z>-14.7&&q.z<14.7||o.isGroup&&q.x>-36&&q.x<5&&q.z>14&&q.z<22.4)st.remove(o)}
   for(let i=pools.children.length-1;i>=0;i--){if(pools.children[i].position.y<1)pools.remove(pools.children[i])}
   const plz=add(st,PL(106,34),M(IC.plaza),23,-.018,-2,false);plz.rotation.x=-Math.PI/2;plz.receiveShadow=true;
   const lawnM=M(0x5d8a4c,{roughness:1,map:tx(grassC,[5,3])}),stoneM=M(0xe7e5e4,{roughness:.7}),waterM=M(0x6fc3d6);
-  K3.stadium(st,-14,-2);K3.statue(st,10.6,7.6);
+  if(window.Arena3S)ARENA=Arena3S({THREE,M,cv,tx,lin:ART.lin,wind:ART.wind,small}).build(st,scene,-20.7,1.5,.22);K3.statue(st,12.2,7.6);
   {const lot=add(st,PL(30,19),M(IC.road),58,-.004,-3,false);lot.rotation.x=-Math.PI/2;const ln=M(0xf1f3f4);[[0,9.6,30.4,.4],[0,-9.6,30.4,.4],[15.1,0,.4,19.4],[-15.1,3.2,.4,13]].forEach(([a,b,c,d])=>add(st,B(c,.24,d),stoneM,58+a,.12,-3+b));for(let x=45.5;x<=70.5;x+=3.1)[-8.6,2.4].forEach(z=>add(st,B(.14,.012,5),ln,x,.004,z,false));
    for(let x=47;x<=69;x+=5.5)tree(st,x,8.2,.72);[44.6,71.4].forEach(x=>tree(st,x,-3,.8));add(st,C(.07,.07,3.4,8),metalM,42.4,1.7,8.6);[0,Math.PI].forEach(q=>K3.sign(st,42.4,3.9,8.6+(q?-.07:.07),1.7,1.7,'P',null,{rot:q,bg:'#2f6fc4',line:'#fff',flat:1}))}
-  [[-31,12],[-20,12],[-9,12],[2,12]].forEach(([x,z])=>tree(st,x,z,.95));
+  [[8,19],[14,19]].forEach(([x,z])=>tree(st,x,z,.8));
   /* fountain */
   {const F=new THREE.Group();F.userData.dyn=1;F.position.set(23,0,-4);st.add(F);add(F,C(6.2,6.4,.7,48),stoneM,0,.35,0);add(F,C(5.7,5.7,.06,48),waterM,0,.74,0,false);
    add(F,C(.9,1.1,1.6,24),stoneM,0,1.2,0);add(F,C(2.4,1.2,.35,32),stoneM,0,2.1,0);add(F,C(2.2,2.2,.05,32),waterM,0,2.26,0,false);add(F,C(.35,.45,1,16),stoneM,0,2.7,0);add(F,C(1,.55,.25,24),stoneM,0,3.3,0);
@@ -918,7 +933,7 @@ const world=(()=>{
   /* monument sign + benches + lamps */
   {const g=grp(st,23,9.6);add(g,RB(9,1.5,.9,.08),M(IC.navy),0,.75,0);neonSign(g,0,.85,.47,'3S GROUP PLAZA','#FE9E1D',.5,0)}
   [[13,-4],[33,-4],[23,-14],[23,5.5]].forEach(([x,z],i)=>{const b=grp(st,x,z,i<2?Math.PI/2:0);add(b,RB(2.2,.08,.5,.02),woodM,0,.46,0);[-1,1].forEach(k=>add(b,B(.08,.46,.46),metalM,.9*k,.23,0,false))});
-  for(let x=-24;x<=70;x+=11.75)[-17.5,12.8].forEach(z=>{const g=grp(st,x,z);add(g,C(.07,.1,4.4,8),metalM,0,2.2,0);add(g,B(.9,.08,.26),metalM,.35,4.4,0);add(g,B(.5,.04,.18),NM(0xfff1d6),.55,4.34,0,false)});
+  for(let x=-24;x<=70;x+=11.75)[-17.5,12.8].forEach(z=>{if(ARENA&&ARENA.hit(x,z,1))return;const g=grp(st,x,z);add(g,C(.07,.1,4.4,8),metalM,0,2.2,0);add(g,B(.9,.08,.26),metalM,.35,4.4,0);add(g,B(.5,.04,.18),NM(0xfff1d6),.55,4.34,0,false)});
   for(let x=-24;x<=70;x+=7.8)if(x>12&&x<42&&Math.abs(x-23)>6)planter(st,x,12.2,1.8,.55)}
  /* ===================== 3S TECH CITY: 20-floor tower, roads + traffic, park, skyline, sky ===================== */
  const nightFx=[],SOLID=[];let seaSolid=[],cs=97;const cr=()=>(cs=(cs*16807)%2147483647)/2147483647;
@@ -1141,7 +1156,7 @@ const world=(()=>{
  for(let i=0;i<210;i++){const x=-44+cr()*140,z=38+cr()*102;if(onPath(x,z))continue;const q=cr();bigTree(x,z,1.7+cr()*1.3,q<.12?'pine':q<.22?'red':q<.3?'purple':'')}
  for(let x=-44;x<=96;x+=10)bigTree(x,141.5,2,'');
  /* lawn trees inside the loop (around campus + tower) */
- [[-42,-25],[-42,-40],[-42,-54],[-34,-46],[-26,-54],[-16,-48],[-8,-55],[-6,-28],[-18,-28],[-30,-30],[-42,20],[60,-50],[70,-56],[84,-44],[94,-55],[94,-30],[88,-25],[94,-8],[94,10],[88,18],[60,-30],[72,-28],[54,-56]].forEach(([x,z])=>bigTree(x,z,1.6+cr()*.8,cr()<.2?'pine':''));
+ [[-33,-57],[-33,-45],[-26,-52],[-16,-48],[-8,-55],[-7,-33],[-18,-37],[-29,-34],[-45,19.5],[60,-50],[70,-56],[84,-44],[94,-55],[94,-30],[88,-25],[94,-8],[94,10],[88,18],[60,-30],[72,-28],[54,-56]].forEach(([x,z])=>bigTree(x,z,1.6+cr()*.8,cr()<.2?'pine':''));
  const benchM=walnutM;
  const bench=(x,z,r)=>{const g=grp(st,x,z,r);add(g,B(1.9,.07,.5),benchM,0,.45,0);add(g,B(1.9,.42,.06),benchM,0,.72,-.24,false);[-.8,.8].forEach(s=>add(g,B(.07,.45,.48),poleM,s,.22,0,false));blob(g,0,0,2.3,1)};
  for(let z=40;z<=LZ-LRZ-9;z+=9){bench(22.6,z,Math.PI/2);bench(29.4,z+4.5,-Math.PI/2)}
@@ -1158,7 +1173,7 @@ const world=(()=>{
  {const g=grp(st,54,124,0);add(g,C(4,4.2,.4,8),stone,0,.2,0);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8;add(g,C(.13,.13,3,8),M(0xf5f5f4,{roughness:.5}),Math.cos(a)*3.5,1.9,Math.sin(a)*3.5)}
   add(g,C(.3,4.6,1.7,8),M(0x7a3b2a,{roughness:.7}),0,4.2,0);add(g,C(4.6,4.6,.25,8),M(0xf5f5f4,{roughness:.5}),0,3.4,0)}
  /* west parking lot */
- flat(st,9,30,plainM,-40.5,-.018,0);for(let z=-15;z<=15;z+=3)add(st,B(5,.012,.12),zebraM,-42.5,-.01,z,false);
+ flat(st,9,30,plainM,-40.5,-.018,-43);for(let z=-15;z<=15;z+=3)add(st,B(5,.012,.12),zebraM,-42.5,-.01,z-43,false);
 
  /* ---------- distant skyline ---------- */
  const BST=[winTex({g0:'#86a0ae',g1:'#7b96a5',spc:'#9fb3bd',sp:.12,mu:'#9fb3bd',mw:4,mid:true,blind:0,bl:'#fff',lit:.5}),
@@ -1200,7 +1215,7 @@ const world=(()=>{
  const mkLane=(ew,c,dir,n,vmax)=>{const L={ew,c,dir,cars:[],vmax,stops:(ew?XS:ZS).map(k=>k*dir).sort((a,b)=>a-b)};const off=ew?dir*2:-dir*2;L.off=off;
   for(let i=0;i<n;i++){const car={ty:cr()*3|0,L,p:-RL+(i+cr()*.5)*(2*RL/n),v:vmax*(.6+cr()*.4),sx:.92+cr()*.2,sy:.95+cr()*.15,col:CARC[cr()*CARC.length|0],brake:0};L.cars.push(car);cars.push(car)}lanes.push(L)};
  [[ZS,true],[XS,false]].forEach(([arr,ew])=>arr.forEach(c=>{const main=ew?(c===27||c===-66):(c===-52||c===104);[1,-1].forEach(d=>mkLane(ew,c,d,main?20:9,main?12:14))}));
- const parked=[];for(let x=47.05;x<=69;x+=3.1)[[-8.6,0],[2.4,1]].forEach(([z,q])=>{if(cr()<.78)parked.push({ty:cr()*3|0,x,z,r:(q?-1:1)*Math.PI/2,col:CARC[cr()*CARC.length|0],sx:1,sy:1})});for(let z=-13.5;z<=13.5;z+=3)if(cr()<.85)parked.push({ty:cr()*3|0,x:-42.5,z,r:cr()<.5?0:Math.PI,col:CARC[cr()*CARC.length|0],sx:.95+cr()*.12,sy:1});
+ const parked=[];for(let x=47.05;x<=69;x+=3.1)[[-8.6,0],[2.4,1]].forEach(([z,q])=>{if(cr()<.78)parked.push({ty:cr()*3|0,x,z,r:(q?-1:1)*Math.PI/2,col:CARC[cr()*CARC.length|0],sx:1,sy:1})});for(let z=-13.5;z<=13.5;z+=3)if(cr()<.85)parked.push({ty:cr()*3|0,x:-42.5,z:z-43,r:cr()<.5?0:Math.PI,col:CARC[cr()*CARC.length|0],sx:.95+cr()*.12,sy:1});
  const NCAR=cars.length+parked.length,inst=[],m4=new THREE.Matrix4(),m5=new THREE.Matrix4(),qq=new THREE.Quaternion(),vv=new THREE.Vector3(),ss=new THREE.Vector3(),YA=new THREE.Vector3(0,1,0),colr=new THREE.Color();
  const allC=[...cars,...parked],slot=[0,0,0];allC.forEach((c,k)=>{c.k=k;c.sl=slot[c.ty]++;c.G=CG[CTY[c.ty]]});
  PARTS.forEach(pt=>{pt.ti=pt.ty?CTY.indexOf(pt.ty):-1;const cnt=pt.ty?Math.max(1,slot[pt.ti]):NCAR,im=new THREE.InstancedMesh(pt.g,pt.m,cnt*pt.o.length);im.frustumCulled=false;im.castShadow=false;im.receiveShadow=!pt.beam&&pt.m!==blobM;if(pt.m===blobM||pt.beam)im.renderOrder=2;
@@ -1217,15 +1232,20 @@ const world=(()=>{
  const phaseOf=t=>{const c=t%30;return c<12?{ew:2,ns:0}:c<14.5?{ew:1,ns:0}:c<15?{ew:0,ns:0}:c<27?{ew:0,ns:2}:c<29.5?{ew:0,ns:1}:{ew:0,ns:0}};
  let lastPh='';
  /* walkers in the park */
- const WK=18,NPED=78,PG=ART.ped(),pwM=bodyI(),PED={};
+ const WK=18,NCROWD=78,NPED=NCROWD+(ARENA?ARENA.players:0),PG=ART.ped(),pwM=bodyI(),PED={};
  {const mk=(g,n)=>{const m=new THREE.InstancedMesh(g,pwM,n);m.frustumCulled=false;scene.add(m);return m};['torso','hips','neck','head','hair','hairL'].forEach(k=>PED[k]=mk(PG[k],NPED));['ua','fa','hand','thigh','shin'].forEach(k=>PED[k]=mk(PG[k],NPED*2));
   const TP=[0xf3dc9f,0xa8c4e6,0xf7c9b6,0x9ed3d6,0xe58a72,0xeef1f4,0xcfc4ee,0xa9dcc4,0xf4bccb,0x5d7fae],PT=[0x35466a,0x47536e,0x5b5268,0x7a6a58,0x2f3d5e];const q=new THREE.Color(),set=(k,i,c)=>PED[k].setColorAt(i,q.copy(ART.lin(c)));
-  for(let i=0;i<NPED;i++){const s=ART.SKN[(i*3)%5],h=ART.HRC[(i*7)%6],t=TP[(i*7)%10],p=PT[(i*3)%5];set('torso',i,t);set('hips',i,p);set('neck',i,s);set('head',i,s);set('hair',i,h);set('hairL',i,h);for(const j of [i*2,i*2+1]){set('ua',j,t);set('fa',j,t);set('hand',j,s);set('thigh',j,p);set('shin',j,p)}}}
+  for(let i=0;i<NPED;i++){const s=ART.SKN[(i*3)%5],h=ART.HRC[(i*7)%6],t=TP[(i*7)%10],p=PT[(i*3)%5];set('torso',i,t);set('hips',i,p);set('neck',i,s);set('head',i,s);set('hair',i,h);set('hairL',i,h);for(const j of [i*2,i*2+1]){set('ua',j,t);set('fa',j,t);set('hand',j,s);set('thigh',j,p);set('shin',j,p)}}
+  /* the two teams (red and white, yellow and blue), their keepers and the referee; n = brighter kits under the floodlights */
+  if(ARENA){const kits=n=>{const br=(k,i,c)=>PED[k].setColorAt(i,q.copy(ART.lin(c)).multiplyScalar(n));for(let i=0;i<ARENA.players;i++){const m=NCROWD+i,j=i/11|0,s=ART.SKN[(m*3)%5],[t,p,o]=i>21?[0x20242b,0x20242b,0x20242b]:i%11?[[0xd3222c,0xf5f5f2,0x22262d],[0xf4c531,0x24468c,0xf4f4f0]][j]:[[0x3fae5a,0x3fae5a,0x3fae5a],[0x8d5bd0,0x8d5bd0,0x8d5bd0]][j];br('torso',m,t);br('hips',m,p);br('neck',m,s);br('head',m,s);for(const l of [m*2,m*2+1]){br('ua',l,t);br('fa',l,s);br('hand',l,s);br('thigh',l,p);br('shin',l,o)}}for(const k in PED)PED[k].instanceColor.needsUpdate=true};kits(1);nightFx.push(n=>kits(n?2.8:1))}}
  const pA=new THREE.Matrix4(),pB=new THREE.Matrix4(),pC=new THREE.Matrix4(),pD=new THREE.Matrix4(),pE=new THREE.Euler(),zeroM=new THREE.Matrix4().makeScale(0,0,0),jnt=(o,par,x,y,z,rx,ry=0,rz=0)=>{o.makeRotationFromEuler(pE.set(rx,ry,rz));o.setPosition(x,y,z);return o.premultiply(par)},JT=ART.JT;
  /* one walking person: ph = stride phase, k = height scale; same gait as the office people */
- const setPed=(i,x,z,rot,ph,k)=>{const sn=Math.sin(ph),cs=Math.cos(ph);k*=1.12;qq.setFromAxisAngle(YA,rot);pA.compose(vv.set(x,(.020*Math.cos(2*ph)-.010)*k,z),qq,ss.set(k,k,k));PED.hips.setMatrixAt(i,jnt(pD,pA,-.018*cs,JT.hip,0,0,-.12*sn,-.034*cs));jnt(pB,pD,0,0,0,.05,.21*sn,.046*cs);PED.torso.setMatrixAt(i,pB);PED.neck.setMatrixAt(i,pB);jnt(pC,pB,0,JT.head,0,-.03,-.09*sn,-.015*cs);PED.head.setMatrixAt(i,pC);const L=i%2;PED.hair.setMatrixAt(i,L?zeroM:pC);PED.hairL.setMatrixAt(i,L?pC:zeroM);
-  for(let s=-1;s<=1;s+=2){const j=i*2+(s>0?1:0),p=s>0?ph:ph+Math.PI,S=Math.sin(p),f=.5+.5*Math.cos(p-.28);jnt(pC,pA,.088*s,JT.hip-.012,0,-.5*S-.07,0,.015*s);PED.thigh.setMatrixAt(j,pC);PED.shin.setMatrixAt(j,jnt(pD,pC,0,-JT.knee,0,.09+.92*f*f));jnt(pC,pB,JT.shX*s,JT.shY,-.004,.44*Math.sin(p-.28)-.03,0,.17*s);PED.ua.setMatrixAt(j,pC);jnt(pD,pC,0,-JT.elbow,0,-.38-.17*(1-Math.sin(p-.75)));PED.fa.setMatrixAt(j,pD);PED.hand.setMatrixAt(j,jnt(pC,pD,0,-JT.wrist,0,-.10))}};
+ const setPed=(i,x,z,rot,ph,k,w=1,y=0)=>{const sn=Math.sin(ph)*w,cs=Math.cos(ph)*w;k*=1.12;qq.setFromAxisAngle(YA,rot);pA.compose(vv.set(x,y+(.020*Math.cos(2*ph)-.010)*k,z),qq,ss.set(k,k,k));PED.hips.setMatrixAt(i,jnt(pD,pA,-.018*cs,JT.hip,0,0,-.12*sn,-.034*cs));jnt(pB,pD,0,0,0,.05,.21*sn,.046*cs);PED.torso.setMatrixAt(i,pB);PED.neck.setMatrixAt(i,pB);jnt(pC,pB,0,JT.head,0,-.03,-.09*sn,-.015*cs);PED.head.setMatrixAt(i,pC);const L=i%2;PED.hair.setMatrixAt(i,L?zeroM:pC);PED.hairL.setMatrixAt(i,L?pC:zeroM);
+  for(let s=-1;s<=1;s+=2){const j=i*2+(s>0?1:0),p=s>0?ph:ph+Math.PI,S=Math.sin(p)*w,f=(.5+.5*Math.cos(p-.28))*Math.sqrt(w);jnt(pC,pA,.088*s,JT.hip-.012,0,-.5*S-.07,0,.015*s);PED.thigh.setMatrixAt(j,pC);PED.shin.setMatrixAt(j,jnt(pD,pC,0,-JT.knee,0,.09+.92*f*f));jnt(pC,pB,JT.shX*s,JT.shY,-.004,.44*w*Math.sin(p-.28)-.03,0,.17*s);PED.ua.setMatrixAt(j,pC);jnt(pD,pC,0,-JT.elbow,0,-.38*w-.17*(1-Math.sin(p-.75))*w);PED.fa.setMatrixAt(j,pD);PED.hand.setMatrixAt(j,jnt(pC,pD,0,-JT.wrist,0,-.10))}};
  const walkers=[];for(let i=0;i<WK;i++){walkers.push({ring:i<12,a:cr()*Math.PI*2,s:(cr()<.5?1:-1)*(cr()<.3?.075:.032),x:-40+cr()*130,v:(cr()<.5?1:-1)*(1.1+cr()*.5),ph:cr()*6});}
+ /* the match goes on while the ground can be seen; from far away fewer supporters are drawn */
+ const arC=new THREE.Vector3(),arF=new THREE.Frustum(),arS=new THREE.Sphere(),putPl=(i,x,z,r,ph,v)=>setPed(NCROWD+i,x,z,r,ph,ARENA.k*1.3,Math.min(1.35,v/3.4),.35*ARENA.k);let arOn=true;
+ const stepArena=dt=>{arS.center.copy(arC.set(ARENA.x,5,ARENA.z));arS.radius=34;arF.setFromProjectionMatrix(pA.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const on=!viewF&&arF.intersectsSphere(arS);if(on!==arOn){arOn=on;ARENA.live.visible=on}if(on||!stepArena.once){stepArena.once=1;ARENA.step(dt,putPl,reduce);ARENA.far(cdist(arC))}};
  const stepCity=(dt,t)=>{
   /* signals */
   const ph=phaseOf(t),key2=ph.ew+'_'+ph.ns;if(key2!==lastPh){lastPh=key2;['ew','ns'].forEach(a=>TLM[a].forEach((m,i)=>m.color.copy((i===0&&ph[a]===0)||(i===1&&ph[a]===1)||(i===2&&ph[a]===2)?TLC[i]:TLOFF[i])))}
@@ -1248,6 +1268,7 @@ const world=(()=>{
   /* walkers */
   walkers.forEach((w,i)=>{let x,z,r;if(w.ring){w.a+=w.s*dt;x=LX+Math.cos(w.a)*(LRX+2.8);z=LZ+Math.sin(w.a)*(LRZ+2.8);r=w.s>0?-w.a:-w.a+Math.PI}else{w.x+=w.v*dt;if(w.x>96)w.v=-Math.abs(w.v);if(w.x<-44)w.v=Math.abs(w.v);x=w.x;z=62+(w.v>0?.7:-.7);r=w.v>0?Math.PI/2:-Math.PI/2}
    setPed(i,x,z,r,t*4.5*(w.ring?Math.abs(w.s)*20.3:Math.abs(w.v))+w.ph,.94+(i%5)*.03)});
+  if(ARENA)stepArena(dt);
   stepRoam(dt,t);stepExtra(dt,t);for(const k in PED)PED[k].instanceMatrix.needsUpdate=true};
  nightFx.push(n=>{const k=n?SKY.night:SKY.day;skyM.uniforms.zen.value.copy(lin(k.zen));skyM.uniforms.hor.value.copy(lin(k.hor));skyM.uniforms.sunK.value=k.sun;fogSync();stars.visible=n;clouds.visible=!n;headM.color.set(n?0xffffff:0xfff3d8)});
 
@@ -1457,7 +1478,7 @@ const world=(()=>{
 
  const HERO={x:TX-4,z:TZ+23.5,rot:0,ph:0,mode:'walk',spd:0,vx:0,vz:0,run:0},PCAR={x:TX+19,z:TZ+22.6,rot:0,v:0,steer:0};
  SOLID.push([TX-18,TX+18,TZ-14,TZ+14]);
- const PLZ=[[23,-4,6.4],[10.6,7.6,2.2]],blocked=(x,z,r)=>{if(Math.abs(x)>470||Math.abs(z)>470)return true;
+ const PLZ=[[23,-4,6.4],[12.2,7.6,2.2]],blocked=(x,z,r)=>{if(Math.abs(x)>470||Math.abs(z)>470||ARENA&&ARENA.hit(x,z,r))return true;
   for(const [a,b,q] of seaSolid.concat(PLZ)){const R0=q+r;if(Math.hypot(x-a,z-b)<R0&&Math.hypot(HERO.x-a,HERO.z-b)>=R0-.05&&(HERO.mode==='walk'||Math.hypot(PCAR.x-a,PCAR.z-b)>=R0-.05))return true}if(((x-LX)/(LRX+r))**2+((z-LZ)/(LRZ+r))**2<1)return true;
   for(let i=0;i<SOLID.length;i++){const b=SOLID[i];if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true}return false};
  const keys={};let roamOn=false,dragging=false,todMode='day';
@@ -1472,7 +1493,7 @@ const world=(()=>{
  document.body.appendChild(hud);const rc=hud.querySelector('canvas'),rx2=rc.getContext('2d'),hzone=hud.querySelector('.rh-zone b'),hspd=hud.querySelector('.rh-spd'),hspdB=hspd.querySelector('b'),htip=hud.querySelector('.rh-tip');
  hud.querySelector('.rh-x').addEventListener('click',()=>roam(false));
  const RN={z:{'-160':'Đường Sao Băng','-66':'Đường Công Nghệ','27':'Đại lộ 3S','150':'Đường Ven Hồ'},x:{'-150':'Đường Ánh Dương','-52':'Đường Sáng Tạo','104':'Đường Tương Lai','200':'Đường Bình Minh'}};
- const zoneAt=(x,z)=>{if(Math.abs(x-TX)<25&&Math.abs(z-TZ)<18)return '3S Tower';if(x>-35&&x<81&&z>-21&&z<21)return 'Quảng trường 3S Plaza';
+ const zoneAt=(x,z)=>{if(Math.abs(x-TX)<25&&Math.abs(z-TZ)<18)return '3S Tower';if(ARENA&&ARENA.over(x,z))return 'Sân vận động 3S';if(x>-35&&x<81&&z>-21&&z<21)return 'Quảng trường 3S Plaza';
   for(const c of ZS)if(Math.abs(z-c)<7)return RN.z[c];for(const c of XS)if(Math.abs(x-c)<7)return RN.x[c];
   if(x>-48&&x<100&&z>34&&z<143)return Math.hypot((x-LX)/LRX,(z-LZ)/LRZ)<1.5?'Hồ trung tâm':'Công viên 3S';if(x>-48&&x<100&&z>-62&&z<23)return 'Khuôn viên 3S Group';return 'Trung tâm thành phố'};
  const lakePts=[...Array(28)].map((_,i)=>[LX+Math.cos(i/28*Math.PI*2)*LRX,LZ+Math.sin(i/28*Math.PI*2)*LRZ]);
@@ -1482,6 +1503,7 @@ const world=(()=>{
   x.save();x.clearRect(0,0,W,W);x.beginPath();x.arc(R0,R0,R0-4,0,7);x.clip();x.fillStyle=isN?'rgba(6,9,14,.86)':'rgba(16,22,30,.8)';x.fillRect(0,0,W,W);
   poly([[-48,-62],[100,-62],[100,23],[-48,23]],'rgba(70,140,70,.32)');poly([[-48,34],[100,34],[100,143],[-48,143]],'rgba(74,170,82,.5)');poly(lakePts,'rgba(64,160,220,.8)');
   poly([[-35,-21],[81,-21],[81,21],[-35,21]],'rgba(190,198,210,.28)');
+  if(ARENA){poly(ARENA.rim,'rgba(196,48,58,.95)');poly(ARENA.field,'rgba(84,176,92,1)')}
   x.strokeStyle='rgba(170,180,195,.85)';x.lineWidth=8*sc;ZS.forEach(z=>{const a=P(-700,z),b=P(700,z);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()});XS.forEach(c=>{const a=P(c,-700),b=P(c,700);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()});
   for(const b of SOLID){if(b[1]<px-190||b[0]>px+190||b[3]<pz-190||b[2]>pz+190)continue;poly([[b[0],b[2]],[b[1],b[2]],[b[1],b[3]],[b[0],b[3]]],'rgba(58,66,78,.95)')}
   poly([[TX-15,TZ-11],[TX+15,TZ-11],[TX+15,TZ+11],[TX-15,TZ+11]],'#FE9E1D');
@@ -1496,11 +1518,12 @@ const world=(()=>{
   else if(Math.abs(PCAR.v)<4){const lx=-Math.sin(PCAR.rot),lz=-Math.cos(PCAR.rot);let nx=PCAR.x+lx*2.2,nz=PCAR.z+lz*2.2;if(blocked(nx,nz,.4)){nx=PCAR.x-lx*2.2;nz=PCAR.z-lz*2.2}
    HERO.x=nx;HERO.z=nz;HERO.rot=PCAR.rot+Math.PI/2;HERO.mode='walk';PCAR.v=0;hero.visible=true;ctl.maxDistance=18;ctl.minDistance=2.5}};
  const roam=on=>{if(on===roamOn)return;leaveWatch();roamOn=on;document.body.classList.toggle('roam',on);hud.style.display=on?'block':'none';
-  if(on){setTimeout(newMission,900);stopTour();follow=null;goal=null;ptag.style.display='none';hero.visible=HERO.mode==='walk';ctl.minDistance=HERO.mode==='car'?5:2.5;ctl.maxDistance=HERO.mode==='car'?26:18;
+  if(on){setTimeout(newMission,900);stopTour();follow=null;goal=null;ptag.style.display='none';hero.visible=HERO.mode==='walk';ctl.minDistance=HERO.mode==='car'?5:2.5;ctl.maxDistance=HERO.mode==='car'?26:18;arMax=18;arUp=null;
    const f=focusOf(),yaw=HERO.mode==='car'?PCAR.rot+Math.PI/2:HERO.rot;ctl.target.set(...f);cam.position.set(f[0]-Math.sin(yaw)*7,f[1]+2.8,f[2]-Math.cos(yaw)*7);cam.fov=fovW();camSync()}
   else{hero.visible=false;ctl.minDistance=8;ctl.maxDistance=900;for(const k in keys)keys[k]=false;view('overview')}
   if(api.onRoam)api.onRoam(on)};
  let lastRadar=0;
+ let arMax=18,arUp=null;
  const stepRoam=(dt,t)=>{
   pcar.position.set(PCAR.x,0,PCAR.z);pcar.rotation.y=PCAR.rot;pWheels.forEach(w=>{w.w.rotation.z-=PCAR.v*dt/.37;w.g.rotation.y=w.front?PCAR.steer:0});
   if(!roamOn)return;
@@ -1522,6 +1545,8 @@ const world=(()=>{
    hspd.style.display='';hspdB.textContent=Math.round(Math.abs(c.v)*3.6);if(Math.abs(c.v)<4)tip='<kbd>E</kbd> Xuống xe';
    if(!dragging&&Math.abs(c.v)>2){const ox=cam.position.x-ctl.target.x,oz=cam.position.z-ctl.target.z,d=Math.hypot(ox,oz);let a=Math.atan2(ox,oz);const sg=Math.sign(c.v),want=Math.atan2(-Math.cos(c.rot)*sg,Math.sin(c.rot)*sg);a=angLerp(a,want,Math.min(1,dt*2.2));cam.position.x=ctl.target.x+Math.sin(a)*d;cam.position.z=ctl.target.z+Math.cos(a)*d}}
   const f1=focusOf();cam.position.x+=f1[0]-f0[0];cam.position.z+=f1[2]-f0[2];cam.position.y+=f1[1]-ctl.target.y;ctl.target.set(...f1);
+  if(ARENA&&HERO.mode==='walk'){const m=ARENA.room(f1,cam.position,18);if(m<18||arMax<18){arMax=m<arMax?m:Math.min(18,arMax+dt*14);ctl.maxDistance=arMax}
+   if(ARENA.low(f1,cam.position)){if(arUp==null)arUp=cam.position.y;cam.position.y+=Math.min(0,1.7-cam.position.y)*Math.min(1,dt*9)}else if(arUp!=null){const d=arUp-cam.position.y;if(dragging||Math.abs(d)<.08)arUp=null;else cam.position.y+=d*Math.min(1,dt*2.5)}}
   if(htip._t!==tip){htip._t=tip;htip.innerHTML=tip;htip.style.display=tip?'':'none'}
   if(t-lastRadar>.08){lastRadar=t;const hx=HERO.mode==='car'?Math.cos(PCAR.rot):Math.sin(HERO.rot),hz=HERO.mode==='car'?-Math.sin(PCAR.rot):Math.cos(HERO.rot);drawRadar(f1[0],f1[2],fx,fz,hx,hz);const zn=zoneAt(f1[0],f1[2]);if(hzone.textContent!==zn)hzone.textContent=zn}};
 
@@ -1538,7 +1563,7 @@ const world=(()=>{
    key.color.set(0xffa868);key.intensity=.85;hemi.color.set(0xffd9bd);hemi.groundColor.set(0x6d6a86);hemi.intensity=.56;fill.intensity=.14;fill.color.set(0x9fb4ff);R.toneMappingExposure=1;
    if(bloom){bloom.strength=.34;bloom.threshold=.8;bloom.radius=.55}lampHeadM.emissiveIntensity=2;streetPoolM.opacity=.5;twM.emissiveIntensity=.5;pdM.emissiveIntensity=1;bMs.forEach(m=>m.emissiveIntensity=.32);ledM.emissiveIntensity=2;
    scene.traverse(o=>{if(o.material===streetPoolM)o.visible=true});cloudM.color.set(0xffc8a8)}
-  else if(duskOn){duskOn=false;skyM.uniforms.sunD.value=SUN;fill.color.set(0xdbe6ff);cloudM.color.set(0xffffff);if(!isN){hemi.color.set(0xf4f9ff);hemi.groundColor.set(0x8fa3b8)}useEnv('day');fitShadow(SUN)}};
+  else if(duskOn){duskOn=false;skyM.uniforms.sunD.value=SUN;fill.color.set(0xdbe6ff);cloudM.color.set(0xffffff);if(!isN){hemi.color.set(0xf4f9ff);hemi.groundColor.set(0x8fa3b8)}useEnv('day');fitShadow(SUN)}if(ARENA)ARENA.night(isN?1:on?.55:0)};
  const setTod=m=>{todMode=m;setNight(m==='night');applyDusk(m==='dusk');applyRain()};
 
 
@@ -1674,6 +1699,7 @@ const world=(()=>{
  /* ---- watch a workstation: the camera docks in front of the monitor and a full-HD canvas replaces it ---- */
  let watchP=null,watchT=0;const wC=cv(small?1280:1920,small?720:1080),wT=tx(wC);wT.generateMipmaps=false;wT.minFilter=THREE.LinearFilter;
  const wS=new THREE.Mesh(PL(1,1),new THREE.MeshBasicMaterial({map:wT,toneMapped:false}));wS.visible=false;scene.add(wS);
+ if(ARENA)nightFx.push(n=>ARENA.night(n?1:0));
  nightFx.push(n=>{Object.values(screens).forEach(q=>q.sf.material.color.setScalar(n?.42:1));Object.values(secS).forEach(q=>q.m.color.setScalar(n?.42:1))});
  const scrPick=[];Object.values(screens).forEach(s=>{if(!s.mw)return;const m=new THREE.Mesh(PL(s.w*1.05,s.h*1.05),blobM);m.applyMatrix4(s.mw);m.updateMatrixWorld();m.visible=false;m.userData.sid=s.p.id;m.userData.f=s.f;scrPick.push(m)});
  const wBar=document.createElement('div');wBar.className='wbar';wBar.setAttribute('role','toolbar');wBar.setAttribute('aria-label','Xem màn hình máy tính');wBar.innerHTML='<button type="button" class="b" data-k="prev" aria-label="Máy trước">‹</button><div class="wi"><b></b><span></span></div><button type="button" class="b" data-k="next" aria-label="Máy sau">›</button><button type="button" class="b" data-k="prof">Hồ sơ</button><button type="button" class="b" data-k="x" aria-label="Thoát xem màn hình">✕</button>';document.body.appendChild(wBar);
@@ -1712,7 +1738,7 @@ const world=(()=>{
  if(THREE.EffectComposer&&THREE.SSAOPass&&THREE.UnrealBloomPass&&THREE.SimplexNoise&&THREE.ShaderPass&&THREE.WebGLMultisampleRenderTarget&&R.capabilities.isWebGL2){try{
   comp=new THREE.EffectComposer(R);
   ssao=new THREE.SSAOPass(scene,cam,2,2);ssao.beautyRenderTarget.dispose();
-  ssao.beautyRenderTarget=new THREE.WebGLMultisampleRenderTarget(2,2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});ssao.beautyRenderTarget.samples=4;
+  ssao.beautyRenderTarget=new THREE.WebGLMultisampleRenderTarget(2,2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,stencilBuffer:true/* 24 instead of 16 bits of depth: flat ground no longer flickers from high above */});ssao.beautyRenderTarget.samples=4;ssao.normalRenderTarget.depthTexture.type=THREE.UnsignedIntType;
   ssao.kernelRadius=1;ssao.minDistance=.00002;ssao.maxDistance=.0021;
   const ssz=ssao.setSize.bind(ssao);ssao.setSize=(w,h)=>{ssz(Math.ceil(w/2),Math.ceil(h/2));ssao.beautyRenderTarget.setSize(w,h)};
   scene.traverse(o=>{if(o.isMesh&&o.material&&([].concat(o.material).some(m=>m.transparent)||o.userData.noAO))glass.push(o)});
@@ -1737,7 +1763,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0
  new ResizeObserver(fit).observe(wrap);
 
  let goal=null,follow=null;
- const VIEWS={overview:[[15,31,-22],128,OUT],campus:[[20,0,0],58,OUT],tower:[[23,40,-41],88,OUT],park:[[30,0,86],84,OUT],top:[[26,0,10],215,OUT,72],front:[[23,1,4],34,OUT],cafe:[[11,2,-24],15,OUT],fest:[[27,3,-17],25,OUT],park2:[[45,1,-50],30,OUT],glass:[[25,32,-41],42,OUT],lift:[[39,30,-41],32,OUT],lobby:[[21,2,-25],16,OUT-8]};
+ const VIEWS={overview:[[15,31,-22],128,OUT],campus:[[20,0,0],58,OUT],tower:[[23,40,-41],88,OUT],park:[[30,0,86],84,OUT],stadium:[[-20,2.5,1],45,24,40],pitch:[[-20.7,1,1.5],25,12,47],top:[[26,0,10],215,OUT,72],front:[[23,1,4],34,OUT],cafe:[[11,2,-24],15,OUT],fest:[[27,3,-17],25,OUT],park2:[[45,1,-50],30,OUT],glass:[[25,32,-41],42,OUT],lift:[[39,30,-41],32,OUT],lobby:[[21,2,-25],16,OUT-8]};
  let tourOn=false,tourT=-99,tourI=0;const TOUR=['gd','th','gm','pt','ct','ads','std','gl','acd','tec','nt','kd','d2','hc'];
  const stopTour=()=>{if(!tourOn)return;leaveWatch();tourOn=false;ctl.autoRotate=false;if(api.onTour)api.onTour(false)};
  const view=v=>{unwatch();follow=null;ptag.style.display='none';const fv={media:D.th.fl,group:D.ct.fl}[v];if(fv){setFloor(fv);goal=floorGoal(fv);return}setFloor(null);if((v==='glass'||v==='lift')&&!glassOn){glassOn=true;applyView()}const [t,H,az,el]=VIEWS[v];goal=isoGoal(new THREE.Vector3(...t),H,az,el)};
@@ -1756,7 +1782,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0
  const ease=(o,k,v,f)=>{o[k]+=(v-o[k])*f};
  const angLerp=(a,b,f)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*f};
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const tourStep=()=>{tourI++;if(tourI%5===3&&ZONES.length){const z=ZONES[Math.random()*ZONES.length|0];if(api.onZone)api.onZone(z);return}if(tourI%7===0){view(['tower','park','overview'][(tourI/7|0)%3]);return}if(tourI%6===4){const w=P.filter(p=>p.act.k==='work'&&!away(p));if(w.length){watch.auto=1;watch(pick(w));watch.auto=0;return}}if(tourI%2){room(TOUR[(tourI>>1)%TOUR.length]);return}
+ const tourStep=()=>{tourI++;if(tourI%5===3&&ZONES.length){const z=ZONES[Math.random()*ZONES.length|0];if(api.onZone)api.onZone(z);return}if(tourI%7===0){view(['tower','stadium','park','overview'][(tourI/7|0)%4]);return}if(tourI%6===4){const w=P.filter(p=>p.act.k==='work'&&!away(p));if(w.length){watch.auto=1;watch(pick(w));watch.auto=0;return}}if(tourI%2){room(TOUR[(tourI>>1)%TOUR.length]);return}
   const act=P.filter(p=>p!==follow&&(p.act.k==='talk'||p.act.k==='meet'||p.act.k==='wait'||p.mode==='walk'||p.act.k==='work'));const pool=act.length?act:P;
   const p=pool.find(q=>q.act.k==='talk'||q.act.k==='meet')||pick(pool);focus(p)};
  /* confetti */
@@ -1887,7 +1913,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0
   nightLights.forEach(l=>l.visible=n);pools.visible=n;poolM.opacity=n?.95:0;DM.shade.emissiveIntensity=n?2.4:.7;envMats.forEach(m=>m.envMapIntensity=m.userData.e0*(n?.1:1));nightFx.forEach(f=>f(n))}
  flrEl.addEventListener('click',e=>{if(e.target.closest('button[data-g]')){glassOn=!glassOn;applyView();return}const b=e.target.closest('button[data-f]');if(!b)return;stopTour();follow=null;ptag.style.display='none';const n=+b.dataset.f;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',false));if(n){setFloor(n);goal=floorGoal(n)}else view('tower')});
  const api={season:setSeason,fl:()=>viewF,zone:z=>{if(watchP)unwatch(false);follow=null;ptag.style.display='none';if(viewF!==z.fl)setFloor(z.fl);goal=isoGoal(new THREE.Vector3(z.X,z.y+.75,z.Z-.5),11,IN)},onZone:null,halo,board,names:()=>{P.forEach(p=>{ntags[p.id].firstChild.textContent=p.name;delete scInfo[p.id]})},night:setNight,rain:on=>setRain(on),tod:m=>setTod(m),roam:on=>roam(on),onRoam:null,hq:(on,cap)=>{hq=!!(on&&comp);R.setPixelRatio(hq?Math.min(devicePixelRatio,cap||1.25):PR0);fit();fogSync();R.toneMappingExposure=1;return hq},canHQ:!!comp,view:v=>{stopTour();view(v)},focus:p=>{stopTour();focus(p)},room:id=>{stopTour();room(id)},bubble,burst,fireworks,onTour:null,
-  tour:on=>{if(on===tourOn)return;if(!on){stopTour();return}tourOn=true;tourI=0;tourT=clock.elapsedTime;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.55;tourStep()},screens:p=>{p.scrDirty=true},onPick:null,onRoom:null,floor:n=>{setFloor(n);if(n)goal=floorGoal(n)},watch:p=>watch(p),unwatch:()=>unwatch(true),look:(p,t)=>{goal=null;follow=null;cam.position.set(...p);ctl.target.set(...t);ctl.minDistance=.2},_:()=>({R,scene,cam,screens,ctl}),unfollow:()=>{follow=null;ptag.style.display='none'}};
+  tour:on=>{if(on===tourOn)return;if(!on){stopTour();return}tourOn=true;tourI=0;tourT=clock.elapsedTime;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.55;tourStep()},screens:p=>{p.scrDirty=true},onPick:null,onRoom:null,floor:n=>{setFloor(n);if(n)goal=floorGoal(n)},watch:p=>watch(p),unwatch:()=>unwatch(true),look:(p,t)=>{goal=null;follow=null;cam.position.set(...p);ctl.target.set(...t);ctl.minDistance=.2},_:()=>({R,scene,cam,screens,ctl,HERO,ARENA,blocked}),unfollow:()=>{follow=null;ptag.style.display='none'}};
  return api})();
 splash(100,'Xếp chỗ cho '+P.length+' nhân sự…');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),700)}},350)));
 if(world.stub)setInterval(()=>step(.05),50);
@@ -2223,132 +2249,121 @@ $('#repB').addEventListener('click',()=>report());
    if(slow>=3){slow=0;lv=f<18||devicePixelRatio<=1?2:lv+1;hold=now+3000;use()}};requestAnimationFrame(tick);window.__gfx=()=>({mode,lv})}}
 /* ---------- AI AGENTS: goal → director plan → delegated, dependency-ordered execution → director report ---------- */
 P.forEach(p=>{p.mem=[]});
-const TRENDS={th:['Top 10 bí ẩn chưa có lời giải','Kiến thức 60 giây','Tin công nghệ tuần này'],gm:['Game indie gây sốt tuần này','Review bản cập nhật mới','Top pha xử lý hay nhất'],d2:['Cổ tích phiên bản hiện đại','Truyện tranh chuyển động','Nhân vật meme mới'],kd:['Chuyến xe đêm cuối cùng','Căn phòng 404','Lời nguyền làng ven sông'],nt:['Hẹn ước mùa hạ','Người cũ trở về','Thanh xuân ở lại'],ads:['Video dọc 15 giây','KOC review chân thật','Quảng cáo tương tác AR'],std:['Livestream bán hàng','Podcast có hình','Quay dọc cho Shorts'],tec:['Agent AI tự động hóa','Lồng tiếng AI','Phân tích bình luận bằng AI'],acd:['Khóa YouTube cho người mới','Dựng video bằng AI','Chứng chỉ Content Creator']};
-const SUBSTAT={ads:'12 chiến dịch đang chạy, ROAS trung bình 3,4, 3 khách hàng mới',std:'công suất studio 78%, 9 buổi livestream mỗi tuần',tec:'agent AI nội bộ 1.240 lượt dùng mỗi tuần, 2 dự án đang phát triển',acd:'3 khóa đang mở, 214 học viên, tỉ lệ hoàn thành 71%'};
-const hsh=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0);
-const tdept=p=>ALLT.includes(p.dept)?p.dept:'kd';
-const TOOLS={
- analytics:{n:'Analytics',run:p=>{const d=tdept(p),h=hsh(d);if(SUBSTAT[d])return D[d].short+', 30 ngày: '+SUBSTAT[d];return `Kênh ${D[d].short}, 7 ngày: ${120+h%90}K lượt xem, CTR ${(4.2+h%30/10).toFixed(1)}%, giữ chân TB ${38+h%15}%, video tốt nhất “${TRENDS[d][0]}”`}},
- trends:{n:'Xu hướng tìm kiếm',run:p=>'Chủ đề đang lên: '+TRENDS[tdept(p)].join('; ')},
- calendar:{n:'Lịch đăng',run:()=>'Khung còn trống: T5 19:30, T7 20:00, CN 11:00'},
- ledger:{n:'Sổ kế toán',run:()=>'Chi phí tháng: thuê thiết bị 18 tr, nhạc bản quyền 6 tr, quảng cáo 25 tr, cộng tác viên 12 tr'},
- hr:{n:'Hồ sơ nhân sự',run:()=>P.length+' nhân sự, 2 vị trí đang tuyển: Editor, Biên tập Gaming'},
- group:{n:'Báo cáo hợp nhất',run:()=>'Doanh thu tháng: 3S Media 2,4 tỷ; 3S Ads 1,1 tỷ; 3S Studio 0,8 tỷ; 3S Tech 0,6 tỷ; 3S Academy 0,5 tỷ. Chi phí tăng 6% do mở rộng studio'}};
-const ROLEMOCK={lead:['• Chốt hướng nội dung dựa trên số liệu và xu hướng tốt nhất','• Phân công: Biên tập viết kịch bản, Edit dựng, QTK lên lịch','• Mốc: bản nháp trong 24 giờ, duyệt trong 48 giờ'],
- bt:p=>['• Ý tưởng 1: '+TRENDS[tdept(p)][0],'• Ý tưởng 2: '+TRENDS[tdept(p)][1],'• Hook mẫu: “Bạn sẽ không tin điều xảy ra ở giây thứ 10…”'],
- edit:['• Dựng nhịp nhanh, mỗi cảnh 2–3 giây ở 15 giây đầu','• Thumbnail A: cận mặt + chữ 3 từ; B: tông tương phản mạnh','• Phụ đề chữ lớn, nhấn từ khóa'],
- qtk:['• Khung đăng tốt nhất: T5 19:30 và T7 20:00','• KPI 48 giờ: CTR ≥ 6%, giữ chân ≥ 45%','• A/B test 2 thumbnail, theo dõi sau 24 giờ'],
- kt:['• Ngân sách đề xuất: 15–20 triệu mỗi video','• Tối ưu: thuê thiết bị theo tuần, dùng lại nhạc đã mua','• Báo cáo chi phí gửi Giám đốc thứ Sáu'],
- hr:['• Cần thêm 1 Editor bán thời gian trong 2 tuần','• Mở lịch phỏng vấn thứ Ba, onboarding thứ Hai','• Đề xuất thưởng nóng khi đạt KPI'],
- sk:['• Tổ chức buổi chia sẻ kinh nghiệm nội bộ cuối tuần','• Truyền thông nội bộ về mục tiêu tuần'],hcl:['• Đặt Phòng họp 2 cho buổi duyệt','• Chuẩn bị thiết bị quay bổ sung'],gd:['• 3S Media: giữ lịch đăng đều các kênh, dồn lực cho kênh tăng trưởng nhanh nhất','• Phối hợp 3S Ads quảng bá video mới, 3S Studio quay series lớn','• Báo cáo tiến độ cho Chủ tịch mỗi thứ Sáu'],
- ct:['• Phân bổ nguồn lực giữa 5 công ty theo mục tiêu quý','• Ưu tiên dự án liên kết giữa 3S Media và các công ty con','• Họp HĐQT duyệt ngân sách vào thứ Hai']};
-const SUBMOCK={ads:{lead:['• Chốt chiến dịch 4 tuần, ưu tiên video dọc 15 giây','• Copywriter viết concept, Designer làm key visual, Media Buyer lập ngân sách','• Duyệt sáng tạo trước thứ Năm'],bt:['• Concept 1: KOC trải nghiệm thật','• Concept 2: Trước – sau trong 15 giây','• Slogan đề xuất: “Chạm là mê”'],edit:['• Key visual theo màu thương hiệu, 3 kích thước','• TVC 15 giây và bản cắt 6 giây','• Bàn giao bản nháp trong 48 giờ'],qtk:['• Ngân sách: 60% TikTok, 30% Meta, 10% YouTube','• Mục tiêu ROAS 3,5, CPM dưới 25.000đ','• Báo cáo tối ưu mỗi 3 ngày']},
- std:{lead:['• Xếp lịch studio: 3 buổi quay, 2 buổi livestream','• Phân công đạo diễn, quay phim, kỹ thuật','• Kiểm tra thiết bị trước 1 ngày'],bt:['• Storyboard 12 cảnh, mở đầu bằng cận mặt','• Bối cảnh tối, đèn viền màu thương hiệu','• Thời lượng quay dự kiến 4 giờ'],edit:['• 2 máy quay 4K, 1 gimbal, đèn LED 3 điểm','• Chỉnh màu tông ấm, xuất bản dọc và ngang','• Sao lưu footage ngay sau buổi quay'],qtk:['• Livestream song song YouTube, TikTok, Facebook','• Bitrate 6.000 kbps, có đường truyền dự phòng','• Test âm thanh, tín hiệu 30 phút trước giờ lên sóng']},
- tec:{lead:['• Ưu tiên công cụ AI giúp 3S Media sản xuất nhanh hơn','• Lộ trình 2 sprint, demo sau 2 tuần','• Kỹ sư AI làm agent, lập trình viên làm giao diện'],bt:['• Agent tóm tắt xu hướng, gợi ý chủ đề mỗi sáng','• Agent viết nháp kịch bản theo giọng từng kênh','• Đo chất lượng bằng đánh giá của biên tập'],edit:['• Web nội bộ, đăng nhập bằng tài khoản công ty','• Kết nối YouTube Analytics và Google Drive','• Phát hành thử cho 1 nhóm trước'],qtk:['• Dashboard lượt xem, CTR, giữ chân theo từng kênh','• Cảnh báo khi video tụt người xem bất thường','• Gửi báo cáo dữ liệu cho Chủ tịch mỗi thứ Hai']},
- acd:{lead:['• Mở khóa “YouTube cho người mới” 6 tuần','• Giảng viên mời từ các nhóm của 3S Media','• Mục tiêu 60 học viên khóa đầu'],bt:['• Giáo trình 12 buổi: ý tưởng, kịch bản, quay dựng, SEO','• Mỗi buổi có bài thực hành','• Buổi cuối chấm sản phẩm thật'],edit:['• Quay 12 video bài giảng 15 phút','• Bộ tài liệu, mẫu kịch bản và thumbnail','• Đưa lên LMS trước ngày khai giảng'],qtk:['• Tuyển sinh qua kênh YouTube của 3S Media','• Ưu đãi 20% cho 30 học viên đầu','• Chăm sóc học viên qua Zalo OA']}};
-const mockAgent=(p,t,tool)=>{const r=(SUBMOCK[p.dept]&&SUBMOCK[p.dept][p.role])||ROLEMOCK[p.role];const L=(typeof r==='function'?r(p):r||ROLEMOCK.gd).slice();if(tool)L.unshift('• Từ '+TOOLS[t.tool].n+': '+tool.replace(' (dữ liệu mẫu)',''));return L.join('\n')};
-const mockReport=r=>[`• Kết luận: ${r.summary}`,`• Đã hoàn thành ${r.tasks.filter(t=>t.st==='done').length}/${r.tasks.length} việc: ${r.tasks.map(t=>t.title).join(', ')}`,`• Tiếp theo: ${byId[r.tasks[0].who].name} theo dõi KPI 48 giờ; trưởng nhóm duyệt bản dựng trước thứ Sáu`,'• Rủi ro: bản quyền nhạc, trễ lịch dựng; kiểm tra lại trước khi đăng'].join('\n');
+/* The thinking lives in office-brain.js and reads the work data of 3S Work on this device. Here it gets its people, its pace and its screen. */
+const BR=window.Brain3S,AGK='3s-ag-mem';let agMem=[],agLast=null;
+try{const m=JSON.parse(localStorage.getItem(AGK)||'[]');if(Array.isArray(m))agMem=m.filter(x=>x&&typeof x.goal==='string').slice(0,8)}catch(e){}
+const saveMem=()=>{try{agMem.length?localStorage.setItem(AGK,JSON.stringify(agMem)):localStorage.removeItem(AGK)}catch(e){}};
+/* only what the office already shows: opening another copy here would start the sample company behind the trial or the real one */
+const agData=()=>window.__workLive&&window.__workLive()||{clock:Date.now(),projects:[],tasks:[],feed:[]},bctx=()=>({W:W3S,SEL:W3SSel,S:BR.still(agData()),now:Date.now(),mem:agMem,last:agLast});
+const TOOLS={};Object.entries({analytics:'Số liệu 3S Work',trends:'Chấm điểm ý tưởng',capacity:'Tính sức làm',calendar:'Lịch đăng',ledger:'Sổ chi phí',compare:'Bảng so sánh',late:'Việc trễ hạn',load:'Tải việc',hr:'Hồ sơ nhân sự',group:'Báo cáo hợp nhất'}).forEach(([k,n])=>TOOLS[k]={n,run:(p,goal)=>{try{return BR.tool(k,ALLT.includes(p.dept)?p.dept:'th',goal,bctx())}catch(e){return ''}}});
 let aiSlots=3;const aiQ=[];const withSlot=async fn=>{while(aiSlots<=0)await new Promise(r=>aiQ.push(r));aiSlots--;try{return await fn()}finally{aiSlots++;const n=aiQ.shift();if(n)n()}};
 const roster=()=>P.map(p=>`${p.id} | ${p.name} | ${p.rt} | ${D[p.dept].name}`).join('\n');
-const TEAMKW={th:/tổng hợp|tin tức|kiến thức/i,gm:/game|gaming/i,d2:/2d|hoạt hình|animation/i,kd:/kinh dị|rùng rợn|horror|ma quái/i,nt:/ngôn tình|tình cảm|lãng mạn/i};
-const SUBKW={ads:/3s ads|quảng cáo|chiến dịch|thương hiệu|nhãn hàng/i,std:/studio|livestream|podcast/i,tec:/3s tech|công nghệ|phần mềm|ứng dụng|tự động hóa/i,acd:/academy|đào tạo|khóa học|học viên|giảng dạy/i};
-function heuristicPlan(goal){const sub=SUBS.find(s=>SUBKW[s].test(goal));
- if(!sub&&/tập đoàn|các công ty|hợp nhất|toàn bộ công ty/i.test(goal))return {summary:'Mỗi công ty đặt mục tiêu dựa trên báo cáo hợp nhất, Chủ tịch tổng hợp thành kế hoạch tập đoàn.',src:'sim',tasks:[
-  {id:'t1',who:HC[0].id,title:'Báo cáo hợp nhất',task:'Tổng hợp doanh thu và chi phí của 5 công ty, chỉ ra công ty tăng trưởng tốt nhất.',tool:'group',after:[]},
-  {id:'t2',who:GD.id,title:'Mục tiêu 3S Media',task:'Đề xuất mục tiêu cho 3S Media và các kênh YouTube.',tool:'none',after:['t1']},
-  ...SUBS.map((s,i)=>({id:'t'+(i+3),who:TM[s].lead.id,title:'Mục tiêu '+D[s].short,task:`Đề xuất mục tiêu cho ${D[s].name} và cách hỗ trợ 3S Media.`,tool:'analytics',after:['t1']}))]};
- if(sub){const T=TM[sub],tasks=[{id:'t1',who:T.qtk.id,title:'Phân tích số liệu',task:`Xem số liệu vận hành ${D[sub].short} 30 ngày, tìm điểm mạnh, điểm yếu liên quan mục tiêu.`,tool:'analytics',after:[]},
-  {id:'t2',who:T.bt.id,title:'Đề xuất ý tưởng',task:'Đề xuất 3 hướng triển khai bám xu hướng.',tool:'trends',after:[]},
-  {id:'t3',who:T.lead.id,title:'Chốt kế hoạch',task:'Chọn phương án tốt nhất dựa trên số liệu, lập kế hoạch và phân công.',tool:'none',after:['t1','t2']},
-  {id:'t4',who:T.edit.id,title:'Kế hoạch triển khai',task:'Lên kế hoạch thực hiện chi tiết và mốc thời gian.',tool:'none',after:['t3']}];
-  if(/chi phí|ngân sách|tài chính|doanh thu/i.test(goal))tasks.push({id:'t5',who:HC[0].id,title:'Ước tính chi phí',task:'Ước tính ngân sách và đối chiếu chi phí tháng.',tool:'ledger',after:['t3']});
-  tasks.push({id:'t6',who:T.qtk2.id,title:'Đo lường & KPI',task:'Đề xuất KPI và lịch báo cáo.',tool:'calendar',after:['t4']});
-  return {summary:`Giao ${D[sub].name}: dùng số liệu và xu hướng để chốt phương án, triển khai rồi đo lường.`,tasks,src:'sim'}}
- const team=TEAMS.find(t=>TEAMKW[t].test(goal))||pick(TEAMS),T=TM[team];
- const tasks=[{id:'t1',who:T.qtk.id,title:'Phân tích số liệu kênh',task:`Xem số liệu kênh ${D[team].short} 7 ngày qua, tìm điểm mạnh và điểm yếu liên quan mục tiêu.`,tool:'analytics',after:[]},
-  {id:'t2',who:T.bt.id,title:'Tìm xu hướng và ý tưởng',task:`Đề xuất 3 ý tưởng video ${D[team].short} bám xu hướng.`,tool:'trends',after:[]},
-  {id:'t3',who:T.lead.id,title:'Chốt kế hoạch nội dung',task:'Chọn ý tưởng tốt nhất dựa trên số liệu, lập brief và phân công.',tool:'none',after:['t1','t2']},
-  {id:'t4',who:T.edit.id,title:'Kế hoạch dựng & thumbnail',task:'Lên kế hoạch dựng và 2 concept thumbnail cho nội dung đã chốt.',tool:'none',after:['t3']}];
- if(/chi phí|ngân sách|tài chính|doanh thu/i.test(goal))tasks.push({id:'t5',who:HC[0].id,title:'Ước tính chi phí',task:'Ước tính ngân sách sản xuất và đối chiếu chi phí tháng.',tool:'ledger',after:['t3']});
- else if(/tuyển|nhân sự|đào tạo|thêm người/i.test(goal))tasks.push({id:'t5',who:HC[2].id,title:'Kế hoạch nhân sự',task:'Đề xuất nhân sự và tuyển dụng cần cho mục tiêu.',tool:'hr',after:['t3']});
- tasks.push({id:'t6',who:T.qtk2.id,title:'Lịch đăng & KPI',task:'Đề xuất lịch đăng và KPI 48 giờ.',tool:'calendar',after:['t4']});
- return {summary:`Tập trung nhóm ${D[team].name}: dùng số liệu và xu hướng để chọn nội dung, sản xuất rồi lên lịch đăng.`,tasks,src:'sim'}}
+/* the same person in 3S Work and on the floor */
+const onFloor=id=>WID[id]||P.find(p=>p.dept===((W3S.PERSON[id]||{}).team||'ct'))||CT;
+function simPlan(goal,run){const c=run.c=bctx(),u=run.u=BR.read(goal,c,agLast);run.x=BR.start(u,c);const pl=BR.plan(u,c);return {summary:pl.summary,src:'sim',tasks:pl.tasks.map(t=>({...t,wid:t.who,who:onFloor(t.who).id}))}}
 async function planGoal(goal,run){
- if(sampleFn){try{const txt=await withSlot(()=>ask(`Bạn là ${CT.name}, Chủ tịch AI của Tập đoàn 3S Group gồm 5 công ty: 3S Media (sản xuất YouTube), 3S Ads (quảng cáo), 3S Studio (quay phim, livestream), 3S Tech (công nghệ, AI), 3S Academy (đào tạo). Bạn điều phối một đội AI agent; mỗi agent là một nhân sự:\nid | tên | vai trò | phòng ban\n${roster()}\n\nCông cụ agent có thể dùng: analytics (số liệu kênh hoặc công ty), group (báo cáo hợp nhất tập đoàn), trends (xu hướng tìm kiếm), calendar (lịch đăng), ledger (sổ kế toán), hr (hồ sơ nhân sự), none.\n\nMục tiêu từ người dùng: "${goal}"\n\nLập kế hoạch 3–6 việc, giao đúng người theo vai trò và phòng ban. Việc nào cần kết quả của việc trước thì ghi id việc đó vào "after". Chỉ trả về JSON hợp lệ, không giải thích, không markdown:\n{"summary":"chiến lược trong 1 câu","tasks":[{"id":"t1","who":"<id nhân sự>","title":"tối đa 6 từ","task":"mô tả cụ thể 1–2 câu","tool":"analytics|group|trends|calendar|ledger|hr|none","after":[]}]}`,{signal:run.ac.signal,cache:false}));
+ if(sampleFn){try{const txt=await withSlot(()=>ask(`Bạn là ${CT.name}, Chủ tịch AI của Tập đoàn 3S Group gồm 5 công ty: 3S Media (sản xuất YouTube), 3S Ads (quảng cáo), 3S Studio (quay phim, livestream), 3S Tech (công nghệ, AI), 3S Academy (đào tạo). Bạn điều phối một đội AI agent; mỗi agent là một nhân sự:\nid | tên | vai trò | phòng ban\n${roster()}\n\nCông cụ agent có thể dùng: analytics (kết quả dự án của phòng ban đó), group (báo cáo hợp nhất tập đoàn), trends (chấm điểm ý tưởng), calendar (lịch đăng còn trống), ledger (chi phí dự án đang chạy), load (ai bận, ai rảnh), late (việc trễ hạn), none.${agMem.length?'\n\nCác mục tiêu trước: '+agMem.slice(0,3).map(m=>m.goal+' → '+m.head).join(' | '):''}\n\nMục tiêu từ người dùng: "${goal}"\n\nLập kế hoạch 3–6 việc, giao đúng người theo vai trò và phòng ban. Việc nào cần kết quả của việc trước thì ghi id việc đó vào "after". Chỉ trả về JSON hợp lệ, không giải thích, không markdown:\n{"summary":"chiến lược trong 1 câu","tasks":[{"id":"t1","who":"<id nhân sự>","title":"tối đa 6 từ","task":"mô tả cụ thể 1–2 câu","tool":"analytics|group|trends|calendar|ledger|load|late|none","after":[]}]}`,{signal:run.ac.signal,cache:false}));
   const m=txt.match(/\{[\s\S]*\}/);const j=JSON.parse(m[0]);const seen=new Set(),tasks=[];
   for(const t of [].concat(j.tasks||[])){if(tasks.length>=6)break;const id=String(t&&t.id||'');if(!id||seen.has(id)||!byId[t.who])continue;
    tasks.push({id,who:t.who,title:String(t.title||'Nhiệm vụ').slice(0,60),task:String(t.task||'').slice(0,320),tool:TOOLS[t.tool]?t.tool:'none',after:[].concat(t.after||[]).map(String).filter(a=>seen.has(a))});seen.add(id)}
   if(tasks.length)return {summary:String(j.summary||'').slice(0,240),tasks,src:'ai'}}
  catch(e){if(run.stop)throw e;if(e&&e.code==='not_granted'){sampleFn=null;setMode('sim')}}}
- return heuristicPlan(goal)}
-let agRun=null,agOpen=false;
+ return simPlan(goal,run)}
+let agRun=null,agOpen=false;const agLive=t=>['think','tool','hand','redo'].includes(t.st);
 /* agents take priority over idle chit-chat: wait briefly, then pull the person off it */
-const grab=async(p,ep,ms,ok)=>{const t0=Date.now();while(p.busy&&Date.now()-t0<ms){if(!ok())return false;await sleep(250)}p.busy=true;p.res=true;while(p.mode==='walk'&&Date.now()-t0<ms+9000){if(!ok())return false;await sleep(200)}return ok()};
-const AGST={wait:['Chờ','p-off'],hand:['Nhận bàn giao','p-talk'],think:['Đang suy nghĩ','p-work'],tool:['Dùng công cụ','p-meet'],done:['Hoàn thành','p-idle'],stop:['Đã dừng','p-off']};
+const grab=async(p,ep,ms,ok)=>{const t0=Date.now();while(p.busy&&Date.now()-t0<ms){if(!ok())return false;await sleep(250)}p.busy=true;p.res=true;return ok()};
+/* somebody who is away from the desk starts at once on the phone and walks back meanwhile */
+const comeBack=(p,ok,label)=>{if(p.spot===p.home&&p.mode!=='walk')return false;(async()=>{while(p.mode==='walk'){if(!ok())return;await sleep(200)}if(!ok()||!p.res||p.spot===p.home)return;await goTo(p,p.home,'Về chỗ, vừa đi vừa làm');if(p.res&&ok()){p.typing=true;setAct(p,'work',label)}})().catch(()=>{});return true};
+const AGST={wait:['Chờ','p-off'],hand:['Nhận bàn giao','p-talk'],think:['Đang suy nghĩ','p-work'],tool:['Dùng công cụ','p-meet'],redo:['Đang làm lại','p-work'],done:['Hoàn thành','p-idle'],stop:['Đã dừng','p-off']};
 function trace(run,icon,who,text){run.trace.unshift({icon,who,text,at:now()});if(run.trace.length>90)run.trace.pop();renderAg()}
-async function runAgentTask(run,t){const p=byId[t.who],ok=()=>!run.stop&&run.ep===epoch;let mine=false;
+async function runAgentTask(run,t,again){const p=byId[t.who],ok=()=>!run.stop&&run.ep===epoch;let mine=false;
  try{
   await Promise.all(t.after.map(a=>run.done[a]));if(!ok())return;
-  mine=true;if(!await grab(p,run.ep,12000,ok))return;window.__jr&&window.__jr.who(p);
-  if(p.spot!==p.home)await goHome(p);if(!ok())return;
-  for(const a of t.after){const s=run.tasks.find(x=>x.id===a),q=byId[s.who];if(q===p||q.busy||q.res||q.mode==='walk'||!s.out)continue;
-   q.busy=true;t.st='hand';trace(run,'🤝',q.name+' → '+p.name,'Bàn giao “'+s.title+'”');
-   await goTo(q,visitor(p.home),'Bàn giao cho '+p.name);if(!ok()){q.busy=false;goHome(q);return}
-   setAct(q,'talk','Bàn giao cho '+p.name);await talk([[q,`Mình gửi bạn kết quả “${s.title}” nhé`],[p,'Nhận rồi, mình làm tiếp ngay!']],run.ep);
-   goHome(q).then(()=>{q.busy=false;if(q.act.k!=='work')setAct(q,'idle')})}
+  /* a second round is a quick correction: whoever is on the way somewhere does it on the phone instead of walking back first */
+  if(!again){mine=true;if(!await grab(p,run.ep,4000,ok))return;window.__jr&&window.__jr.who(p);comeBack(p,ok,'🤖 '+t.title)}
+  else if(!p.busy&&p.mode!=='walk'){mine=true;p.busy=p.res=true}
+  /* one colleague of the same floor walks over with the result while the work already goes on; the others send theirs through 3S Work */
+  let walker=null;for(const a of again?[]:t.after){const f=run.tasks.find(x=>x.id===a),q=byId[f.who];if(q===p||!f.out)continue;trace(run,'🤝',q.name+' → '+p.name,'Bàn giao “'+f.title+'”');
+   if(!walker&&q.dept===p.dept&&!q.busy&&!q.res&&q.mode!=='walk'){walker=q;q.busy=true;(async()=>{try{await goTo(q,visitor(p.home),'Bàn giao cho '+p.name);if(ok()){setAct(q,'talk','Bàn giao cho '+p.name);await talk([[q,`Mình gửi bạn kết quả “${f.title}” nhé`],[p,'Nhận rồi, cảm ơn bạn!']],run.ep)}}catch(e){}
+    if(run.ep!==epoch)return;await goHome(q);if(run.ep===epoch){q.busy=false;if(q.act.k!=='work')setAct(q,'idle')}})()}}
   if(!ok())return;
-  t.st='think';world.halo(p,true);p.typing=true;setAct(p,'work','🤖 '+t.title);say(p,'Đang suy nghĩ: '+t.title,2600);trace(run,'🧠',p.name,'Bắt đầu “'+t.title+'”');
-  let toolOut='';if(TOOLS[t.tool]){t.st='tool';renderAg();say(p,'🔧 Đang dùng '+TOOLS[t.tool].n+'…',2400);await sleep(1400);if(!ok())return;toolOut=TOOLS[t.tool].run(p,t)+' (dữ liệu mẫu)';t.toolOut=toolOut;trace(run,'🔧',p.name,TOOLS[t.tool].n+': '+toolOut);t.st='think';renderAg()}
+  t.st=again?'redo':'think';world.halo(p,true);p.typing=p.mode!=='walk';setAct(p,p.mode==='walk'?'walk':'work','🤖 '+t.title);say(p,again?'Để mình tính lại: '+t.title:'Đang suy nghĩ: '+t.title,2600);if(!again)trace(run,'🧠',p.name,'Bắt đầu “'+t.title+'”');else renderAg();
+  let toolOut='';if(TOOLS[t.tool]){t.st='tool';renderAg();say(p,'🔧 Đang dùng '+TOOLS[t.tool].n+'…',2400);await sleep(again?500:1300);if(!ok())return;if(run.u){const w=BR.work({...t,who:t.wid},run.u,run.x,run.c);t.got=w.lines;toolOut=w.tool}else toolOut=TOOLS[t.tool].run(p,run.goal);t.toolOut=toolOut;if(toolOut&&!again)trace(run,'🔧',p.name,TOOLS[t.tool].n+': '+toolOut);t.st=again?'redo':'think';renderAg()}
   const ctx=t.after.map(a=>{const s=run.tasks.find(x=>x.id===a);return s.out?`[${byId[s.who].name} – ${s.title}]\n${s.out.slice(0,500)}`:''}).filter(Boolean).join('\n\n');
   const t0=performance.now();let out='';
   if(sampleFn){try{out=await withSlot(()=>ask(`Bạn là ${p.name}, ${p.rt} thuộc ${D[p.dept].name} tại Tập đoàn 3S Group, làm việc như một AI agent trong đội do Chủ tịch ${CT.name} điều phối.\nVai trò: ${RI(p).desc}\nMục tiêu chung: "${run.goal}"\nChiến lược của Chủ tịch: ${run.summary}\nViệc được giao: ${t.title} — ${t.task}\n${toolOut?'Kết quả công cụ '+TOOLS[t.tool].n+': '+toolOut+'\n':''}${ctx?'Kết quả từ đồng đội:\n'+ctx+'\n':''}${p.mem.length?'Ghi nhớ của bạn: '+p.mem.slice(0,2).map(m=>m.t+': '+m.o.slice(0,140)).join(' | ')+'\n':''}\nHoàn thành việc được giao. Trả lời bằng tiếng Việt, tối đa 110 từ, gạch đầu dòng, cụ thể, không chào hỏi.`,{signal:run.ac.signal,cache:false}))}
-   catch(e){if(!ok())return;if(e&&e.code==='not_granted'){sampleFn=null;setMode('sim')}out=mockAgent(p,t,toolOut)+'\n(Bản mô phỏng — chưa gọi được AI)'}}
-  else{await sleep(2200+Math.random()*2200);out=mockAgent(p,t,toolOut)}
-  if(!ok())return;const el=performance.now()-t0;if(el<1500)await sleep(1500-el);if(!ok())return;
+   catch(e){if(!ok())return;if(e&&e.code==='not_granted'){sampleFn=null;setMode('sim')}out=(toolOut?'• '+toolOut+'\n':'')+'(Chưa gọi được AI: chỉ có số liệu, chưa có nhận xét)'}}
+  else if(!run.u)out=(toolOut?'• '+toolOut+'\n':'')+'(Chưa gọi được AI: chỉ có số liệu, chưa có nhận xét)';/* planned by the real AI, which was switched off meanwhile */
+  else{await sleep(again?500:1500+Math.random()*1500);if(!ok())return;t.lines=t.got||BR.work({...t,who:t.wid},run.u,run.x,run.c).lines;t.got=null;out=t.lines.map(l=>'• '+l).join('\n')}
+  if(!ok())return;const el=performance.now()-t0;if(!again&&el<1500)await sleep(1500-el);if(!ok())return;
   t.out=out;t.st='done';p.out=out;p.mem.unshift({t:t.title,o:out,at:now()});if(p.mem.length>6)p.mem.length=6;world.screens(p);
-  say(p,'✅ Xong: '+t.title,3000);trace(run,'✅',p.name,'Hoàn thành “'+t.title+'”');log('AI Agent',nm(p),t.title+': '+out.slice(0,200));
- }finally{if(mine){world.halo(p,false);p.typing=false;p.res=false;if(run.ep===epoch){p.busy=false;if(p.act.k==='work')setAct(p,'idle')}}if(t.st!=='done')t.st='stop';renderAg()}}
+  say(p,'✅ Xong: '+t.title,3000);trace(run,'✅',p.name,(again?'Đã làm lại “':'Hoàn thành “')+t.title+'”'+(t.lines&&t.lines[0]?': '+t.lines[0]:''));log('AI Agent',nm(p),t.title+': '+out.slice(0,200));
+ }finally{if(mine){world.halo(p,false);p.typing=false;p.res=false;if(run.ep===epoch){p.busy=false;if(p.act.k==='work'||p.act.k==='walk'&&p.mode!=='walk')setAct(p,'idle')}}if(t.st!=='done')t.st='stop';renderAg()}}
 async function runGoal(goal){if(agRun&&agRun.active)return;
- const run=agRun={goal,ep:epoch,ac:new AbortController(),stop:false,active:true,tasks:[],trace:[],done:{},summary:'',report:''};window.__jr&&window.__jr.goal(run);const ok=()=>!run.stop&&run.ep===epoch;let gdMine=false;
+ const run=agRun={goal,ep:epoch,ac:new AbortController(),stop:false,active:true,tasks:[],trace:[],done:{},summary:'',report:'',fix:[],phase:'',u:null,rep:null};window.__jr&&window.__jr.goal(run);const ok=()=>!run.stop&&run.ep===epoch;let gdMine=false;
  trace(run,'📨',CT.name,'Nhận mục tiêu: “'+goal+'”');log('AI Agent','Người dùng → '+nm(CT),'Mục tiêu: '+goal);
  try{
-  gdMine=true;if(!await grab(CT,run.ep,5000,ok))return;if(CT.spot!==CT.home){trace(run,'🚶',CT.name,'Đang về phòng làm việc');await goHome(CT)}if(!ok())return;
-  world.halo(CT,true);CT.typing=true;setAct(CT,'work','🤖 Lập kế hoạch');say(CT,'Để mình phân tích mục tiêu và lập kế hoạch…',3000);trace(run,'🧠',CT.name,'Phân tích mục tiêu, chọn agent phù hợp trong '+P.length+' nhân sự');
+  gdMine=true;if(!await grab(CT,run.ep,4000,ok))return;if(comeBack(CT,ok,'🤖 Điều phối'))trace(run,'🚶',CT.name,'Vừa về phòng vừa xem việc');
+  world.halo(CT,true);CT.typing=true;setAct(CT,'work','🤖 Lập kế hoạch');say(CT,'Để mình phân tích mục tiêu và lập kế hoạch…',3000);trace(run,'🧠',CT.name,'Đọc yêu cầu, xem số liệu 3S Work và chọn người trong '+P.length+' nhân sự');
   const t0=performance.now();const pl=await planGoal(goal,run);if(!ok())return;const el=performance.now()-t0;if(el<2200)await sleep(2200-el);if(!ok())return;
-  run.summary=pl.summary||'Thực hiện mục tiêu theo vai trò từng phòng ban.';run.src=pl.src;run.tasks=pl.tasks.map(t=>Object.assign(t,{st:'wait',out:''}));window.__jr&&window.__jr.goal(run);
+  run.summary=pl.summary||'Thực hiện mục tiêu theo vai trò từng phòng ban.';run.src=pl.src;if(run.u){const h=BR.chips(run.u,run.c);if(h.length)trace(run,'🎯',CT.name,'Hiểu yêu cầu: '+h.map(x=>x.join(' ').replace(/^Loại /,'')).join(' · '));if(run.x.hint)trace(run,'💡',CT.name,run.x.hint)}run.tasks=pl.tasks.map(t=>Object.assign(t,{st:'wait',out:''}));window.__jr&&window.__jr.goal(run);
   world.halo(CT,false);CT.typing=false;setAct(CT,'idle');CT.res=false;CT.busy=false;gdMine=false;
   const nA=new Set(run.tasks.map(t=>t.who)).size;say(CT,`Kế hoạch: ${run.tasks.length} việc cho ${nA} agent. Bắt đầu nhé!`,3500);
   trace(run,'📋',CT.name,'Kế hoạch '+run.tasks.length+' việc: '+run.summary);log('AI Agent',nm(CT),'Kế hoạch: '+run.tasks.map(t=>byId[t.who].name+' – '+t.title).join('; '));
   const fin={};run.tasks.forEach(t=>{run.done[t.id]=new Promise(r=>fin[t.id]=r)});
   await Promise.all(run.tasks.map(t=>runAgentTask(run,t).catch(()=>{}).finally(()=>fin[t.id]())));if(!ok())return;
-  gdMine=true;if(!await grab(CT,run.ep,5000,ok))return;if(CT.spot!==CT.home){trace(run,'🚶',CT.name,'Đang về phòng làm việc');await goHome(CT)}if(!ok())return;
-  world.halo(CT,true);CT.typing=true;setAct(CT,'work','🤖 Tổng hợp báo cáo');say(CT,'Đang tổng hợp kết quả các agent…',2800);trace(run,'🧠',CT.name,'Tổng hợp kết quả của '+nA+' agent');
-  const all=run.tasks.map(t=>`[${byId[t.who].name} – ${byId[t.who].rt} – ${t.title}]\n${(t.out||'(chưa có)').slice(0,450)}`).join('\n\n');let rep='';const r0=performance.now();
-  if(sampleFn){try{rep=await withSlot(()=>ask(`Bạn là ${CT.name}, Chủ tịch Tập đoàn 3S Group. Mục tiêu: "${goal}". Chiến lược: ${run.summary}\nKết quả của các agent:\n${all}\n\nViết báo cáo điều hành bằng tiếng Việt, tối đa 160 từ, gồm: 1) Kết luận chính, 2) Quyết định và phân công tiếp theo (ghi tên người), 3) Rủi ro cần theo dõi. Gạch đầu dòng, không chào hỏi.`,{signal:run.ac.signal,cache:false}))}catch(e){if(!ok())return;rep=mockReport(run)+'\n(Bản mô phỏng)'}}
-  else rep=mockReport(run);
+  /* the director holds the result against the request, says what is wrong and has the agents concerned do it again */
+  gdMine=true;if(!await grab(CT,run.ep,4000,ok))return;if(comeBack(CT,ok,'🤖 Điều phối'))trace(run,'🚶',CT.name,'Vừa về phòng vừa xem việc');world.halo(CT,true);CT.typing=true;
+  if(run.u&&BR.check(run.u,run.x,run.c).length){run.phase='check';renderAg();
+   for(let n=1;n<=7;n++){const l=run.check=BR.check(run.u,run.x,run.c),bad=l.filter(y=>!y.ok&&!y.soft);
+    setAct(CT,'work','🤖 Đối chiếu yêu cầu');trace(run,'🔎',CT.name,'Đối chiếu lần '+n+': '+(bad.length?'chưa đạt '+bad.map(y=>y.name.toLowerCase()+' ('+y.got+')').join(', '):'đạt cả '+l.length+' yêu cầu'));await sleep(n>1?700:1200);if(!ok())return;
+    const f=n<7&&l.some(y=>!y.ok)?BR.improve(run.u,run.x,run.c,l):null;if(!f){if(bad.length)trace(run,'⚖️',CT.name,'Đã thử hết cách hợp lý, sẽ nói rõ phần chưa đạt trong báo cáo');break}
+    run.fix.push(f.say);run.x.log.push(f);say(CT,f.say,3200);trace(run,'↩️',CT.name,f.say);
+    const re=run.tasks.filter(t=>f.redo.includes(t.id));re.forEach(t=>{t.st='wait';t.n=(t.n||1)+1;run.done[t.id]=new Promise(r=>fin[t.id]=r)});renderAg();
+    await Promise.all(re.map(t=>runAgentTask(run,t,true).catch(()=>{}).finally(()=>fin[t.id]())));if(!ok())return}
+   run.phase='';renderAg()}
+  setAct(CT,'work','🤖 Tổng hợp báo cáo');say(CT,'Đang tổng hợp kết quả các agent…',2800);trace(run,'🧠',CT.name,'Tổng hợp kết quả của '+nA+' agent');
+  const all=run.tasks.map(t=>`[${byId[t.who].name} – ${byId[t.who].rt} – ${t.title}]\n${(t.out||'(chưa có)').slice(0,450)}`).join('\n\n');let rep='';const r0=performance.now(),noAI='(Chưa gọi được AI để viết báo cáo. Kết quả từng việc ở phần Kế hoạch & tiến độ.)';
+  if(sampleFn){try{rep=await withSlot(()=>ask(`Bạn là ${CT.name}, Chủ tịch Tập đoàn 3S Group. Mục tiêu: "${goal}". Chiến lược: ${run.summary}\nKết quả của các agent:\n${all}\n\nViết báo cáo điều hành bằng tiếng Việt, tối đa 160 từ, gồm: 1) Kết luận chính, 2) Quyết định và phân công tiếp theo (ghi tên người), 3) Rủi ro cần theo dõi. Gạch đầu dòng, không chào hỏi.`,{signal:run.ac.signal,cache:false}))}catch(e){if(!ok())return;rep=noAI}}
+  else if(!run.u)rep=noAI;
+  else{const R=run.rep=BR.report(run.u,run.x,run.c,run.tasks.map(t=>({...t,who:t.wid})));rep=BR.text(R);if(!['why','unclear'].includes(run.u.kind)){agLast={u:run.u,cost:R.cost,end:R.end,why:R.why,lead:R.lead};agMem.unshift(BR.remember(run.u,run.x,R,run.c));agMem.length=Math.min(8,agMem.length);saveMem()}}
   const re=performance.now()-r0;if(re<2000)await sleep(2000-re);if(!ok())return;
   run.report=rep;CT.out=rep;CT.mem.unshift({t:'Báo cáo: '+goal.slice(0,40),o:rep,at:now()});world.screens(CT);trace(run,'🏁',CT.name,'Hoàn tất báo cáo điều hành');log('AI Agent',nm(CT),'Báo cáo: '+rep.slice(0,240));say(CT,'Xong! Báo cáo đã sẵn sàng.',3500);
-  const c=W3(D.ct,0,6);world.burst(c.x,c.z,c.y);toast('🤖','AI Agent đã hoàn thành mục tiêu',`${run.tasks.length} việc · ${nA} agent · bấm “AI Agent” để xem báo cáo`);
+  const c=W3(D.ct,0,6);world.burst(c.x,c.z,c.y);toast('🤖','AI Agent đã hoàn thành mục tiêu',run.rep?BR.V[run.rep.verdict]+' · bấm “AI Agent” để xem báo cáo':`${run.tasks.length} việc · ${nA} agent · bấm “AI Agent” để xem báo cáo`);
  }catch(e){}
  finally{run.active=false;window.__jr&&window.__jr.goal(run);if(gdMine){world.halo(CT,false);CT.typing=false;CT.res=false;if(run.ep===epoch){CT.busy=false;if(CT.act.k==='work')setAct(CT,'idle')}}run.tasks.forEach(t=>{if(t.st!=='done')t.st='stop'});renderAg()}}
 function renderAg(){const r=agRun,act=!!(r&&r.active),b=$('#agB');
  b.textContent=act&&r.stop?'🤖 AI Agent · đang dừng…':act?`🤖 AI Agent · ${r.tasks.length?r.tasks.filter(t=>t.st==='done').length+'/'+r.tasks.length:'lập kế hoạch'}`:'🤖 AI Agent';
  $('#agStop').disabled=!act||r.stop;$('#agRun').disabled=act;$('#agGoal').disabled=act;
- $('#agMode').textContent=sampleFn?'Đang dùng AI thật (Claude).':'Chế độ mô phỏng: kế hoạch và kết quả là mẫu. Mở trong claude.ai để dùng AI thật.';
+ $('#agMode').textContent=sampleFn?'Đang dùng AI thật (Claude).':'Chế độ mô phỏng: tự suy luận bằng số liệu '+(agData().real?'công việc bạn được xem':'mẫu')+' trong 3S Work, đơn giá và dự báo là số mẫu.';
  if(!agOpen)return;const plan=$('#agPlan');
- if(!r){plan.innerHTML='<p class="hint">Chưa có mục tiêu. Nhập mục tiêu ở trên hoặc chọn một gợi ý, rồi bấm “Giao cho Chủ tịch AI”.</p>';$('#agTrace').innerHTML='';$('#agRepW').hidden=true;return}
+ if(!r){plan.innerHTML='<p class="hint">Chưa có mục tiêu. Nhập mục tiêu ở trên hoặc chọn một gợi ý, rồi bấm “Giao cho Chủ tịch AI”.</p>';$('#agTrace').innerHTML='';$('#agRepW').hidden=true;renderOld();return}
  const open=new Set([...plan.querySelectorAll('details[open]')].map(d=>d.dataset.id));
- plan.innerHTML=(r.tasks.length?`<p class="agsum"><b>Chiến lược:</b> ${esc(r.summary)}${r.src==='sim'?' <i>(kế hoạch mẫu)</i>':''}</p>`:(act?`<p class="hint"><span class="agdot"></span> Chủ tịch ${esc(CT.name)} đang lập kế hoạch…</p>`:'<p class="hint">Đã dừng trước khi có kế hoạch.</p>'))+
-  r.tasks.map((t,i)=>{const p=byId[t.who],d=D[p.dept],[lab,cls]=AGST[t.st]||AGST.wait,live=t.st==='think'||t.st==='tool'||t.st==='hand';
-   return `<details class="tk st-${t.st}" data-id="${esc(t.id)}" style="--c:${hex(d.color)}"${open.has(t.id)||live?' open':''}><summary><span class="av" style="--c:${hex(d.color)}">${esc(p.name[0])}</span><span><b>${i+1}. ${esc(t.title)}</b><small>${esc(p.name)} · ${esc(p.rt)} · ${esc(d.short)}${t.after.length?' · sau việc '+t.after.map(a=>r.tasks.findIndex(x=>x.id===a)+1).join(', '):''}</small></span><span class="pill ${cls}">${live?'<span class="agdot"></span> ':''}${lab}</span></summary><p class="tt">${esc(t.task)}</p>${t.toolOut?`<p class="tool">🔧 ${esc(TOOLS[t.tool].n)}: ${esc(t.toolOut)}</p>`:TOOLS[t.tool]?`<p class="tool">🔧 Công cụ: ${esc(TOOLS[t.tool].n)}</p>`:''}${t.out?`<div class="ago">${esc(t.out)}</div>`:''}</details>`}).join('');
+ plan.innerHTML=(r.tasks.length?`<p class="agsum"><b>Chiến lược:</b> ${esc(r.summary)}</p>${r.u?`<div class="agund"><b>Đã hiểu:</b>${BR.chips(r.u,r.c).map(x=>`<span><small>${esc(x[0])}</small> ${esc(x[1])}</span>`).join('')||'<span>Cần hỏi lại</span>'}</div>`:''}${r.fix.length?`<div class="agfix"><b>Tự sửa ${r.fix.length} lần</b><ol>${r.fix.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}`:(act?`<p class="hint"><span class="agdot"></span> Chủ tịch ${esc(CT.name)} đang lập kế hoạch…</p>`:'<p class="hint">Đã dừng trước khi có kế hoạch.</p>'))+
+  r.tasks.map((t,i)=>{const p=byId[t.who],d=D[p.dept],[lab,cls]=AGST[t.st]||AGST.wait,live=agLive(t);
+   return `<details class="tk st-${t.st}" data-id="${esc(t.id)}" style="--c:${hex(d.color)}"${open.has(t.id)||live?' open':''}><summary><span class="av" style="--c:${hex(d.color)}">${esc(p.name[0])}</span><span><b>${i+1}. ${esc(t.title)}</b><small>${esc(p.name)} · ${esc(p.rt)} · ${esc(d.short)}${t.after.length?' · sau việc '+t.after.map(a=>r.tasks.findIndex(x=>x.id===a)+1).join(', '):''}${t.n>1?' · làm lần '+t.n:''}</small></span><span class="pill ${cls}">${live?'<span class="agdot"></span> ':''}${lab}</span></summary><p class="tt">${esc(t.task)}</p>${t.toolOut?`<p class="tool">🔧 ${esc(TOOLS[t.tool].n)}: ${esc(t.toolOut)}</p>`:TOOLS[t.tool]?`<p class="tool">🔧 Công cụ: ${esc(TOOLS[t.tool].n)}</p>`:''}${t.lines&&t.out?`<ul class="ago">${t.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:t.out?`<div class="ago">${esc(t.out)}</div>`:''}</details>`}).join('');
  $('#agTrace').innerHTML=r.trace.map(x=>`<li><span aria-hidden="true">${x.icon}</span><span><b>${esc(x.who)}</b>: ${esc(x.text)}<small>${x.at}</small></span></li>`).join('');
- $('#agRepW').hidden=!r.report;$('#agRep').textContent=r.report||''}
+ $('#agRepW').hidden=!r.report;const box=$('#agRep');if(box._r!==r.report){box._r=r.report;box.className=r.rep?'agrep':'out';if(r.rep)box.innerHTML=repHTML(r);else box.textContent=r.report||''}renderOld()}
+/* the report: the answer first, then how it measures up to the request, who does what, what only the reader can decide */
+function repHTML(r){const R=r.rep,li=l=>'<ul>'+l.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>',sec=(t,l,c)=>l.length?`<section${c?' class="'+c+'"':''}><h5>${t}</h5>${li(l)}</section>`:'',rank=R.list.length&&R.list[0].ok==null;
+ return `<p class="agv v-${R.verdict}"><span>${esc(BR.V[R.verdict])}</span><b>${esc(R.head)}</b></p>
+ ${R.list.length?`<div class="agtw"><table class="agt"><thead><tr>${rank?'<th>Xếp hạng</th><th>Đề xuất</th><th>Số liệu</th>':'<th>Yêu cầu</th><th>Bạn cần</th><th>Phương án</th><th>Kết quả</th>'}</tr></thead><tbody>${R.list.map(y=>`<tr><th scope="row">${esc(y.name)}</th><td>${esc(y.want)}</td><td>${esc(y.got)}</td>${rank?'':`<td class="${y.ok?'y':'n'}">${y.ok?'✓ Đạt':'✗ Chưa đạt'}</td>`}</tr>`).join('')}</tbody></table></div>`:''}
+ ${sec('Cần bạn quyết',R.ask,'ask')}
+ ${R.who.length?`<section><h5>Phân công</h5><div class="agtw"><table class="agt"><tbody>${R.who.map(y=>`<tr><th scope="row">${esc(y[0])}</th><td>${esc(y[1])}</td><td>${esc(y[2])}</td></tr>`).join('')}</tbody></table></div></section>`:''}
+ ${r.u.kind==='why'?'':sec('Tiếp theo',R.next)}${sec('Rủi ro',R.risk)}${sec('Tôi đã tự giả định',R.assume)}
+ ${R.why.length?`<details${r.u.kind==='why'?' open':''}><summary>Vì sao đề xuất như vậy</summary>${li(R.why)}</details>`:''}
+ <div class="agrow agdo">${R.project?`<a class="b pri" href="${esc(toWork(R.project))}">Đưa vào 3S Work</a>`:''}<button class="b" type="button" data-agcopy>Sao chép báo cáo</button></div>
+ ${follows(r).length?`<div class="agx"><span class="hint">Hỏi tiếp:</span>${follows(r).map(x=>`<button type="button" data-agask>${esc(x)}</button>`).join('')}</div>`:''}`}
+const follows=r=>BR.follow(r.u,r.rep,r.c);
+/* opens the "Giao dự án" form of 3S Work already filled in; nothing is created until a person presses the button there */
+const toWork=p=>'du-an.html#/projects?'+new URLSearchParams(Object.fromEntries(Object.entries({giao:'1',nhom:p.team,ten:p.topic,ngay:p.days,mt:p.goal,kenh:p.channel}).filter(x=>x[1]!==''&&x[1]!=null)));
+function renderOld(){const el=$('#agOld');if(!el)return;const key=agMem.map(m=>m.at).join();if(el._k===key)return;el._k=key;el.hidden=!agMem.length;
+ el.innerHTML=`<summary>Agent đang nhớ ${agMem.length} mục tiêu gần nhất</summary><ul>${agMem.map(m=>`<li><button type="button" data-agold>${esc(m.goal)}</button><small>${esc(BR.V[m.verdict]||'')} · ${esc(m.head||'')}</small></li>`).join('')}</ul><button type="button" class="b" data-agforget>Quên hết</button>`}
 
 /* ---- mission control: team strip, Kanban, flow graph, floating HUD ---- */
 let agView='list',hudHide=null;
 const agFmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-const agLive=t=>t.st==='think'||t.st==='tool'||t.st==='hand';
-function agTeam(r){const m=new Map();m.set(CT.id,{p:CT,tasks:[],st:r.active&&!r.tasks.length?'run':r.report?'done':r.active&&r.tasks.length&&r.tasks.every(t=>t.st==='done')?'run':'wait',now:!r.tasks.length&&r.active?'Lập kế hoạch':r.report?'Đã gửi báo cáo':r.tasks.length&&r.tasks.every(t=>t.st==='done')&&r.active?'Tổng hợp báo cáo':'Điều phối'});
+function agTeam(r){const m=new Map();m.set(CT.id,{p:CT,tasks:[],st:r.active&&!r.tasks.length?'run':r.report?'done':r.active&&r.tasks.length&&r.tasks.every(t=>t.st==='done')?'run':'wait',now:!r.tasks.length&&r.active?'Lập kế hoạch':r.report?'Đã gửi báo cáo':r.tasks.length&&r.tasks.every(t=>t.st==='done')&&r.active?r.phase==='check'?'Đối chiếu yêu cầu':'Tổng hợp báo cáo':r.phase==='check'?'Cho làm lại':'Điều phối'});
  r.tasks.forEach(t=>{if(!m.has(t.who))m.set(t.who,{p:byId[t.who],tasks:[],st:'wait',now:''});m.get(t.who).tasks.push(t)});
  m.forEach(a=>{if(a.p===CT&&!a.tasks.length)return;const ts=a.tasks;if(!ts.length)return;const lv=ts.find(agLive);
   a.st=lv?'run':ts.every(t=>t.st==='done')?'done':ts.some(t=>t.st==='stop')&&!r.active?'stop':'wait';
@@ -2359,7 +2374,7 @@ function agStats(r){const n=r.tasks.length,d=r.tasks.filter(t=>t.st==='done').le
 function renderMission(){const r=agRun,mis=$('#agMis'),hud=$('#agHud');if(!mis||!hud)return;
  if(!r){mis.hidden=true;hud.hidden=true;return}
  const S=agStats(r),team=agTeam(r),act=r.active;
- const stTxt=act?(r.stop?'Đang dừng…':!r.tasks.length?'Chủ tịch đang lập kế hoạch':S.d===S.n?'Đang tổng hợp báo cáo':'Đang thực hiện'):r.report?'Hoàn thành':'Đã dừng';
+ const stTxt=act?(r.stop?'Đang dừng…':!r.tasks.length?'Chủ tịch đang lập kế hoạch':r.phase==='check'?'Đang đối chiếu với yêu cầu':S.d===S.n?'Đang tổng hợp báo cáo':'Đang thực hiện'):r.report?'Hoàn thành':'Đã dừng';
  if(agOpen){mis.hidden=false;
   mis.innerHTML=`<div class="agmh">${act?'<span class="agdot"></span>':r.report?'🏁':'⏹'} <b>${esc(stTxt)}</b><span class="hint" style="padding:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">“${esc(r.goal)}”</span><span class="agst"><span>✅ ${S.d}/${S.n||'–'} việc</span><span>🤖 ${team.length} agent</span><span>⏱ ${agFmt(S.el)}</span><span>${S.pct}%</span></span></div>
   <div class="agbar${act?' live':''}" role="progressbar" aria-label="Tiến độ mục tiêu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${S.pct}"><i style="width:${S.pct}%"></i></div>
@@ -2398,12 +2413,15 @@ $('#agHud').addEventListener('click',e=>{if(e.target.closest('.hx')){hudHide=agR
 $('#agHud').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAg()}});
 {const _renderAg=renderAg;renderAg=function(){_renderAg();try{renderMission()}catch(e){console.warn(e)}}}
 setInterval(()=>{if(agRun&&agRun.active)renderMission()},1000);
-const EXG=['Lập mục tiêu quý cho toàn tập đoàn','3S Ads lên chiến dịch quảng cáo cho kênh Gaming, ước tính chi phí','3S Academy mở khóa học YouTube cho người mới','Tuần này tăng lượt xem kênh Kinh dị, đề xuất 2 video Shorts và ước tính chi phí','Lên kế hoạch series Gaming mới cho tháng tới','Chuẩn bị nội dung Ngôn tình cho dịp cuối năm','Kênh 2D cần thêm người, lập kế hoạch nhân sự'];
+const EXG=['Làm 3 video Shorts về mèo trong 1 tuần, dưới 8 triệu','Việc nào đang trễ?','So sánh kênh Gaming và Kinh dị, nên dồn lực cho kênh nào?','Ai đang bận nhất, ai đang rảnh?','3S Ads chạy chiến dịch Tết cho quán cà phê, ngân sách 60 triệu','Kênh 2D cần thêm người, lập kế hoạch nhân sự','Lập mục tiêu quý cho toàn tập đoàn'];
 $('#agEx').innerHTML=EXG.map(x=>`<button type="button">${esc(x)}</button>`).join('');
 $('#agEx').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!(agRun&&agRun.active)){$('#agGoal').value=b.textContent;$('#agGoal').focus()}});
 const openAg=()=>{agOpen=true;$('#agm').classList.add('on');renderAg();if(!(agRun&&agRun.active))$('#agGoal').focus()};
 const closeAg=()=>{agOpen=false;$('#agm').classList.remove('on');renderMission();$('#agB').focus()};
 $('#agB').addEventListener('click',openAg);$('#agX').addEventListener('click',closeAg);$('#agm').addEventListener('click',e=>{if(e.target.id==='agm')closeAg()});
+const agAsk=g=>{if(!g||agRun&&agRun.active)return;$('#agGoal').value=g;runGoal(g);$('#agMis').scrollIntoView({block:'start',behavior:'smooth'})};
+$('#agRep').addEventListener('click',e=>{const a=e.target.closest('[data-agask]'),k=e.target.closest('[data-agcopy]');if(a)agAsk(a.textContent);if(k)(navigator.clipboard?navigator.clipboard.writeText('Mục tiêu: '+agRun.goal+'\n'+agRun.report):Promise.reject()).then(()=>{k.textContent='Đã chép'},()=>{k.textContent='Không chép được, hãy bôi đen để chép'})});
+$('#agOld').addEventListener('click',e=>{const b=e.target.closest('[data-agold]');if(b&&!(agRun&&agRun.active)){$('#agGoal').value=b.textContent;$('#agGoal').focus()}if(e.target.closest('[data-agforget]')){agMem=[];agLast=null;saveMem();renderOld()}});
 $('#agF').addEventListener('submit',e=>{e.preventDefault();const g=$('#agGoal').value.trim();if(g&&!(agRun&&agRun.active))runGoal(g)});
 $('#agStop').addEventListener('click',()=>{const r=agRun;if(r&&r.active&&!r.stop){r.stop=true;try{r.ac.abort()}catch(e){}trace(r,'⏹','Người dùng','Dừng mục tiêu, các agent đang dừng việc…')}});
 renderAg();
@@ -2668,12 +2686,12 @@ body.tv.tvidle #tvO .tvc button{opacity:0}
 <div class="tvc"><b data-tc>--:--</b><small data-td></small><button type="button" data-x aria-label="Thoát chế độ trình chiếu">✕ Thoát (Esc)</button></div>
 <div class="tvbar"><div class="tvk"><div><small>Đang làm</small><b data-k="doing">0</b></div><div><small>Chờ duyệt</small><b data-k="review">0</b></div><div><small>Xong hôm nay</small><b data-k="done">0</b></div><div><small>Dự án đang chạy</small><b data-k="proj">0</b></div></div><div class="tvt" data-tk></div></div></div>
 <div id="wcard" role="dialog" aria-label="Tình hình công việc phòng ban"></div>
-<script src="work-gen.js?v=33"></script>
-<script src="work-sync.js?v=33"></script>
-<script src="work-selectors.js?v=33"></script>
-<script src="work-rules.js?v=33"></script>
-<script src="work-store.js?v=33"></script>
-<script src="work-ops.js?v=33"></script>
+<script src="work-gen.js?v=34"></script>
+<script src="work-sync.js?v=34"></script>
+<script src="work-selectors.js?v=34"></script>
+<script src="work-rules.js?v=34"></script>
+<script src="work-store.js?v=34"></script>
+<script src="work-ops.js?v=34"></script>
 <script>
 /* Office ↔ 3S Work bridge: the 3D office reads the same project data as du-an.html */
 /* RW: the trial area or the server, when that is the mode chosen in 3S Work. The office then only shows those records: no company clock, no simulated work */

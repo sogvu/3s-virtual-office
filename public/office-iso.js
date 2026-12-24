@@ -185,31 +185,6 @@ const props=k=>{const {add,B,C:Cy,PL,M,tx,cv,txt}=k,white=M(C.white),navy=M(C.na
   q.textAlign='center';q.textBaseline='middle';const ft=(t,s,wt,mx)=>{q.font=`${wt} ${s}px ${F}`;const m=q.measureText(t).width;if(m>mx){s*=mx/m;q.font=`${wt} ${s}px ${F}`}};
   q.fillStyle=o.ca||'#fff';ft(a,H*(b?.36:.5),800,W*.84);q.fillText(a,W/2,H*(b?.41:.53));if(b){q.fillStyle=o.cb||o.line||'#7fe3ea';ft(b,H*.17,700,W*.82);q.fillText(b,W/2,H*.72)}
   const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=o.rot||0;p.add(g);if(!o.flat)add(g,B(w+.06,h+.06,.12),navy,0,0,-.065);const m=new THREE.Mesh(PL(w,h),new THREE.MeshBasicMaterial({map:tx(c),toneMapped:false}));m.position.z=.004;g.add(m);return g};
- /* football ground, seats and crowd in one colour family */
- P.stadium=(p,x,z)=>{const g=new THREE.Group();g.position.set(x,0,z);p.add(g);const Wd=27,Dp=17,red=M(0xc7262e),redD=M(0x8e1a22),conc=M(0xcfd6d9);
-  const pc=cv(1024,640),q=pc.getContext('2d');for(let i=0;i<14;i++){q.fillStyle=i%2?'#3f9a4d':'#4dab5a';q.fillRect(i*1024/14,0,1024/14+1,640)}q.strokeStyle='#f3f7f3';q.lineWidth=5;q.strokeRect(40,40,944,560);q.beginPath();q.moveTo(512,40);q.lineTo(512,600);q.stroke();q.beginPath();q.arc(512,320,82,0,7);q.stroke();q.fillStyle='#f3f7f3';q.beginPath();q.arc(512,320,6,0,7);q.fill();
-  [[40,1],[984,-1]].forEach(([a,s])=>{q.strokeRect(Math.min(a,a+s*150),160,150,320);q.strokeRect(Math.min(a,a+s*58),235,58,170);q.beginPath();q.arc(a+s*104,320,72,s>0?-.88:Math.PI-.88,s>0?.88:Math.PI+.88);q.stroke()});
-  const f=add(g,PL(Wd,Dp),M(0xffffff,{map:tx(pc)}),0,.12,0,false);f.rotation.x=-Math.PI/2;add(g,B(Wd+13,.1,Dp+13),conc,0,.05,0,false);
-  const seat=(len,x0,z0,rot,rows,label)=>{const s=new THREE.Group();s.position.set(x0,0,z0);s.rotation.y=rot;g.add(s);for(let r=0;r<rows;r++)add(s,B(len+r*1.25,.42,.66),r%2?red:redD,0,.65+r*.42,-r*.62,false);
-   add(s,B(len,.9,.12),red,0,.5,.36);const h=.9+rows*.42;add(s,B(len+rows*1.3,h,.25),conc,0,h/2,-rows*.62-.12);
-   P.crowd.push([s,len,rows]);if(label)P.sign(s,0,.5,.43,Math.min(len*.62,13),.86,label,null,{bg:'#c7262e',nob:1,flat:1});return s};P.crowd=[];
-  const n=seat(Wd+1,0,-Dp/2-1.1,0,8,'3S STADIUM');seat(Wd+1,0,Dp/2+1.1,Math.PI,3,null);seat(Dp+1,-Wd/2-1.1,0,Math.PI/2,6,null);seat(Dp+1,Wd/2+1.1,0,-Math.PI/2,3,null);
-  /* outer lettering on the low stand and the roof over the main one */
-  P.sign(g,0,1.15,Dp/2+3.25,15,1.5,'SÂN VẬN ĐỘNG 3S',null,{bg:'#c7262e',nob:1,flat:1});
-  {const y=5.9;add(n,B(Wd+11,.16,4.2),steel,0,y,-3.4);for(let i=-5;i<=5;i++){add(n,B(.12,.12,4.4),white,i*3.4,y+.62,-3.4,false);[-1.9,0,1.9].forEach(d=>add(n,B(.1,.6,.1),white,i*3.4,y+.33,-3.4+d,false))}[-1.9,0,1.9].forEach(d=>add(n,B(Wd+11,.12,.12),white,0,y+.66,-3.4+d,false));for(let i=-4;i<=4;i+=2)add(n,Cy(.12,.12,y,6),steel,i*4,y/2,-5.3);
-   P.sign(n,-9,y-.95,-1.2,6.2,1.6,'3S 4 - 1 FC',null,{bg:'#10161f',nob:1})}
-  /* crowd: round little supporters in instanced rows; the graphics chip makes them bob, so it costs nothing per frame */
-  const pts=[];g.updateMatrixWorld(true);P.crowd.forEach(([s,len,rows])=>{for(let r=0;r<rows;r++)for(let a=-len/2-r*.55;a<len/2+r*.55;a+=.46)if(rnd()<.8)pts.push([s,a+(rnd()-.5)*.12,.65+r*.42+.42,-r*.62+.02])});
-  const cm=new THREE.MeshStandardMaterial({roughness:1,envMapIntensity:0});cm.onBeforeCompile=s=>{s.uniforms.uW=ART.wind;s.vertexShader='uniform float uW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n{float a=instanceMatrix[3].x*2.3+instanceMatrix[3].z*3.1;transformed.y+=.045*abs(sin(uW*1.9+a));transformed.x+=.022*sin(uW*1.1+a*1.7);}\n#endif')};
-  const prof=[[0,-.21],[.125,-.20],[.150,-.10],[.145,.04],[.105,.15],[.045,.20]].map(q=>new THREE.Vector2(q[0],q[1])),im=new THREE.InstancedMesh(new THREE.LatheGeometry(prof,7),cm,pts.length),hd=new THREE.InstancedMesh(new THREE.SphereGeometry(.128,8,6),cm,pts.length),hh=new THREE.InstancedMesh(new THREE.SphereGeometry(.154,8,4,0,Math.PI*2,0,Math.PI*.50),cm,pts.length),rq=new THREE.Matrix4().makeRotationX(-.42),m=new THREE.Matrix4(),w=new THREE.Matrix4(),col=new THREE.Color();
-  pts.forEach(([s,a,y,b],i)=>{w.copy(s.matrixWorld).multiply(m.makeTranslation(a,y,b));im.setMatrixAt(i,w);im.setColorAt(i,col.copy(lin([0xd8343c,0xc7262e,0xb01f28,0xf0ece6,0xd8343c,0x2a2f3a][rnd()*6|0])));w.copy(s.matrixWorld).multiply(m.makeTranslation(a,y+.29,b));hd.setMatrixAt(i,w);hd.setColorAt(i,col.copy(lin(SK[rnd()*5|0])));w.multiply(rq);hh.setMatrixAt(i,w);hh.setColorAt(i,col.copy(lin(rnd()<.18?0xc7262e:HR[rnd()*6|0])))});
-  [im,hd,hh].forEach(q=>{q.frustumCulled=false;q.userData.dyn=1;k.scene.add(q)});
-  /* goals and players */
-  const net=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});
-  [-1,1].forEach(s=>{const X=s*(Wd/2-1.05);[-1.4,1.4].forEach(d=>add(g,B(.09,1.3,.09),white,X,.77,d));add(g,B(.09,.09,2.9),white,X,1.42,0);const t=add(g,PL(2.8,1.3),net,X+s*.7,.77,0,false);t.rotation.y=Math.PI/2;const u=add(g,PL(.7,2.8),net,X+s*.35,1.42,0,false);u.rotation.x=-Math.PI/2});
-  const A=[[-12,0],[-8,-4],[-8.5,3.5],[-3.5,-2],[-2,4],[1,-5],[3.5,1],[7,-2.5]],D=[[12,0],[9,3.5],[8.5,-5],[4.5,-.5],[4,5],[-.8,1.6],[-4.8,1.4],[-5.8,-4.6]];
-  [[A,0xc7262e,0xf2f2ef],[D,0xf0c63a,0x24468c]].forEach(([T,a,b],j)=>T.forEach(([px,pz],i)=>{const fg=add(g,memo('pls'+j+i%3,()=>figure({style:['short','buzz','side'][i%3],skin:i%5,hair:i%6,seed:i+j*9,top:a,pants:b,badge:'none',outfit:'kit'},i?'run':'stand')),personM,px,.13,pz,true);fg.rotation.y=(j?-1:1)*Math.PI/2+(rnd()-.5)*1.6;fg.scale.setScalar(1.2)}));
-  add(g,new THREE.IcosahedronGeometry(.16,1),white,1.6,.3,.6);return g};
  /* bronze striker on a round plinth */
  P.statue=(p,x,z)=>{const g=new THREE.Group();g.position.set(x,0,z);p.add(g);const dk=M(0x23272e);add(g,Cy(2.5,2.6,.3,28),dk,0,.15,0);add(g,Cy(2.1,2.2,.75,28),dk,0,.62,0);add(g,Cy(2.14,2.14,.06,28),M(0xe2b04a),0,1.0,0);const f=add(g,figure({style:'short',seed:3,badge:'none',outfit:'kit'},'run'),M(0xb9854a,{flatShading:false}),0,1.05,0);f.scale.setScalar(2.75);f.rotation.y=.5;add(g,new THREE.IcosahedronGeometry(.36,1),M(0xb9854a),.9,1.4,1.3);return g};
  /* roof: solar panels, timber deck, pergola */

@@ -40,7 +40,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-still.webp">
-    <img src="docs/images/demo.webp" alt="Animation: the city, staff at work, the music corner, the café and the plaza at Lunar New Year" width="100%">
+    <img src="docs/images/demo.webp" alt="Animation: the city, the stadium, staff at work, the music corner, the café and the plaza at Lunar New Year" width="100%">
   </picture>
   <br>
   <sub>Recorded in the app itself, with the buttons hidden.</sub>
@@ -60,6 +60,10 @@
   <tr>
     <td valign="top"><img src="docs/images/office-street.webp" alt="A character by the fountain, with a minimap"><br><b>Street mode</b><br>Walk or drive around the city, talk to people and run errands.</td>
     <td valign="top"><img src="docs/images/office-tet.webp" alt="The plaza decorated with lanterns at night"><br><b>Seasonal decorations</b><br>Christmas and Tết switch on by date. Day, dusk, night and rain included.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/images/office-stadium.webp" alt="The stadium from above, with 3S GROUP spelled out in the red stands"><br><b>A stadium to scale</b><br>Built from the real measurements of Old Trafford: a 105 × 68 m pitch and four stands. You can walk onto the grass.</td>
+    <td valign="top"><img src="docs/images/office-agent.webp" alt="The AI agent's report with four requirements met and a list of assignments"><br><b>AI agents that check their work</b><br>Give a goal in plain Vietnamese. The agents pick people, work out dates and costs, then check every requirement.</td>
   </tr>
 </table>
 
@@ -209,6 +213,8 @@ flowchart LR
 public/            The website, no build step
   index.html         3D office and staff simulation
   office-iso.js      Characters, plants, city props
+  office-arena.js    The stadium
+  office-brain.js    How the AI agents reason
   office-decor.js    38 themed corners, Christmas and Tết decorations
   office-screens.js  Apps shown on the monitors
   du-an.html         3S Work interface
@@ -227,7 +233,7 @@ docs/              Documentation and pictures
 ## Before you use it
 
 - **The data is sample data.** Staff names, projects, revenue and reports are there for illustration.
-- **AI agents run in simulation.** Their plans and results are sample text. The code only calls the real Claude when the page is opened inside claude.ai.
+- **AI agents reason with code inside the page.** They read the 3S Work data to pick people and work out dates and costs. Prices and view forecasts are sample figures. The code only calls the real Claude when the page is opened inside claude.ai.
 - **Keep real data in real operation only.** In the shared simulation, anyone with the company code can pick any role, including the chairman. Read [SECURITY.md](SECURITY.md) first.
 - **Not yet tried on real phones.** Sign-in and notices have been tested in Chrome on a Mac.
 - **The interface is in Vietnamese only.**

@@ -16,6 +16,8 @@
 | `work-ui.js`, `work-flow.js`, `work-account.js` | Màn hình chung, biểu mẫu giao và duyệt, đăng nhập và tài khoản |
 | `work-push.js`, `work-qr.js` | Bật thông báo trên thiết bị, vẽ mã QR |
 | `office-art.js`, `office-iso.js` | Hình khối 3D: nhân vật, cây, xe, đồ vật |
+| `office-arena.js` | Sân vận động: khán đài, mái, khán giả, trận đấu |
+| `office-brain.js` | Phần suy luận của AI Agent: hiểu câu giao việc, chọn người, tính lịch và chi phí, đối chiếu yêu cầu. Không đụng tới giao diện nên thử được bằng `npm test` |
 | `office-decor.js` | Góc trải nghiệm và trang trí lễ hội |
 | `office-screens.js` | Nội dung trên màn hình máy tính |
 

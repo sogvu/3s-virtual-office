@@ -40,7 +40,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo-still.webp">
-    <img src="docs/images/demo.webp" alt="Ảnh động: thành phố, nhân viên làm việc, góc nhạc cụ, quán cà phê và sân trước ngày Tết" width="100%">
+    <img src="docs/images/demo.webp" alt="Ảnh động: thành phố, sân vận động, nhân viên làm việc, góc nhạc cụ, quán cà phê và sân trước ngày Tết" width="100%">
   </picture>
   <br>
   <sub>Quay từ chính ứng dụng, đã ẩn các nút bấm.</sub>
@@ -60,6 +60,10 @@
   <tr>
     <td valign="top"><img src="docs/images/office-street.webp" alt="Nhân vật đứng cạnh đài phun nước, có bản đồ nhỏ"><br><b>Dạo phố</b><br>Đi bộ hoặc lái xe quanh thành phố, trò chuyện và nhận nhiệm vụ.</td>
     <td valign="top"><img src="docs/images/office-tet.webp" alt="Sân trước trang trí Tết với đèn lồng ban đêm"><br><b>Lễ hội theo ngày</b><br>Noel và Tết tự bật đúng dịp. Có ngày, hoàng hôn, đêm và mưa.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/images/office-stadium.webp" alt="Sân vận động nhìn từ trên cao, khán đài đỏ có chữ 3S GROUP"><br><b>Sân vận động đúng tỷ lệ</b><br>Dựng theo kích thước thật của sân Old Trafford: mặt cỏ 105 × 68 m, bốn khán đài. Ra sân dạo được.</td>
+    <td valign="top"><img src="docs/images/office-agent.webp" alt="Báo cáo của AI Agent, bốn yêu cầu đều đạt và bảng phân công"><br><b>AI Agent tự kiểm tra kết quả</b><br>Giao mục tiêu bằng câu thường. Agent chọn người, tính lịch và chi phí, rồi đối chiếu từng yêu cầu.</td>
   </tr>
 </table>
 
@@ -209,6 +213,8 @@ flowchart LR
 public/            Trang web, không cần build
   index.html         Văn phòng 3D và bộ mô phỏng nhân viên
   office-iso.js      Nhân vật, cây cối, đồ vật thành phố
+  office-arena.js    Sân vận động
+  office-brain.js    Phần suy luận của AI Agent
   office-decor.js    38 góc trải nghiệm, trang trí Noel và Tết
   office-screens.js  Ứng dụng trên màn hình máy tính
   du-an.html         Giao diện 3S Work
@@ -227,7 +233,7 @@ docs/              Tài liệu và ảnh
 ## Cần biết trước khi dùng
 
 - **Dữ liệu là mẫu.** Tên nhân viên, dự án, doanh thu và báo cáo có sẵn đều dùng để minh họa.
-- **AI Agent chạy ở chế độ mô phỏng.** Kế hoạch và kết quả là nội dung mẫu. Mã chỉ gọi Claude thật khi trang được mở bên trong claude.ai.
+- **AI Agent suy luận bằng mã trong trang.** Agent đọc số liệu của 3S Work để chọn người, tính lịch và chi phí. Đơn giá và dự báo lượt xem là số mẫu. Mã chỉ gọi Claude thật khi trang được mở bên trong claude.ai.
 - **Dữ liệu thật chỉ để ở Vận hành thật.** Ở Mô phỏng dùng chung, ai có mã công ty đều chọn được mọi vai trò, kể cả Chủ tịch. Hãy đọc [SECURITY.md](SECURITY.md) trước.
 - **Chưa thử trên điện thoại thật.** Đăng nhập và thông báo mới thử bằng Chrome trên máy Mac.
 - **Giao diện chỉ có tiếng Việt.**

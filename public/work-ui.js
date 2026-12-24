@@ -113,7 +113,16 @@ function route1() {
   const b = baseHash(), st = history.state, back = st && st.k; if (shown && visit) scrolls[visit] = view.scrollTop;
   parse(); $('#side').classList.remove('on');
   if (b !== shown) { shown = b; lists = {}; if (back) visit = st.k; else { visit = Date.now() + Math.random(); history.replaceState({ k: visit }, '', location.hash || '#/today'); } render(true); if (back && scrolls[visit]) view.scrollTop = scrolls[visit]; }
-  taskFromUrl();
+  taskFromUrl(); planFromUrl();
+}
+/* a plan sent over by the AI Agent centre of the 3D office (#/projects?giao=1&…): the usual form opens with its values in it, a person still has to press the button */
+function planFromUrl() {
+  if (!booted || q.giao !== '1') return; const o = { ...q }, u = new URLSearchParams(location.hash.split('?')[1] || ''); ['giao', 'nhom', 'ten', 'ngay', 'mt', 'kenh'].forEach(k => u.delete(k)); goQuiet('#/projects' + (u.toString() ? '?' + u : ''));
+  const b = $('#newB'); if (b.disabled) return toast(b.title, 'user'); b.click();
+  const set = (e, v, ev) => { if (!e || !v) return; if (e.tagName === 'SELECT' && ![...e.options].some(x => x.value === v)) return; e.value = v; if (ev) e.dispatchEvent(new Event('change', { bubbles: true })); }, days = Math.max(2, Math.min(60, +o.ngay || 10));
+  const topic = String(o.ten || '').slice(0, 120), goal = String(o.mt || '').slice(0, 200);
+  if (S.real) { const e = document.querySelector('[name=topic]'), f = e && e.form; if (!f) return; set(f.elements.team, o.nhom, true); set(f.elements.topic, topic); set(f.elements.goal, goal); if (f.elements.due) set(f.elements.due, FL.toIn(S.clock + days * W.DAY)); set(f.elements.ch, o.kenh); }
+  else { set($('#nTeam'), o.nhom, true); set($('#nTopic'), topic); set($('#nDays'), String(days)); set($('#nGoal'), goal); set($('#nCh'), o.kenh); }
 }
 /* open or close the detail panel to match the address; waits until we know which copy of the data is the right one */
 function taskFromUrl() {
@@ -1209,7 +1218,7 @@ function keyModal() {
   const go1 = async () => { const v = $('#kIn').value.trim(); if (v.length < 6) { $('#kErr').textContent = 'Mã có ít nhất 6 ký tự'; return; }
     const b = $('#kGo'); b.disabled = true; b.textContent = 'Đang kết nối…'; Sync.key = v;
     const r = await Sync.pull(true);
-    if (r === 'changed' || r === 'same') { S = W.S; closeAll(true); fillMe(); render(); syncBadge(); taskFromUrl(); toast('Đã kết nối dữ liệu chung — mọi người cùng thấy một bộ dự án', 'check'); }
+    if (r === 'changed' || r === 'same') { S = W.S; closeAll(true); fillMe(); render(); syncBadge(); taskFromUrl(); planFromUrl(); toast('Đã kết nối dữ liệu chung — mọi người cùng thấy một bộ dự án', 'check'); }
     else { Sync.key = ''; Sync.mode = 'need-key'; b.disabled = false; b.innerHTML = I('check') + ' Kết nối'; $('#kErr').textContent = r === 'bad_key' ? 'Mã không đúng' : 'Không kết nối được máy chủ, thử lại sau'; } };
   $('#kGo').addEventListener('click', go1); $('#kIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.isComposing && e.keyCode !== 229) go1(); } });
 }
@@ -1223,7 +1232,7 @@ $('#syncS').addEventListener('click', () => {
 /* the source of the data is settled first; only then is a linked task looked up, so a slow start never opens a sample task by mistake */
 function ready(m) {
   booted = true; S = W.S; fillMe(); render(); syncBadge();
-  if (AC) AC.gate(); if (RW && RW.space === 'ops' && m !== 'on') return; if (q.task) taskFromUrl(); else if (m === 'need-key' && !sessionStorage.getItem('3s-key-later')) keyModal();
+  if (AC) AC.gate(); if (RW && RW.space === 'ops' && m !== 'on') return; if (q.task) taskFromUrl(); else if (q.giao === '1' && m !== 'need-key') planFromUrl(); else if (m === 'need-key' && !sessionStorage.getItem('3s-key-later')) keyModal();
   if (m === 'shared') toast('Đang dùng dữ liệu chung của công ty', 'users');
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-spaces]')) FL.spaces(); });

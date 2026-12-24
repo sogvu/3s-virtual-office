@@ -99,6 +99,14 @@ Các ảnh chụp đã được cắt và thu nhỏ. Tên tác giả nằm trong
 
 </details>
 
+## Sân vận động
+
+Sân vận động trong văn phòng 3D làm theo kiến trúc sân Old Trafford ở Manchester và được vẽ hoàn toàn bằng mã. Đường viền sân, chiều sâu và chiều cao khán đài lấy từ [OpenStreetMap](https://www.openstreetmap.org/copyright), © những người đóng góp OpenStreetMap, giấy phép [ODbL](https://opendatacommons.org/licenses/odbl/).
+
+Dự án không liên kết với Manchester United và không dùng huy hiệu, tên hay nhà tài trợ của câu lạc bộ trong cảnh 3D.
+
+*The stadium follows the architecture of Old Trafford and is drawn entirely in code. Its outline, stand depths and heights come from OpenStreetMap, © OpenStreetMap contributors, ODbL. This project is not affiliated with Manchester United, and the 3D scene does not use the club's crest, name or sponsors.*
+
 ## Video mẫu
 
 Dự án mẫu trong 3S Work nhúng video từ YouTube bằng trình phát của YouTube. Kho này không chứa tệp video nào. Video thuộc về kênh đăng tải, tên kênh luôn hiện dưới video và danh sách nằm trong bảng `TOPIC_FILM` ở `public/work-gen.js`. Ảnh video trong phần giới thiệu là của các kênh Baby Zoo Kids Songs và Natural Days Life.

@@ -388,6 +388,6 @@ function setPost(p, who, channel, at) {
   p.channel = w.channel; if (!w.live) p.postAt = w.at; else if (p.postAt === undefined) p.postAt = x.at; const T1 = `<b>${esc(p.topic)}</b>`, C = `<b>${esc(channelName(w.channel))}</b>`;
   feed(who, w.live || (w.at == null && x.at == null) ? `chọn kênh ${C} cho ${T1}` : w.at == null ? `bỏ lịch đăng của ${T1}` : `xếp lịch đăng ${T1}: kênh ${C}, ${postWhen(w.at)}`, { p: p.id }, 'info'); return null;
 }
-G.W3S = { BUILD: 33, CHANNELS, POSTERS, isChannel, channelName, channelFor, postOf, readPost, setPost, FILMED, film, linkOf, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
+G.W3S = { BUILD: 34, CHANNELS, POSTERS, isChannel, channelName, channelFor, postOf, readPost, setPost, FILMED, film, linkOf, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
   get S() { return S; }, load, save, reset, init, use, reading, prune, applyAction, index, P, T, tasksOf, stagesOf, createProject, start, submit, approve, rework, comment, setVideo, step, tick, teamStats, health, progress, stageName: TPL_STAGE, nm };
 })(typeof window !== 'undefined' ? window : globalThis);

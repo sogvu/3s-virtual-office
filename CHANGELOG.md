@@ -1,5 +1,23 @@
 # Thay đổi
 
+## 1.6.0 (24/12/2026)
+
+Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
+
+**Sân vận động đúng tỷ lệ**
+- Dựng lại sân ngoài trời theo kiến trúc sân Old Trafford: mặt cỏ 105 × 68 m, khán đài Bắc ba tầng cao nhất, khán đài Nam thấp, góc bo cong, giàn thép trên mái, đường hầm ở góc Đông Nam.
+- Số đo lấy từ OpenStreetMap. Cả sân được thu nhỏ cùng một tỷ lệ, còn 22 %, để vừa khuôn viên.
+- Sân mang chữ 3S, không dùng huy hiệu, tên hay nhà tài trợ của câu lạc bộ. Xem [CREDITS.md](CREDITS.md#sân-vận-động).
+- Có trận đấu 11 người mỗi bên, bảng tỷ số, khán giả và đèn đêm. Nút **Sân vận động** đưa máy quay tới nơi, chế độ Dạo phố đi bộ được vào sân.
+
+**AI Agent tự kiểm tra kết quả**
+- Đọc được số lượng, đề tài, hạn, ngân sách và chỉ tiêu trong câu giao việc. Điều gì phải đoán thì ghi ở mục "Tôi đã tự giả định".
+- Chọn người theo việc họ đang giữ trong 3S Work, tính lịch làm, chi phí và giờ đăng còn trống.
+- Đối chiếu kết quả với từng yêu cầu. Chưa đạt thì tự làm lại, vẫn không đạt thì báo rõ phần thiếu và đưa ra lựa chọn để bấm.
+- Hiểu câu nói tiếp như "rẻ hơn", "rút còn 3 video", "vì sao?". Nhớ 8 mục tiêu gần nhất trên máy đang dùng, có nút Quên hết.
+- Nút **Đưa vào 3S Work** mở sẵn biểu mẫu giao dự án đã điền. Người dùng bấm Giao dự án thì dự án mới được tạo.
+- Agent chỉ đọc dữ liệu, không tự sửa công việc. Đơn giá và dự báo lượt xem là số mẫu.
+
 ## 1.5.0 (24/12/2026)
 
 Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
