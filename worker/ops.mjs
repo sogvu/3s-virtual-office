@@ -160,7 +160,8 @@ async function door(req, env, db, route, b, now) {
 async function people(db, me, b, now) {
   if (!me.admin && !W.canPeople(me.id)) return no('forbidden'); const l = (Array.isArray(b.list) ? b.list : []).slice(0, 300).filter(x => Array.isArray(x) && idOk(x[0])).map(x => [x[0], W.cleanText(x[1], 40), W.cleanText(x[2], 60), ...(x.length > 3 ? [x[3] === '' || x[3] == null ? null : R.num(x[3])] : [])]).filter(x => x[1] && x[2]); if (!l.length) return no('need_content');
   if (l.some(x => x[3] != null && !(x[3] > 0 && x[3] <= 80))) return no('bad_hours');
-  const j = JSON.stringify(l); await db.batch([db.prepare(BUMP), db.prepare("INSERT INTO ops_log (at, area, who, op, d) SELECT ?1, 'account', ?2, 'rename', json_object('n', (SELECT json_group_array(json_array(p.id, p.name, p.title, j.value ->> 1, j.value ->> 2, p.cap, iif(json_array_length(j.value) > 3, j.value ->> 3, p.cap))) FROM json_each(?3) j JOIN ops_people p ON p.id = j.value ->> 0 WHERE p.name <> j.value ->> 1 OR p.title <> j.value ->> 2 OR (json_array_length(j.value) > 3 AND p.cap IS NOT j.value ->> 3)))").bind(now, me.id, j),
+  /* json(...) around a list from a subquery: newer SQLite would store it as text otherwise */
+  const j = JSON.stringify(l); await db.batch([db.prepare(BUMP), db.prepare("INSERT INTO ops_log (at, area, who, op, d) SELECT ?1, 'account', ?2, 'rename', json_object('n', json((SELECT json_group_array(json_array(p.id, p.name, p.title, j.value ->> 1, j.value ->> 2, p.cap, iif(json_array_length(j.value) > 3, j.value ->> 3, p.cap))) FROM json_each(?3) j JOIN ops_people p ON p.id = j.value ->> 0 WHERE p.name <> j.value ->> 1 OR p.title <> j.value ->> 2 OR (json_array_length(j.value) > 3 AND p.cap IS NOT j.value ->> 3))))").bind(now, me.id, j),
     db.prepare(`UPDATE ops_people SET name = j.value ->> 1, title = j.value ->> 2, cap = iif(json_array_length(j.value) > 3, j.value ->> 3, cap), seq = ${SEQ} FROM json_each(?) j WHERE ops_people.id = j.value ->> 0`).bind(j)]); return { ok: true, n: l.length };
 }
 async function admin(db, me, b, now, env) {
@@ -185,7 +186,7 @@ async function admin(db, me, b, now, env) {
       db.prepare(`INSERT INTO ops_users (id, person, created, created_by) SELECT j.value ->> 1, p.id, ?2, ?3 FROM ${NEW} WHERE true ON CONFLICT (person) DO NOTHING`).bind(j, now, me.id),
       db.prepare(`UPDATE ops_invites SET used = ?2 WHERE used IS NULL AND user IN (SELECT u.id FROM ${WAIT})`).bind(j, now),
       db.prepare(`INSERT INTO ops_invites (hash, user, created, created_by, expires) SELECT j.value ->> 2, u.id, ?2, ?3, ?4 FROM ${WAIT}`).bind(j, now, me.id, until),
-      db.prepare(`INSERT INTO ops_log (at, area, who, op, d) SELECT ?2, 'account', ?3, 'invites', json_object('n', json_group_array(p.id)) FROM ${WAIT} HAVING count(*) > 0`).bind(j, now, me.id),
+      db.prepare(`INSERT INTO ops_log (at, area, who, op, d) SELECT ?2, 'account', ?3, 'invites', json_object('n', json(json_group_array(p.id))) FROM ${WAIT} HAVING count(*) > 0`).bind(j, now, me.id),
       db.prepare(`SELECT p.id FROM ${WAIT}`).bind(j)
     ]), given = new Set(got[4].results.map(x => x.id)); return { ok: true, until, list: l.filter(x => given.has(x.id)).map(x => ({ id: x.id, code: x.code })), skipped: ids.filter(id => !given.has(id)) };
   }

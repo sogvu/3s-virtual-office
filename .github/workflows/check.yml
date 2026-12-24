@@ -8,15 +8,27 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm test
+      - name: npm test
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test.log || {
+            # show the failing tests on the page of the run, readable without signing in
+            sed -n '/failing tests:/,$p' test.log | head -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::error title=Failing tests::/'
+            exit 1
+          }
       - run: npx wrangler deploy --dry-run
         env:
           WRANGLER_SEND_METRICS: "false"
