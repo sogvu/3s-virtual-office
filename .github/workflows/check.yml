@@ -29,6 +29,6 @@ jobs:
             sed -n '/failing tests:/,$p' test.log | head -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::error title=Failing tests::/'
             exit 1
           }
-      - run: npx wrangler deploy --dry-run
+      - run: npm run deploy -- --dry-run
         env:
           WRANGLER_SEND_METRICS: "false"

@@ -1,13 +1,29 @@
 /* 3S Office service worker: the app opens without a network, libraries are kept after the first visit. API calls always go to the network.
    One version is installed as a whole and never changed afterwards, so a page never runs with files of two versions:
-     - scripts carry the version in their address (?v=31); that exact address is the only thing the cache answers to
+     - scripts carry the version in their address (?v=33); that exact address is the only thing the cache answers to
      - every release raises V here and ?v= in index.html and du-an.html together (npm run check refuses anything else)
+     - just after a release a server far away may still hand out files of the version before. Every file is looked at before it is kept, asked for again
+       if it is not right yet, and the new version starts only when it is whole; until then the installed one stays
    Addresses are relative: the same file works at the root of a site and in a subfolder (GitHub Pages). */
-const V = '3s-office-v31', Q = '?v=' + V.slice(11);
-const SHELL = ['./', 'index.html', 'du-an.html', 'manifest.webmanifest', 'work.webmanifest', 'icon-192.png', 'icon-512.png', 'icon.svg', 'work-192.png', 'work-512.png', 'work-180.png', 'badge-96.png', ...['work-core', 'work-selectors', 'work-rules', 'work-gen', 'work-sync', 'work-store', 'work-ops', 'work-flow', 'work-qr', 'work-push', 'work-account', 'work-ui', 'office-art', 'office-iso', 'office-decor', 'office-screens'].map(f => f + '.js' + Q)];
+const V = '3s-office-v33', Q = '?v=' + V.slice(11);
+const SHELL = ['./', 'index.html', 'du-an.html', 'manifest.webmanifest', 'work.webmanifest', 'icon-192.png', 'icon-512.png', 'icon.svg', 'work-192.png', 'work-512.png', 'work-180.png', 'badge-96.png', ...['work-core', 'work-selectors', 'work-rules', 'work-gen', 'work-sync', 'work-store', 'work-ops', 'work-flow', 'work-posts', 'work-qr', 'work-push', 'work-account', 'work-ui', 'office-art', 'office-iso', 'office-decor', 'office-screens'].map(f => f + '.js' + Q)];
 /* while developing on this computer files change without a new version: always read them again */
 const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+/* `npm run pack` writes the version at the end of every script and turns SURE on. The working files have no such line, so there nothing is compared */
+const SURE = false, TRIES = 10;
+const right = async (u, r) => {
+  const n = u.split('?')[0]; if (!r || !r.ok) return false; if (!SURE || !/(\.js|\.html|\/)$/.test(n)) return true;
+  const t = await r.clone().text(); return t.includes(n.endsWith('.js') ? `['${n}'] = ${V.slice(11)};` : '.js' + Q + '"');
+};
+async function whole() {
+  const c = await caches.open(V); let left = SHELL;
+  for (let i = 1; ; i++) {
+    left = (await Promise.all(left.map(async u => { const r = await fetch(new Request(u, { cache: 'reload' })).catch(() => null); if (!await right(u, r)) return u; await c.put(u, r); }))).filter(Boolean);
+    if (!left.length) return; if (i >= TRIES) throw new Error(V + ' is not complete yet: ' + left.join(', ')); /* the browser tries again at the next visit */
+    await new Promise(f => setTimeout(f, Math.min(i * 2, 12) * 1000));
+  }
+}
+self.addEventListener('install', e => { e.waitUntil(whole().then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('3s-office-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const kept = (req, o) => caches.open(V).then(c => c.match(req, o));
 self.addEventListener('fetch', e => {

@@ -85,7 +85,7 @@ async function project(db, me, id) {
 const person = r => r && { id: r.id, name: r.name, title: r.title, role: r.role, team: r.team || null, active: !!r.active };
 const bare = o => { const { no: a, code: b, nc: c, seq: d, ...x } = o; return JSON.stringify(x); };
 async function act(db, me, b, now, tell, film) {
-  const ids = [b.to, b.lead, b.assignee, b.reviewer, ...(Array.isArray(b.items) ? b.items.slice(0, 20).flatMap(x => x ? [x.assignee, x.reviewer] : []) : [])].filter(idOk), tid = R.TASK_OPS.has(b.op) || b.op === 'measure' ? (idOk(b.t) ? b.t : '') : '', pid = R.TASK_OPS.has(b.op) ? '' : idOk(b.p) ? b.p : '', sub = typeof b.sub === 'string' ? b.sub.slice(0, 60) : '';
+  const ids = [b.to, b.lead, b.assignee, b.reviewer, ...(Array.isArray(b.items) ? b.items.slice(0, 20).flatMap(x => x ? [x.assignee, x.reviewer] : []) : [])].filter(idOk), tid = R.TASK_OPS.has(b.op) || b.op === 'measure' || b.op === 'post' ? (idOk(b.t) ? b.t : '') : '', pid = R.TASK_OPS.has(b.op) ? '' : idOk(b.p) ? b.p : '', sub = typeof b.sub === 'string' ? b.sub.slice(0, 60) : '';
   for (let turn = 0; turn < 3; turn++) {
     const [rc, tr, pr, sr, pe, te, hold] = (await db.batch([
       db.prepare('SELECT user, result FROM ops_receipts WHERE req = ?').bind(b.req),

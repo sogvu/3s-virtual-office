@@ -1,9 +1,9 @@
-# Publishes public/ as a static demo on GitHub Pages (sample data only, no Worker).
+# Publishes public/, put together by `npm run pack`, as a static demo on GitHub Pages (sample data only, no Worker).
 name: Demo
 on:
   push:
     branches: [main]
-    paths: ["public/**", ".github/workflows/pages.yml"]
+    paths: ["public/**", "scripts/pack.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,9 +20,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/pack.mjs dist
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: public
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v5

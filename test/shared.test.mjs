@@ -33,3 +33,10 @@ test('a video link: cleaned by the server, taken for finished work too, refused 
   assert.equal((await put('ct', 'javascript:alert(1)')).ok, false); const other = W.PEOPLE.find(p => !['ct', 'gd', t.assignee, t.reviewer, W.P(t.pid).owner].includes(p.id)).id; assert.ok((await put(other, 'https://youtu.be/6Dp3xGBgku8')).ok); assert.equal(W.applyAction(last()), 'forbidden');
   assert.ok((await put('ct', '')).ok); assert.equal(W.applyAction(last()), null); assert.equal(t.video, undefined);
 });
+test('a publishing hour: cleaned by the server, checked by the folding browser, kept when a project is given with it', async () => {
+  const S = W.init(), C = company(); await C.put(); const p = S.projects.find(x => x.tpl === 'video' && x.status === 'run' && x.stage < 3), at = Math.ceil((S.clock + 3 * 864e5) / 6e4) * 6e4, post = (who, channel, t) => C.call('act', { op: 'post', who, p: p.id, channel, at: t }), last = () => JSON.parse(C.db.raw.prepare('SELECT body FROM work_actions ORDER BY id DESC LIMIT 1').get().body);
+  assert.ok((await post('ct', 'cz', at)).ok); assert.deepEqual([last().channel, last().at], ['cz', at]); assert.equal(W.applyAction(last()), null); assert.deepEqual([p.channel, p.postAt, W.postOf(p).at], ['cz', at, at]);
+  const other = W.PEOPLE.find(x => !W.POSTERS.includes(x.k) && x.team !== p.team && !['ct', 'gd', p.owner, p.lead].includes(x.id) && x.role !== 'lead').id; assert.ok((await post(other, 'lu', at)).ok); assert.equal(W.applyAction(last()), 'forbidden'); assert.equal(p.channel, 'cz');
+  assert.equal((await post('ct', 'not-a-channel', at)).ok, false); assert.ok((await post('ct', 'cz', null)).ok); assert.equal(W.applyAction(last()), null); assert.equal(W.postOf(p).at, null);
+  assert.ok((await C.call('act', { op: 'create', who: 'gd', team: 'gm', topic: 'Video có lịch', tpl: 'video', channel: 'lu', postAt: at })).ok); assert.equal(W.applyAction(last()), null); const n = S.projects.at(-1); assert.deepEqual([n.topic, n.channel, n.postAt], ['Video có lịch', 'lu', at]);
+});

@@ -468,11 +468,11 @@ body.roam .flr{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="office-art.js?v=31"></script>
-<script src="office-iso.js?v=31"></script>
-<script src="office-decor.js?v=31"></script>
-<script src="work-core.js?v=31"></script>
-<script src="office-screens.js?v=31"></script>
+<script src="office-art.js?v=33"></script>
+<script src="office-iso.js?v=33"></script>
+<script src="office-decor.js?v=33"></script>
+<script src="work-core.js?v=33"></script>
+<script src="office-screens.js?v=33"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -2668,12 +2668,12 @@ body.tv.tvidle #tvO .tvc button{opacity:0}
 <div class="tvc"><b data-tc>--:--</b><small data-td></small><button type="button" data-x aria-label="Thoát chế độ trình chiếu">✕ Thoát (Esc)</button></div>
 <div class="tvbar"><div class="tvk"><div><small>Đang làm</small><b data-k="doing">0</b></div><div><small>Chờ duyệt</small><b data-k="review">0</b></div><div><small>Xong hôm nay</small><b data-k="done">0</b></div><div><small>Dự án đang chạy</small><b data-k="proj">0</b></div></div><div class="tvt" data-tk></div></div></div>
 <div id="wcard" role="dialog" aria-label="Tình hình công việc phòng ban"></div>
-<script src="work-gen.js?v=31"></script>
-<script src="work-sync.js?v=31"></script>
-<script src="work-selectors.js?v=31"></script>
-<script src="work-rules.js?v=31"></script>
-<script src="work-store.js?v=31"></script>
-<script src="work-ops.js?v=31"></script>
+<script src="work-gen.js?v=33"></script>
+<script src="work-sync.js?v=33"></script>
+<script src="work-selectors.js?v=33"></script>
+<script src="work-rules.js?v=33"></script>
+<script src="work-store.js?v=33"></script>
+<script src="work-ops.js?v=33"></script>
 <script>
 /* Office ↔ 3S Work bridge: the 3D office reads the same project data as du-an.html */
 /* RW: the trial area or the server, when that is the mode chosen in 3S Work. The office then only shows those records: no company clock, no simulated work */
@@ -2755,6 +2755,21 @@ body.tv.tvidle #tvO .tvc button{opacity:0}
  addEventListener('pointermove',()=>{tvIdle=0;document.body.classList.remove('tvidle')});
  setInterval(()=>{if(!tvOn)return;if(++tvIdle>2)document.body.classList.add('tvidle');if(tvIdle%3===0)tvI++;window.__office&&window.__office.tour(true);tvDraw()},2000);
  if(/[?&#]tv(=1)?\b/.test(location.search+location.hash))setTimeout(()=>tvSet(true),2500);
+})();
+</script>
+<script>
+/* A release needs about a minute to reach every server. A page that was given scripts of another version, or not all of them, covers itself and opens again,
+   nine times at most; then it lets the person in and does not ask again for this version. SURE is turned on by `npm run pack`, see sw.js */
+(function () {
+  const SURE = false, K = '3s-fresh', F = window.W3S_V || {}, l = [...document.scripts].map(s => /((?:work|office)-[a-z]+\.js)\?v=(\d+)$/.exec(s.src)).filter(Boolean); if (!SURE || !l.length) return;
+  const v = l[0][2], bad = l.some(m => F[m[1]] !== +m[2]); let n = 99;
+  try { if (!bad) return sessionStorage.removeItem(K); if (localStorage.getItem(K) === v) return; n = +sessionStorage.getItem(K) || 0; sessionStorage.setItem(K, n + 1); if (n >= 9) localStorage.setItem(K, v); } catch (e) { if (!bad) return; }
+  const d = document.createElement('div'), wait = n < 9; d.id = 'fresh'; d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;z-index:2147483647;left:0;right:0;top:0;' + (wait ? 'bottom:0;' : '') + 'display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;align-content:center;justify-content:center;padding:14px 20px;background:#0c111d;color:#fff;font:500 15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;text-align:center';
+  d.innerHTML = wait ? '<b style="flex-basis:100%;font-size:19px">Đang tải nốt bản mới</b><span>Trang sẽ tự mở lại sau vài giây. Dữ liệu của bạn vẫn giữ nguyên.</span>'
+    : '<span>Bản mới chưa tải đủ, một số phần có thể chưa chạy đúng.</span><button type="button" data-f="1">Mở lại</button><button type="button" data-f="">Ẩn</button>';
+  d.querySelectorAll('button').forEach(b => { b.style.cssText = 'min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #475067;background:#1f2532;color:#fff;font:inherit;cursor:pointer'; b.onclick = () => { if (!b.dataset.f) return d.remove(); try { sessionStorage.removeItem(K); localStorage.removeItem(K); } catch (e) {} location.reload(); }; });
+  document.body.append(d); if (wait) setTimeout(() => location.reload(), 3000 + n * 1000);
 })();
 </script>
 </body>

@@ -102,9 +102,10 @@ See the [guide to real operation](docs/van-hanh-that.md) (in Vietnamese).
 <details>
 <summary><b>What else is included?</b></summary>
 
+- **Publishing calendar:** see a week of videos for every YouTube channel, drag a card to change its day, and spot videos at risk of being late.
 - **Staff directory:** edit people one by one or paste a whole list from Excel. New names show up in the 3D office.
 - **Internal chat** for the company, teams and projects.
-- **MCP server** with 8 tools, so AI assistants can read tasks and post messages. For real work they can only read.
+- **MCP server** with 9 tools, so AI assistants can read tasks and post messages. For real work they can only read.
 - **Zalo bot** that sends a daily work summary and tells you when a video has been approved.
 - **Your company's YouTube channels**, one press away in 3S Work and in the 3D office.
 - **Practice space** to try assigning, submitting and approving without affecting anyone.
@@ -138,7 +139,7 @@ When 3S Work asks for a company code, choose **Dùng dữ liệu riêng máy nà
 | Go for a walk | Click **Dạo phố**, move with `W` `A` `S` `D`, press `E` to get in a car and `Esc` to leave |
 
 > [!TIP]
-> Only want to look around? Open the [live demo](https://sogvu.github.io/3s-virtual-office/). The `public/` folder also works on any static web host. Real operation, shared data, MCP and the Zalo bot need the Worker, so they are off in both cases.
+> Only want to look around? Open the [live demo](https://sogvu.github.io/3s-virtual-office/). You can also run `npm run pack -- dist` and put the `dist/` folder on any static web host. Real operation, shared data, MCP and the Zalo bot need the Worker, so they are off in both cases.
 
 ## Deploy
 

@@ -15,7 +15,7 @@ const ERR = {
   need_link: 'Bước này cần liên kết HTTPS tới đúng bản nộp.', need_content: 'Cần có liên kết hoặc nội dung bản nộp.', bad_url: 'Liên kết phải bắt đầu bằng https:// và không kèm mật khẩu.', need_change_note: 'Bản nộp lại cần ghi đã sửa những gì.',
   self_review: 'Người làm không tự duyệt bản của mình. Hãy chọn người duyệt khác.', bad_person: 'Người này không có trong danh sách nhân sự đang làm việc.', bad_due: 'Hạn không hợp lệ: phải sau thời điểm hiện tại và trong vòng 2 năm.', bad_team: 'Phòng ban không hợp lệ.',
   need_topic: 'Cần nhập tên.', need_plan: 'Kế hoạch cần ít nhất một bước.', bad_plan: 'Kế hoạch chưa đủ: mỗi bước cần tên, người làm, người duyệt và hạn.', plan_order: 'Hạn của bước sau phải bằng hoặc muộn hơn bước trước.', paused: 'Dự án đang tạm dừng.', archived: 'Dự án đã được lưu trữ, chỉ xem.',
-  too_early: 'Chưa tới lúc đo số liệu.', need_time: 'Cần giờ đăng thực tế, không muộn hơn hiện tại.', need_measure: 'Nhập ít nhất một số liệu, hoặc ghi rõ vì sao chưa có.', need_source: 'Cần ghi nguồn số liệu.', bad_number: 'Số liệu phải là một số từ 0 trở lên.', dup_step: 'Bước tiếp theo đã được tạo trước đó.', nothing: 'Không có gì thay đổi.', too_many: 'Vượt quá số lượng cho phép.' };
+  too_early: 'Chưa tới lúc đo số liệu.', need_time: 'Cần giờ đăng thực tế, không muộn hơn hiện tại.', need_measure: 'Nhập ít nhất một số liệu, hoặc ghi rõ vì sao chưa có.', need_source: 'Cần ghi nguồn số liệu.', bad_number: 'Số liệu phải là một số từ 0 trở lên.', dup_step: 'Bước tiếp theo đã được tạo trước đó.', bad_channel: 'Kênh này không có trong danh sách.', need_channel: 'Hãy chọn kênh sẽ đăng.', bad_post: 'Giờ đăng phải sau thời điểm hiện tại và trong vòng 2 năm.', not_video: 'Chỉ dự án video mới có lịch đăng.', nothing: 'Không có gì thay đổi.', too_many: 'Vượt quá số lượng cho phép.' };
 const no = (error, info) => ({ error, info });
 
 /* ---------------- input cleaning ---------------- */
@@ -38,14 +38,16 @@ const needOf = k => k === 'plan' || k === 'accept' || k === 'publish' || k === '
 const evening = ts => Math.floor((ts + TZ) / DAY) * DAY - TZ + 17 * HOUR;
 /* a first plan to edit: the least busy person with the right role, deadlines spread by the usual effort of each step */
 function draftPlan(p, c) {
-  const st = stagesOf(p.tpl), tail = st.some(s => s.k === 'report48') ? 3 * DAY : 0, total = st.reduce((a, s) => a + (s.k === 'report48' ? 0 : s.h), 0), room = Math.max(DAY, p.due - c.now - tail); let acc = 0, last = c.now + HOUR;
-  return st.map(s => { if (s.k !== 'report48') acc += s.h; let due = s.k === 'report48' ? last + 3 * DAY : evening(c.now + room * acc / total); if (due <= last) due = last + (due <= c.now ? 2 * HOUR : 0); last = due;
+  const st = stagesOf(p.tpl), out = p.postAt > c.now + DAY && st.some(s => s.k === 'publish') ? p.postAt : 0, tail = st.some(s => s.k === 'report48') ? 3 * DAY : 0, total = st.reduce((a, s) => a + (s.k === 'report48' ? 0 : s.h), 0), room = out ? out - c.now - DAY / 2 : Math.max(DAY, p.due - c.now - tail); let acc = 0, last = c.now + HOUR;
+  /* with an hour to go out already chosen, everything before it is finished by then and publishing itself follows within two hours */
+  return st.map(s => { if (s.k !== 'report48') acc += s.h; let due = s.k === 'report48' ? last + 3 * DAY : out && s.k === 'publish' ? out + 2 * HOUR : evening(c.now + room * acc / total); if (out && s.k !== 'publish' && s.k !== 'report48' && due > out - HOUR) due = out - HOUR; if (due <= last) due = last + (due <= c.now ? 2 * HOUR : 0); last = due;
     const all = c.members(p.team), fit = all.filter(m => m.role === s.role), l = (fit.length ? fit : all).slice().sort((a, b) => c.load(a.id) - c.load(b.id)), who = l[0] ? l[0].id : p.lead;
     return { k: s.k, name: s.name, role: s.role, assignee: who, reviewer: who === p.lead ? p.owner : p.lead, est: s.h, due, criteria: '', checklist: checksOf(s.k) }; });
 }
 /* what a person should look at before sending the plan; none of these stops them */
 function planWarnings(p, items) {
-  const w = []; items.forEach((x, i) => { if (x.due > p.due) w.push(`Bước ${i + 1} “${x.name}” kết thúc sau hạn dự án.`); if (!x.criteria) w.push(`Bước ${i + 1} “${x.name}” chưa có tiêu chí hoàn thành.`); }); return w;
+  const w = [], pub = items.findIndex(x => x.k === 'publish'); if (p.postAt) items.forEach((x, i) => { if (i < pub && x.due > p.postAt) w.push(`Bước ${i + 1} “${x.name}” kết thúc sau giờ đăng đã hẹn.`); });
+  items.forEach((x, i) => { if (x.due > p.due) w.push(`Bước ${i + 1} “${x.name}” kết thúc sau hạn dự án.`); if (!x.criteria) w.push(`Bước ${i + 1} “${x.name}” chưa có tiêu chí hoàn thành.`); }); return w;
 }
 const okPerson = (c, id) => { const m = c.person(id); return !!m && m.active !== false; };
 function readChecklist(l) { return (Array.isArray(l) ? l : []).slice(0, 20).map(x => ({ t: line(x && x.t, 120), must: !(x && x.must === false) })).filter(x => x.t); }
@@ -70,6 +72,7 @@ const can = {
   quick: (a, team, c) => isTop(a, team, c) || (a.role === 'lead' && a.team === team),
   manage: (a, p, c) => a.id === p.owner || a.id === p.lead || isTop(a, p.team, c),   /* people, deadlines, members, results */
   own: (a, p, c) => a.id === p.owner || isTop(a, p.team, c),                         /* pause, archive, change the project itself */
+  post: (a, p, c, t) => can.manage(a, p, c) || [...(p.stages || []), ...(t && t.pid === p.id && t.status !== 'done' ? [t] : [])].some(x => W().POSTERS.includes(x.k) && x.assignee === a.id),   /* channel and hour: also whoever does the SEO or the publishing */
   do: (a, t) => t.assignee === a.id,
   review: (a, t) => t.reviewer === a.id && t.status === 'review' && t.by !== a.id
 };
@@ -88,7 +91,7 @@ function advance(p, t, sub, c) {
   const input = sub ? { t: t.id, name: t.name, v: sub.v, url: sub.url || '', text: clip(sub.text, 600) } : null;
   if (t.k === 'plan') { p.stages = sub.data.items; p.planVer = sub.v; p.status = 'run'; p.stage = 0; return newTask(p, 0, { ...p.stages[0], creator: p.lead }, c, { input: null }); }
   if (typeof t.stage !== 'number') return null;
-  if (t.k === 'publish' && sub.data) { p.publishedAt = sub.data.at; p.publishedUrl = sub.url; p.kpis = (p.kpis || []).map(k => k.after ? { ...k, dueAt: sub.data.at + k.after * HOUR } : k); }
+  if (t.k === 'publish' && sub.data) { p.publishedAt = sub.data.at; p.publishedUrl = sub.url; if (sub.data.channel) p.channel = sub.data.channel; p.kpis = (p.kpis || []).map(k => k.after ? { ...k, dueAt: sub.data.at + k.after * HOUR } : k); }
   if (p.kind === 'quick') { p.status = 'done'; p.done = c.now; p.cur = null; return null; }
   if (t.stage < p.stages.length - 1) {
     p.stage = t.stage + 1; const x = p.stages[p.stage], openAt = x.k === 'report48' && p.publishedAt ? p.publishedAt + 48 * HOUR : null;
@@ -114,7 +117,7 @@ function readWork(t, p, b, c) {
   const url = link(b.url), text = clip(b.text, 8000), note = clip(b.note, 1000), again = t.rev > 0; if (url === null) return no('bad_url');
   const need = t.need || needOf(t.k); let data = null;
   if (need === 'plan') { const r = readPlan(b.items, c); if (r.error) return r; data = { items: r.items }; }
-  else if (need === 'publish') { if (!url) return no('need_link'); const at = +b.at; if (!Number.isFinite(at) || at > c.now + 6e4 || at < c.now - 60 * DAY) return no('need_time'); data = { at }; }
+  else if (need === 'publish') { if (!url) return no('need_link'); const at = +b.at; if (!Number.isFinite(at) || at > c.now + 6e4 || at < c.now - 60 * DAY) return no('need_time'); const ch = String(b.channel ?? ''); if (ch && !W().isChannel(ch)) return no('bad_channel'); data = { at, ...(ch ? { channel: ch } : {}) }; }
   else if (need === 'report48') { const values = readValues(p, b.values), source = line(b.source, 200), at = b.at ? +b.at : c.now; if (!values) return no('bad_number'); const any = Object.keys(values).length; if (!any && text.length < 5) return no('need_measure'); if (any && !source) return no('need_source'); if (!Number.isFinite(at) || at > c.now + 6e4 || at < (t.openAt || 0)) return no('need_time'); data = { values, source, at }; }
   else if (need === 'link') { if (!url) return no('need_link'); }
   else if (need === 'either') { if (!url && text.length < 2) return no('need_content'); }
@@ -123,7 +126,7 @@ function readWork(t, p, b, c) {
 }
 
 const LOG = (op, p, t, d, s) => ({ op, p: p ? p.id : null, t: t ? t.id : null, d: d || {}, ...(s ? { s } : {}) });
-const TASK_OPS = new Set(['start', 'check', 'submit', 'approve', 'rework', 'comment', 'assign', 'reviewer', 'due']), PROJ_OPS = new Set(['pause', 'archive', 'member', 'measure', 'kpis', 'edit']), NEW_OPS = new Set(['create', 'quick']);
+const TASK_OPS = new Set(['start', 'check', 'submit', 'approve', 'rework', 'comment', 'assign', 'reviewer', 'due']), PROJ_OPS = new Set(['pause', 'archive', 'member', 'measure', 'kpis', 'edit', 'post']), NEW_OPS = new Set(['create', 'quick']);
 const OPS = [...TASK_OPS, ...PROJ_OPS, ...NEW_OPS];
 
 function run(b, c) {
@@ -177,8 +180,8 @@ function create(b, c, a) {
   const tm = c.team(b.team); if (!tm) return no('bad_team'); if (!can.create(a, tm.id, c)) return no('forbidden');
   const topic = line(b.topic, 120), due = b.due ? +b.due : evening(c.now + Math.max(2, Math.min(365, Math.round(+b.days || 10))) * DAY); if (!topic) return no('need_topic'); if (!okDue(due, c.now)) return no('bad_due');
   const tpl = W().TPL[b.tpl] ? b.tpl : tm.tpl, lead = b.lead || tm.lead; if (!okPerson(c, lead)) return no('bad_person'); if (lead === a.id) return no('self_review');
-  const kpis = readKpis(b.kpis || kpisOf(tpl), c); if (!kpis) return no('bad_number');
-  const p = { id: c.newId('p'), topic, tpl, team: tm.id, kind: 'flow', owner: a.id, lead, goal: clip(b.goal, 300) || W().TPL[tpl].kpi, brief: clip(b.brief, 2000), priority: b.priority === 'high' ? 'high' : 'normal', status: 'plan', stage: -1, created: c.now, due, done: null, cur: null, ver: 1, stages: null, planVer: null, kpis: kpis.map(k => ({ ...k, dueAt: k.after ? null : due })), archived: null, publishedAt: null, publishedUrl: '' };
+  const kpis = readKpis(b.kpis || kpisOf(tpl), c); if (!kpis) return no('bad_number'); const air = tpl === 'video' && (b.channel || b.postAt) ? W().readPost({ channel: b.channel, at: b.postAt }, { channel: '', at: null }, c.now) : null; if (air && air.error) return no(air.error);
+  const p = { id: c.newId('p'), topic, tpl, team: tm.id, kind: 'flow', owner: a.id, lead, goal: clip(b.goal, 300) || W().TPL[tpl].kpi, brief: clip(b.brief, 2000), priority: b.priority === 'high' ? 'high' : 'normal', status: 'plan', stage: -1, created: c.now, due, done: null, cur: null, ver: 1, stages: null, planVer: null, kpis: kpis.map(k => ({ ...k, dueAt: k.after ? null : due })), archived: null, publishedAt: null, publishedUrl: '', ...(air ? { channel: air.channel, postAt: air.at } : {}) };
   const t = newTask(p, 'plan', { k: 'plan', name: 'Lập kế hoạch và phân công', assignee: lead, reviewer: a.id, creator: a.id, est: 2, due: Math.min(due, evening(c.now + DAY)), checklist: checksOf('plan') }, c); p.cur = t.id;
   return { ok: true, p, add: t, isNew: true, members: [a.id, lead], log: LOG('create', p, t, { topic, lead, due }) };
 }
@@ -199,17 +202,22 @@ function project(b, c, a) {
   if (b.op === 'edit') { if (!can.own(a, p, c)) return no('forbidden'); if (p.status === 'done') return no('bad_state'); const d = {}, why = clip(b.why, 300), set = (k, v) => { if (v !== undefined && v !== p[k]) { d[k] = [p[k], v]; p[k] = v; } }; if (b.due != null) { if (!okDue(+b.due, c.now)) return no('bad_due'); set('due', +b.due); } if (b.topic != null) { const x = line(b.topic, 120); if (!x) return no('need_topic'); set('topic', x); } if (b.goal != null) set('goal', clip(b.goal, 300)); if (b.brief != null) set('brief', clip(b.brief, 2000)); if (b.priority != null) set('priority', b.priority === 'high' ? 'high' : 'normal'); if (!Object.keys(d).length) return no('nothing'); if (d.due && why.length < 3) return no('need_reason'); return back(LOG('edit', p, null, { d, why })); }
   if (b.op === 'kpis') { if (!can.manage(a, p, c)) return no('forbidden'); if (p.status === 'done') return no('bad_state'); const l = readKpis(b.kpis, c, p.kpis); if (!l) return no('bad_number'); const from = p.kpis; p.kpis = l.map(k => ({ ...k, dueAt: k.dueAt || (k.after ? (p.publishedAt ? p.publishedAt + k.after * HOUR : null) : p.due) })); return back(LOG('kpis', p, null, { from: from.map(k => [k.name, k.target]), to: l.map(k => [k.name, k.target]) })); }
   if (b.op === 'measure') { if (!(can.manage(a, p, c) || (c.t && c.t.pid === p.id && c.t.assignee === a.id))) return no('forbidden'); const values = readValues(p, b.values), source = line(b.source, 200), at = b.at ? +b.at : c.now; if (!values) return no('bad_number'); if (!Object.keys(values).length) return no('need_measure'); if (!source) return no('need_source'); if (!Number.isFinite(at) || at > c.now + 6e4) return no('need_time'); const from = Object.fromEntries(p.kpis.filter(k => values[k.id] != null).map(k => [k.id, k.actual])); p.kpis = measure(p.kpis, values, { at, source, by: a.id }); return back(LOG('measure', p, null, { from, to: values, source, at })); }
+  if (b.op === 'post') {
+    if (p.tpl !== 'video' || p.kind === 'quick') return no('not_video'); if (!can.post(a, p, c, c.t)) return no('forbidden'); if (p.status === 'done' && !p.publishedAt) return no('bad_state');
+    const x = { channel: p.channel || '', at: p.postAt || null, live: !!p.publishedAt }, w = W().readPost(b, x, c.now); if (w.error) return no(w.error); p.channel = w.channel; if (!w.live) p.postAt = w.at;
+    return back(LOG('post', p, null, { ch: w.channel, at: w.live ? null : w.at, was: x.live ? null : x.at, ...(w.live ? { live: true } : {}) }));
+  }
   return no('bad_op');
 }
 
 /* ---------------- who hears about it ---------------- */
 function notify(r, c) {
   const l = r.log, t = r.t || c.t || {}, p = r.p || c.p || {}, to = [];
-  if (r.add) to.push(r.add.assignee); if (l.op === 'submit') to.push(t.reviewer); if (l.op === 'approve' || l.op === 'rework') to.push(t.by); if (l.op === 'accept') to.push(p.lead); if (l.op === 'comment') to.push(t.assignee, t.reviewer); if (['assign', 'reviewer'].includes(l.op)) to.push(l.d.to, l.d.from); if (l.op === 'due') to.push(t.assignee); if (l.op === 'pause' || l.op === 'edit') to.push(p.lead); if (l.op === 'member' && l.d.on) to.push(l.d.to);
+  if (r.add) to.push(r.add.assignee); if (l.op === 'submit') to.push(t.reviewer); if (l.op === 'approve' || l.op === 'rework') to.push(t.by); if (l.op === 'accept') to.push(p.lead); if (l.op === 'comment') to.push(t.assignee, t.reviewer); if (['assign', 'reviewer'].includes(l.op)) to.push(l.d.to, l.d.from); if (l.op === 'due') to.push(t.assignee); if (l.op === 'pause' || l.op === 'edit') to.push(p.lead); if (l.op === 'member' && l.d.on) to.push(l.d.to); if (l.op === 'post') to.push(p.lead, ...(p.stages || []).filter((x, i) => i >= p.stage && W().POSTERS.includes(x.k)).map(x => x.assignee), t.pid === p.id && W().POSTERS.includes(t.k) ? t.assignee : null);
   return [...new Set(to.filter(Boolean))];
 }
 /* a log entry as a sentence. h = { nm, esc, date } so the same entry reads the same in the trial area and in real work */
-const KIND = { create: 'assign', quick: 'assign', start: 'start', submit: 'submit', approve: 'approve', rework: 'rework', accept: 'done', comment: 'comment', assign: 'assign', reviewer: 'assign', due: 'forward', pause: 'forward', archive: 'done', member: 'assign', measure: 'approve', kpis: 'forward', edit: 'forward', check: 'start', import: 'forward' };
+const KIND = { create: 'assign', quick: 'assign', start: 'start', submit: 'submit', approve: 'approve', rework: 'rework', accept: 'done', comment: 'comment', assign: 'assign', reviewer: 'assign', due: 'forward', pause: 'forward', archive: 'done', member: 'assign', measure: 'approve', kpis: 'forward', edit: 'forward', post: 'forward', check: 'start', import: 'forward' };
 function say(l, tn, pn, h) {
   const d = l.d || {}, T = `<b>${h.esc(tn || '')}</b>`, P = `<b>${h.esc(pn || '')}</b>`, why = d.why ? `. Lý do: ${h.esc(d.why)}` : '';
   switch (l.op) {
@@ -217,6 +225,7 @@ function say(l, tn, pn, h) {
     case 'start': return `${d.again ? 'nhận lại để sửa' : 'bắt đầu làm'} ${T}`; case 'check': return `${d.ok ? 'xong bước' : 'mở lại bước'} “${h.esc(d.item)}” của ${T}`; case 'submit': return `nộp bản v${d.v} của ${T}${d.note ? `: “${h.esc(d.note)}”` : ''}`;
     case 'approve': return `duyệt bản v${d.v} của ${T}${d.nextName ? `, mở bước <b>${h.esc(d.nextName)}</b> cho ${h.esc(h.nm(d.nextWho))}` : ''}`; case 'rework': return `yêu cầu sửa bản v${d.v} của ${T}: “${h.esc(d.reason)}”`; case 'accept': return `nghiệm thu dự án ${P}`; case 'comment': return `bình luận ở ${T}: “${h.esc(d.text)}”`;
     case 'assign': return `đổi người làm ${T} từ ${h.esc(h.nm(d.from))} sang ${h.esc(h.nm(d.to))}${why}`; case 'reviewer': return `đổi người duyệt ${T} từ ${h.esc(h.nm(d.from))} sang ${h.esc(h.nm(d.to))}${why}`; case 'due': return `đổi hạn ${T} từ ${h.date(d.from)} sang ${h.date(d.to)}${why}`;
+    case 'post': { const C = `kênh <b>${h.esc(W().channelName(d.ch))}</b>`; return d.at ? `${d.was ? 'đổi' : 'xếp'} lịch đăng ${P}: ${C}, ${h.date(d.at)}` : d.was ? `bỏ lịch đăng của ${P}` : `chọn ${C} cho ${P}`; }
     case 'import': return `chuyển dự án ${P} từ bản cũ sang (mã cũ ${h.esc(d.code)}, ${+d.tasks || 0} việc)`;
     case 'pause': return `${d.on ? 'tạm dừng' : 'chạy lại'} dự án ${P}${why}`; case 'archive': return `${d.on ? 'lưu trữ' : 'mở lại'} dự án ${P}`; case 'member': return `${d.on ? 'thêm' : 'bớt'} ${h.esc(h.nm(d.to))} ${d.on ? 'vào' : 'khỏi'} dự án ${P}`; case 'measure': return `ghi số liệu kết quả của ${P} (nguồn: ${h.esc(d.source)})`; case 'kpis': return `đổi mục tiêu của ${P}`; case 'edit': return `sửa thông tin dự án ${P}${d.d && d.d.due ? `: hạn từ ${h.date(d.d.due[0])} sang ${h.date(d.d.due[1])}` : ''}${why}`;
   }

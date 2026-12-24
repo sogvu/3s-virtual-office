@@ -93,9 +93,13 @@ const FL = window.W3SFlow ? window.W3SFlow({ W, $, esc, I, av, nm, fdate, span, 
 
 const AC = RW && RW.space === 'ops' && window.W3SAccount ? window.W3SAccount({ W, $, esc, I, av, nm, fdate, toast, empty, TEAM, closeAll: k => closeAll(k), go: h => go(h), render: () => render() }, FL) : null;
 
+/* the publishing calendar and the line about it on other pages (work-posts.js) */
+const PO = FL && window.W3SPosts ? window.W3SPosts({ W, $, esc, I, nm, toast, empty, TEAM, me, view, CV, cvi, FL, q: () => q, route: () => route, render: () => render(), redraw: () => { const t = drawerT && W.T(drawerT); if (t && !held()) openTask(drawerT, true); }, qset: o => qset(o), teamOpts: v => teamOpts(v),
+  store: () => RW, persist: () => persist(), shared, remote: (o, b) => remote(o, b), drag: v => { dragging = v; }, closeAll: k => closeAll(k) }) : null;
+
 /* ---------- router ---------- */
 const ROUTES = { today: ['Hôm nay', vToday], overview: ['Tổng quan', vOverview], feed: ['Bảng tin', vFeed], projects: ['Danh mục dự án', vProjects], project: ['Dự án', vProject], kanban: ['Kanban công việc', vKanban], my: ['Việc của tôi', vMy],
-  approvals: ['Chờ tôi duyệt', vApprovals], outputs: ['Thành phẩm', vOutputs], workflow: ['Quy trình làm việc', vWorkflow], org: ['Sơ đồ tổ chức', vOrg], reports: ['Báo cáo hiệu suất', vReports], calendar: ['Lịch hạn chót', vCalendar], workload: ['Khối lượng công việc', vLoad], tasks: ['Công việc', vTasks], people: ['Danh bạ nhân sự', vPeople], chat: ['Chat nội bộ', vChat], accounts: ['Tài khoản', () => AC ? AC.view() : empty('users', 'Trang này chỉ có ở chế độ Vận hành thật', '')] };
+  approvals: ['Chờ tôi duyệt', vApprovals], outputs: ['Thành phẩm', vOutputs], workflow: ['Quy trình làm việc', vWorkflow], org: ['Sơ đồ tổ chức', vOrg], reports: ['Báo cáo hiệu suất', vReports], calendar: ['Lịch hạn chót', vCalendar], workload: ['Khối lượng công việc', vLoad], tasks: ['Công việc', vTasks], people: ['Danh bạ nhân sự', vPeople], posts: ['Lịch đăng kênh', () => PO ? PO.page() : ''], chat: ['Chat nội bộ', vChat], accounts: ['Tài khoản', () => AC ? AC.view() : empty('users', 'Trang này chỉ có ở chế độ Vận hành thật', '')] };
 let route = 'today', arg = '', q = {}, dragging = false, ptab = 'kanban', ftab = 'all';
 const parse = () => { const h = location.hash.replace(/^#\/?/, ''), [path, qs] = h.split('?'), [r, a] = path.split('/'); route = ROUTES[r] ? r : 'today'; arg = a ? decodeURIComponent(a) : ''; q = Object.fromEntries(new URLSearchParams(qs || '')); };
 /* The open task is part of the address (?task=…), so Back closes it, a link opens it, and closing it only drops that one value.
@@ -165,6 +169,7 @@ function badges() {
   if (W.namesVer !== namesV) { namesV = W.namesVer; mkeys(); fillMe(); }
   const wait = (!booted && waitsForData()) || (Sync && Sync.mode === 'offline'), n = wait ? { need: 0, review: 0, mine: 0, late: 0 } : today().n, put = (id, v, hot) => { const el = $(id); el.textContent = v || ''; el.classList.toggle('hot', !!v && hot); };
   put('#cT', n.need, true); put('#cA', n.review, true); put('#cM', n.mine, false); $('#cT').classList.toggle('bad', n.late > 0); $('#cT').title = n.late ? n.late + ' việc quá hạn' : '';
+  if (PO && $('#cL')) { const b = wait ? { n: 0 } : PO.badge(); put('#cL', b.n, b.miss); }
   put('#cP', wait ? 0 : S.projects.filter(p => p.status !== 'done' && !p.archived).length, false);
   $('#simN').textContent = S.auto.on ? (S.auto.mine ? 'Mọi việc đang tự chạy, kể cả phần của bạn.' : needMe().length + ' việc của dự án bạn giao đang chờ chính bạn; phần còn lại tự chạy.') : 'Đã tạm dừng: mọi việc chờ người thao tác.';
   $('#clk').textContent = fdate(shared() && !Sync.lead && S.auto.on && S.realAt ? S.clock + Math.max(0, Math.min(60000, Sync.now() - S.realAt)) * S.auto.speed * 120 : S.clock); syncBadge(); $('#autoB').classList.toggle('on', S.auto.on); $('#mineB').classList.toggle('on', S.auto.mine); $('#autoB').setAttribute('aria-checked', S.auto.on); $('#mineB').setAttribute('aria-checked', S.auto.mine);
@@ -219,7 +224,7 @@ function vToday() {
     : !list.length ? `<div class="empty">${I('list', 32)}<b>Không có việc nào thuộc mục này</b><div class="acts"><a class="btn sm" href="#/today">Bỏ lọc, xem cả ${d.n.need} việc</a></div></div>` : '';
   return `${hello}<div class="tdy"><section class="card tdl" aria-label="Cần tôi xử lý"><header><h2>Cần tôi xử lý <span>${d.n.need}</span></h2><div class="tdn" role="group" aria-label="Lọc nhanh">${G.map(([k, l, ic]) => `<button type="button" class="${num[k] ? 'c-' + k : ''}" aria-pressed="${g === k}" data-go="#/today${g === k ? '' : '?g=' + k}">${I(ic, 14)} ${l} <b>${num[k]}</b></button>`).join('')}</div></header>
    ${none || `<ul class="tdu">${list.slice(0, N).map(todayRow).join('')}</ul>${moreBtn('td', N, list.length, 30)}`}</section>
-  <div class="tdr"><section class="card tdw" aria-label="Đang chờ người khác"><header><h2>Đang chờ người khác <span>${d.n.waiting}</span></h2></header>${d.waiting.length ? `<div>${d.waiting.slice(0, w).map(waitRow).join('')}</div>${moreBtn('tw', w, d.waiting.length, 10)}<a class="tfl" href="#/tasks?role=give&f=open">Xem các việc đã giao ${I('arrow', 14)}</a>` : '<p class="mut small">Không có việc nào bạn giao hay nộp đang chờ người khác.</p>'}</section>${teamFollow()}</div></div>`;
+  <div class="tdr"><section class="card tdw" aria-label="Đang chờ người khác"><header><h2>Đang chờ người khác <span>${d.n.waiting}</span></h2></header>${d.waiting.length ? `<div>${d.waiting.slice(0, w).map(waitRow).join('')}</div>${moreBtn('tw', w, d.waiting.length, 10)}<a class="tfl" href="#/tasks?role=give&f=open">Xem các việc đã giao ${I('arrow', 14)}</a>` : '<p class="mut small">Không có việc nào bạn giao hay nộp đang chờ người khác.</p>'}</section>${PO ? PO.todayCard() : ''}${teamFollow()}</div></div>`;
 }
 
 /* ---------- views ---------- */
@@ -251,7 +256,7 @@ function vOverview() {
   return `<div class="grid">
   ${hero}
   <div class="grid g6">${statLink('#/projects?st=run', 'Dự án đang chạy', running.length, all.projDone + ' dự án đã xong', '#ea7a0c', 'folder')}${statLink('#/tasks?role=all&f=doing', 'Việc đang làm', all.doing, all.new + ' việc chờ nhận', STC.doing, 'play')}${statLink('#/tasks?role=all&f=review', 'Chờ duyệt', all.review, 'trưởng nhóm & giám đốc', '#d97706', 'pen')}${statLink('#/tasks?role=all&f=rework', 'Cần sửa', all.rework, 'đã trả về người làm', STC.rework, 'undo')}${statLink('#/tasks?role=all&f=late', 'Trễ hạn', all.late, 'việc quá hạn chưa xong', '#dc2626', 'alarm')}${statCard('Đúng hạn 7 ngày', onTime.pct == null ? '—' : onTime.pct + '%', onTime.pct == null ? 'Chưa có dữ liệu' : `${onTime.n}/${onTime.of} việc xong đúng hạn`, STC.done, 'check')}</div>
-  <section class="card yts" aria-label="Kênh YouTube của công ty"><b>Kênh YouTube của công ty</b><div>${chans('btn')}</div></section>
+  <section class="card yts" aria-label="Kênh YouTube của công ty"><b>Kênh YouTube của công ty <a href="#/posts">Xem lịch đăng ${I('arrow', 14)}</a></b><div>${chans('btn')}</div></section>
   ${teamStrip()}
   <div class="grid g2"><div class="card"><div class="ch">${I('chart')} Việc hoàn thành 14 ngày qua <span class="mut small" style="margin-left:auto;font-weight:500">Tổng <b style="color:var(--text)">${sum14}</b> việc</span></div><div class="cb">${chart}</div></div>
    <div class="card"><div class="ch">${I('users')} Khối lượng việc theo nhóm</div><div class="cb">${load}<div class="flow" style="margin-top:8px">${['doing', 'review', 'rework', 'new'].map(k => `<span style="color:${STC[k]}">● ${ST[k]}</span>`).join('')}</div></div></div></div>
@@ -310,7 +315,7 @@ function vProject() {
   if (ptab === 'act') body = `<div class="card"><div class="feed">${S.feed.filter(f => f.ref && (f.ref.p === p.id || (f.ref.t && (W.T(f.ref.t) || {}).pid === p.id))).map(feedItem).join('') || empty('feed', 'Chưa có hoạt động')}</div></div>`;
   return `<div class="card phd" style="--c:${tm.color};margin-bottom:14px"><div class="phero" title="${esc(GEN.coverCredit ? GEN.coverCredit(CV(p)) : '')}">${cvi(CV(p))}<div class="phin">${ring(W.progress(p), '#fff', 64)}<div style="flex:1;min-width:220px"><div class="small mut">${p.code} · ${esc(tm.name)} · ${esc(W.TPL[p.tpl].name)}</div><h2 style="margin:2px 0;font-size:20px">${esc(p.topic)}</h2><div class="small" style="display:flex;gap:6px;align-items:center">${I('target', 14)} ${esc(p.goal)}</div></div>
    <div class="people" style="grid-template-columns:repeat(2,minmax(150px,1fr))"><div>${av(p.owner)}<span><small>Người giao</small>${esc(nm(p.owner))}</span></div><div>${av(p.lead)}<span><small>Trưởng nhóm</small>${esc(nm(p.lead))}</span></div></div>
-   ${healthChip(p)}</div></div><div class="cb">${stepper}</div></div>
+   ${healthChip(p)}</div></div><div class="cb">${stepper}${PO ? PO.line(p, true) : ''}</div></div>
   <div class="toolbar"><div class="tabs" id="ptab">${tabs.map(([k, l]) => `<button data-k="${k}" class="${ptab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="mut small" style="margin-left:auto">Hạn dự án: ${fdate(p.due)}</span>${S.real ? FL.projBtns(p) : ''}</div>${body}`;
 }
 function kanbanCols(ts) {
@@ -566,6 +571,7 @@ const taskRows = ts => [['Mã việc', 'Bước', 'Dự án', 'Nhóm', 'Người
 function exportXls(kind) {
   const none = '', pc = r => r.pct == null ? none : r.pct, r1 = x => x == null ? none : Math.round(x * 100) / 100;
   if (kind === 'tasks' || kind === 'kanban' || kind === 'calendar') return xlsx(`3S-Work-Cong-viec-${fstamp()}.xlsx`, [{ name: 'Công việc', rows: taskRows(found()) }]);
+  if (kind === 'posts') return xlsx(`3S-Lich-dang-kenh-${fstamp()}.xlsx`, [{ name: 'Lịch đăng', rows: PO.rows() }]);
   if (kind === 'workload') { const rows = [['Nhóm', 'Nhân sự', 'Chức danh', 'Việc đang mở', 'Đang làm', 'Cần sửa', 'Chờ nhận', 'Đã nộp chờ duyệt', 'Phải duyệt', 'Đang trễ', 'Đánh giá', ...(S.real ? ['Đánh giá theo', 'Giờ còn lại', 'Giờ cần trong 7 ngày', 'Giờ làm mỗi tuần', 'Việc chưa ước tính giờ'] : [])]];
     loadData().groups.forEach(g => g.rows.forEach(r => rows.push([g.name, r.p.name, r.p.title, r.n, r.c.doing, r.c.rework, r.c.new, r.c.review, r.rv, r.late, r.lv[1], ...(S.real ? [r.m.byHours ? 'Số giờ' : 'Số việc', r1(r.m.left), r1(r.m.week), r.m.cap ?? none, r.m.blank] : [])])));
     return xlsx(`3S-Work-Khoi-luong-${fstamp()}.xlsx`, [{ name: 'Khối lượng việc', rows }]); }
@@ -754,7 +760,7 @@ const botSave = () => { try { localStorage.setItem(botKey(), JSON.stringify(BOT.
 function botAsk(text) { const b = botLoad(); b.l.push({ at: Date.now(), who: me(), text }); let html; try { html = botAnswer(text); } catch (e) { html = 'Xin lỗi, em gặp lỗi khi tra dữ liệu. Thử hỏi lại giúp em nhé.'; } b.l.push({ at: Date.now(), who: 'bot', html }); botSave(); chatPaint(); const box = $('#msgs'); if (box) box.scrollTop = box.scrollHeight; }
 const bChips = a => `<div class="bq">${a.map(x => `<button type="button" data-bq="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
 const bList = (ts, n = 8) => ts.length ? `<div class="bl">${ts.slice(0, n).map(t => `<button type="button" class="bt" data-t="${t.id}"><span><b>${t.code}</b> ${esc(W.stageName(t))}<small>${esc(W.P(t.pid).topic)} · ${esc(nm(t.assignee))}</small></span><span class="br">${stc(t.status)}<small>${dueTxt(t)}</small></span></button>`).join('')}</div>${ts.length > n ? `<small class="mut">… và ${ts.length - n} việc khác — <a data-go="#/tasks">xem tất cả</a></small>` : ''}` : '';
-const BOTQ = ['Việc của tôi hôm nay', 'Việc nào đang trễ hạn?', 'Việc chờ tôi duyệt', 'Ai đang rảnh?', 'Tổng quan công ty', 'Dự án đang chạy'];
+const BOTQ = ['Việc của tôi hôm nay', 'Việc nào đang trễ hạn?', 'Việc chờ tôi duyệt', 'Ai đang rảnh?', 'Lịch đăng tuần này', 'Tổng quan công ty', 'Dự án đang chạy'];
 function botHello() { return `Chào <b>${esc(nm(me()))}</b>, em là Trợ lý 3S. Em đọc trực tiếp dữ liệu 3S Work để trả lời nhanh: việc của bạn, việc trễ, chờ duyệt, ai đang rảnh, tình hình nhóm, dự án, hoặc một mã việc như <b>CV-0123</b>.${bChips(BOTQ)}`; }
 function botAnswer(raw) {
   const f = vfold(raw).replace(/[?!.,;:]+/g, ' ').replace(/\s+/g, ' ').trim(), id = me(), open = S.tasks.filter(t => t.status !== 'done'), byDue = (a, b) => a.due - b.due, has = (...w) => w.some(x => f.includes(x));
@@ -767,6 +773,7 @@ function botAnswer(raw) {
     return `<b>${t.code} · ${esc(W.stageName(t))}</b> — ${esc(W.P(t.pid).topic)}<br>${stc(t.status)} · ${dueTxt(t)} · đã xong <b>${d}/${n}</b> bước${cur ? `<br>Bước hiện tại: <b>${esc(cur.n)}</b> (${esc(nm(cur.who))})` : ''}<br>Thực hiện: ${esc(nm(t.assignee))}${t.reviewer ? ' · Duyệt: ' + esc(nm(t.reviewer)) : ''}${t.rev ? ` · đã sửa ${t.rev} lần` : ''}${bList([t], 1)}`; }
   m = f.match(/\bda ?-? ?(\d{1,4})\b/);
   if (m) { const p = S.projects.find(x => x.code === 'DA-' + m[1].padStart(3, '0')); if (!p) return `Em không thấy dự án <b>DA-${esc(m[1])}</b>.`; return botProject(p); }
+  if (PO && (has('lich dang', 'len song', 'dang video', 'kenh youtube', 'xep lich') || W.CHANNELS.some(c => f.includes(vfold(c.name))))) return PO.answer(f);
   if (has('mcp', 'ket noi ai', 'claude', 'chatgpt', 'cursor')) return `Bạn có thể cho Claude (hoặc AI khác hỗ trợ MCP) đọc dữ liệu 3S Work. Bấm nút bên dưới để xem địa chỉ kết nối và câu lệnh.<div class="bq"><button type="button" data-mcp>${I('code', 13)} Hướng dẫn kết nối MCP</button></div>`;
   if (has('tao du an', 'giao du an', 'du an moi', 'tao viec', 'giao viec')) return boss ? `Bấm để mở khung giao dự án mới. Dự án sẽ tự chia thành các bước theo quy trình mẫu của nhóm.<div class="bq"><button type="button" data-click="newB">${I('plus', 13)} Giao dự án mới</button></div>` : 'Chỉ Chủ tịch hoặc Giám đốc giao dự án mới. Bạn có thể nhắn trưởng nhóm trong kênh nhóm để đề xuất nhé.';
   const tm = W.TEAMS.find(t => new RegExp('(^| )(nhom |team )?' + vfold(t.short).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '( |$)').test(f));
@@ -917,7 +924,7 @@ function openTask(id, keep, tab) {
   $('#drawer').innerHTML = `<div class="dcv" style="--c:${tm.color}">${cvi(CV(p, 1))}</div><div class="dh"><div class="r1"><span class="code" style="--c:${tm.color}">${t.code}</span>${stc(t.status)}${t.rev ? `<span class="chip" style="color:#dc2626">Bản v${t.rev + 1}</span>` : ''}${p.status === 'pause' ? '<span class="chip">Dự án tạm dừng</span>' : ''}<span style="margin-left:auto"></span><button class="icon-btn" id="dclose" aria-label="Đóng (Esc)">${I('x', 18)}</button></div>
    <h2>${esc(W.stageName(t))}</h2><div class="small mut"><a data-go="#/project/${p.id}">${p.code} · ${esc(p.topic)}</a> · ${esc(tm.short)} · ${esc(W.TPL[p.tpl].name)}</div>
    <div class="people"><div>${av(t.creator)}<span><small>Người giao</small>${esc(nm(t.creator))}</span></div><div>${av(t.assignee)}<span><small>Thực hiện</small>${esc(nm(t.assignee))}</span></div><div>${t.reviewer ? av(t.reviewer) : ''}<span><small>Người duyệt</small>${esc(t.reviewer ? nm(t.reviewer) : 'Tự nghiệm thu')}</span></div><div>${av(p.owner)}<span><small>Theo dõi</small>${esc(nm(p.owner))}</span></div></div>
-   <div style="display:flex;gap:12px;align-items:center;font-size:12.5px"><span>Hạn: <b>${fdate(t.due)}</b> · ${dueTxt(t)}</span><div class="bar" style="flex:1"><i style="width:${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%;background:${STC[t.status]}"></i></div><b>${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%</b></div></div>
+   <div style="display:flex;gap:12px;align-items:center;font-size:12.5px"><span>Hạn: <b>${fdate(t.due)}</b> · ${dueTxt(t)}</span><div class="bar" style="flex:1"><i style="width:${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%;background:${STC[t.status]}"></i></div><b>${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%</b></div>${PO ? PO.line(p) : ''}</div>
    <div class="db">${fb ? `<div class="fbk" role="note"><b>${I('undo', 15)} ${esc(nm(fb.who))} yêu cầu sửa bản v${t.rev}</b><p>${richText(fb.text)}</p><small class="mut">${fdate(fb.at)}</small></div>` : ''}<div class="dtabs">${tabs.map(([k, l]) => `<button data-dt="${k}" class="${dtab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
    ${real ? FL.body(t, dtab) : `${dtab === 'steps' ? stepsHtml(t) : ''}
    ${dtab === 'out' ? (t.out ? `<div class="out">${GEN.gen(t, videoBox(t))}</div>` : empty('box', 'Chưa nộp thành phẩm', t.status === 'doing' ? 'Đang làm ' + Math.round(t.progress) + '%…' : '')) + (input ? `<details><summary class="small mut" style="cursor:pointer">${I('inbox', 14)} Đầu vào từ bước trước: ${esc(W.stageName(input))} (${esc(nm(input.assignee))})</summary><div class="out" style="margin-top:8px">${GEN.gen(input)}</div></details>` : '') : ''}
@@ -1082,14 +1089,16 @@ $('#newB').addEventListener('click', () => {
    <div class="fld"><label for="nTeam">Nhóm nhận dự án</label><select class="inp" id="nTeam">${teams.map(t => `<option value="${t.id}">${esc(t.name)} · trưởng nhóm ${esc(nm(t.lead))}</option>`).join('')}</select></div>
    <div class="fld"><label for="nTopic">Tên / chủ đề dự án</label><input class="inp" id="nTopic" list="nTopics" aria-describedby="nTopicErr" placeholder="Ví dụ: ${esc(W.TOPICS.th[0])}"><datalist id="nTopics"></datalist><span class="err" id="nTopicErr" role="alert"></span></div>
    <div class="row2"><div class="fld"><label for="nDays">Thời hạn (ngày)</label><input class="inp" id="nDays" type="number" min="2" max="60" value="10"></div><div class="fld"><label for="nPri">Mức ưu tiên</label><select class="inp" id="nPri"><option value="normal">Bình thường</option><option value="high">Ưu tiên cao</option></select></div></div>
+   <div class="row2" id="nAir"><div class="fld"><label for="nCh">Kênh sẽ đăng (có thể chọn sau)</label><select class="inp" id="nCh">${PO ? PO.chOpts('', 'Chọn sau', true) : ''}</select></div><div class="fld"><label for="nAt">Giờ đăng dự kiến</label><input class="inp" id="nAt" type="datetime-local" aria-describedby="nAtErr"><span class="err" id="nAtErr" role="alert"></span></div></div>
    <div class="fld"><label for="nGoal">Mục tiêu / KPI</label><input class="inp" id="nGoal"></div>
    <div class="fld"><label>Quy trình sẽ chạy</label><div class="flow" id="nFlow"></div></div>
    <div class="acts" style="justify-content:flex-end"><button class="btn" data-x>Hủy</button><button class="btn pri" id="nGo">Giao dự án</button></div></div>`;
-  const upd = () => { const t = TEAM[$('#nTeam').value], tp = W.TPL[t.tpl]; $('#nTopics').innerHTML = W.TOPICS[t.id].map(x => `<option value="${esc(x)}">`).join(''); $('#nGoal').value = tp.kpi;
+  const upd = () => { const t = TEAM[$('#nTeam').value], tp = W.TPL[t.tpl]; $('#nTopics').innerHTML = W.TOPICS[t.id].map(x => `<option value="${esc(x)}">`).join(''); $('#nGoal').value = tp.kpi; $('#nAir').hidden = t.tpl !== 'video';
     $('#nFlow').innerHTML = ['Kế hoạch (' + nm(t.lead) + ')', ...tp.stages.map(s => s.name), 'Nghiệm thu (' + nm(isBoss() ? 'ct' : me()) + ')'].map(s => `<span>${esc(s)}</span>`).join(`<i>${I('arrow', 12)}</i>`); };
   $('#nTeam').addEventListener('change', upd); upd();
   $('#nGo').addEventListener('click', () => { const topic = $('#nTopic').value.trim(); if (!topic) { const i = $('#nTopic'); i.setAttribute('aria-invalid', 'true'); $('#nTopicErr').textContent = 'Hãy nhập tên dự án trước khi giao'; i.focus(); i.addEventListener('input', () => { i.removeAttribute('aria-invalid'); $('#nTopicErr').textContent = ''; }, { once: true }); return; }
     const o = { team: $('#nTeam').value, topic, days: +$('#nDays').value || 10, priority: $('#nPri').value, goal: $('#nGoal').value };
+    if (!$('#nAir').hidden && ($('#nCh').value || $('#nAt').value)) { const w = W.readPost({ channel: $('#nCh').value, at: FL.fromIn($('#nAt').value) || null }, { channel: '', at: null }, S.clock); if (w.error) { $('#nAtErr').textContent = window.W3SRules.ERR[w.error]; return $(w.error === 'need_channel' ? '#nCh' : '#nAt').focus(); } o.channel = w.channel; o.postAt = w.at; }
     const done = p => { closeAll(); toast(`Đã giao <b>${esc(p.code)}</b> cho ${esc(nm(p.lead))}`, 'pin'); go('#/project/' + p.id); };
     if (shared()) { const b = $('#nGo'), nonce = Math.random().toString(36).slice(2, 12); b.disabled = true; b.textContent = 'Đang giao…';
       Sync.act('create', Object.assign({ nonce }, o)).then(async j => {
@@ -1128,7 +1137,7 @@ function keysHelp() {
   lastFocus = document.activeElement; $('#modal').classList.remove('pal');
   const r = (l, k) => `<span>${l}</span><span>${k.map(x => `<kbd>${x}</kbd>`).join(' ')}</span>`;
   $('#modal').innerHTML = `<div class="mh"><h2>${I('keyboard', 18)} Phím tắt</h2><button class="icon-btn" style="margin-left:auto" data-x aria-label="Đóng (Esc)">${I('x', 18)}</button></div><div class="mb"><div class="keys">
-   ${r('Tìm nhanh mọi thứ', ['Ctrl', 'K'])}${r('Tìm nhanh', ['/'])}${r('Giao dự án mới', ['N'])}${r('Hôm nay', ['G', 'H'])}${r('Tổng quan', ['G', 'O'])}${r('Bảng tin', ['G', 'F'])}${r('Dự án', ['G', 'P'])}${r('Kanban', ['G', 'K'])}${r('Danh sách công việc', ['G', 'V'])}${r('Chat nội bộ', ['G', 'C'])}${r('Việc của tôi', ['G', 'M'])}${r('Lịch hạn chót', ['G', 'L'])}${r('Khối lượng công việc', ['G', 'U'])}${r('Chờ tôi duyệt', ['G', 'A'])}${r('Thành phẩm', ['G', 'T'])}${r('Báo cáo', ['G', 'R'])}${r('Mở thẻ đang chọn', ['Enter'])}${r('Đóng cửa sổ', ['Esc'])}${r('Xem phím tắt', ['?'])}</div>
+   ${r('Tìm nhanh mọi thứ', ['Ctrl', 'K'])}${r('Tìm nhanh', ['/'])}${r('Giao dự án mới', ['N'])}${r('Hôm nay', ['G', 'H'])}${r('Tổng quan', ['G', 'O'])}${r('Bảng tin', ['G', 'F'])}${r('Dự án', ['G', 'P'])}${r('Kanban', ['G', 'K'])}${r('Danh sách công việc', ['G', 'V'])}${r('Chat nội bộ', ['G', 'C'])}${r('Việc của tôi', ['G', 'M'])}${r('Lịch hạn chót', ['G', 'L'])}${r('Lịch đăng kênh', ['G', 'D'])}${r('Khối lượng công việc', ['G', 'U'])}${r('Chờ tôi duyệt', ['G', 'A'])}${r('Thành phẩm', ['G', 'T'])}${r('Báo cáo', ['G', 'R'])}${r('Mở thẻ đang chọn', ['Enter'])}${r('Đóng cửa sổ', ['Esc'])}${r('Xem phím tắt', ['?'])}</div>
    <p class="small mut" style="margin:0">Trên Kanban có thể kéo thẻ sang cột khác, hoặc bấm nút thao tác nhanh trên thẻ (Nhận / Nộp / Duyệt) nếu dùng bàn phím hay màn hình cảm ứng.</p></div>`;
   $('#modal').classList.add('on'); $('#scrim').classList.add('on'); setTimeout(() => $('#modal [data-x]').focus(), 30);
 }
@@ -1138,7 +1147,7 @@ function trap(e) { const box = $('#modal').classList.contains('on') ? $('#modal'
   const f = [...box.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null); if (!f.length) return;
   const a = f[0], z = f[f.length - 1], ae = document.activeElement;
   if (!box.contains(ae)) { e.preventDefault(); a.focus(); } else if (e.shiftKey && ae === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && ae === z) { e.preventDefault(); a.focus(); } }
-const GO = { h: 'today', o: 'overview', f: 'feed', p: 'projects', k: 'kanban', m: 'my', a: 'approvals', t: 'outputs', r: 'reports', w: 'workflow', s: 'org', l: 'calendar', n: 'people', u: 'workload', v: 'tasks', c: 'chat' };
+const GO = { h: 'today', o: 'overview', f: 'feed', p: 'projects', k: 'kanban', m: 'my', a: 'approvals', t: 'outputs', r: 'reports', w: 'workflow', s: 'org', l: 'calendar', n: 'people', u: 'workload', v: 'tasks', c: 'chat', d: 'posts' };
 let gAt = 0;
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); return palette(); }

@@ -86,7 +86,7 @@ Trừ `ping`, mọi đường dẫn `/api/work` cần header `x-work-key`. `/api
 
 Thêm máy chủ MCP kiểu HTTP với địa chỉ `https://<trang của bạn>/api/mcp` và header `Authorization: Bearer <mã>`.
 
-- `WORK_KEY` đọc Mô phỏng dùng chung, đủ 8 công cụ.
+- `WORK_KEY` đọc Mô phỏng dùng chung, đủ 9 công cụ.
 - Mã `3so_…` do quản trị tạo trong **Tài khoản** đọc Vận hành thật. Mã này chỉ đọc, có hạn dùng, giới hạn được một phòng và thu hồi được.
 
 | Công cụ | Việc |
@@ -95,6 +95,7 @@ Thêm máy chủ MCP kiểu HTTP với địa chỉ `https://<trang của bạn>
 | `tim_viec`, `chi_tiet_viec` | Tìm và xem một công việc |
 | `du_an` | Danh sách hoặc chi tiết dự án |
 | `khoi_luong` | Ai quá tải, ai đang rảnh |
+| `lich_dang` | Lịch đăng video lên các kênh |
 | `nhan_su` | Nhóm và nhân sự |
 | `doc_chat`, `gui_tin_nhan` | Đọc và gửi tin trong kênh chung |
 
@@ -112,8 +113,10 @@ Thêm máy chủ MCP kiểu HTTP với địa chỉ `https://<trang của bạn>
 
 Sau khi sửa tệp trong `public/`, hãy tăng số phiên bản ở cả bốn nơi: `V` trong `sw.js`, `?v=` trong `index.html` và `du-an.html`, `BUILD` trong `work-core.js`. `npm run check` báo lỗi nếu các số lệch nhau.
 
+Khi đăng, hãy dùng `npm run deploy` thay cho `wrangler deploy`. Lệnh này gom tệp vào `dist/` và ghi số phiên bản vào cuối mỗi tệp mã. Nhờ vậy trình duyệt nhận ra tệp cũ mà máy chủ còn trả trong phút đầu, và chỉ dùng bản mới khi đã đủ tệp. Tệp trong `public/` không có dòng này, nên khi sửa mã trên máy bạn không bị chặn.
+
 ## Trang chạy thử
 
-Mỗi khi thư mục `public/` trên nhánh `main` thay đổi, [`pages.yml`](../.github/workflows/pages.yml) tự đăng lại [trang chạy thử](https://sogvu.github.io/3s-virtual-office/) trên GitHub Pages. Trang này không có máy chủ: 3S Work lưu trong trình duyệt của người xem, còn Vận hành thật, chat chung, MCP và bot Zalo đều tắt.
+Mỗi khi thư mục `public/` trên nhánh `main` thay đổi, [`pages.yml`](../.github/workflows/pages.yml) tự đóng gói và đăng lại [trang chạy thử](https://sogvu.github.io/3s-virtual-office/) trên GitHub Pages. Trang này không có máy chủ: 3S Work lưu trong trình duyệt của người xem, còn Vận hành thật, chat chung, MCP và bot Zalo đều tắt.
 
 Nếu bạn fork kho này, hãy vào **Settings → Pages** và chọn nguồn **GitHub Actions** để có trang chạy thử của riêng mình.

@@ -1,5 +1,23 @@
 # Thay đổi
 
+## 1.5.0 (24/12/2026)
+
+Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
+
+**Lịch đăng kênh**
+- Trang mới trong 3S Work: mỗi hàng là một kênh YouTube, mỗi cột là một ngày trong tuần. Trên điện thoại, lịch xếp theo từng ngày.
+- Xếp lịch bằng cách kéo thẻ vào ô, hoặc bấm thẻ để chọn kênh, ngày, giờ. Hộp chọn gợi ý giờ còn trống và báo khi hai video cùng kênh cách nhau dưới 3 giờ.
+- Mỗi video có trạng thái: đã đăng, sẵn sàng, đang làm, nguy cơ trễ, quá giờ đăng, chưa xếp lịch.
+- Người đổi được lịch: Chủ tịch, Giám đốc phụ trách nhóm, người giao dự án, trưởng nhóm, người làm bước SEO hoặc bước đăng video. Người khác chỉ xem.
+- Hộp giao dự án có thêm ô kênh và giờ đăng, không bắt buộc. Ở Vận hành thật, kế hoạch gợi ý tính ngược từ giờ đăng.
+- Lịch có trong tệp Excel, trợ lý 3S và công cụ MCP `lich_dang` (chỉ đọc).
+- 3S Work chỉ ghi lịch, không tự đăng video lên YouTube.
+
+**Không còn kẹt bản cũ sau khi cập nhật**
+- Ngay sau khi đăng bản mới, máy chủ ở xa có thể còn trả vài tệp của bản trước. Trình duyệt giờ xem từng tệp trước khi cất, chưa đủ thì giữ nguyên bản đang dùng rồi thử lại.
+- Người mở trang đúng lúc đó thấy "Đang tải nốt bản mới", trang tự mở lại khi đủ tệp.
+- Lệnh mới `npm run pack -- <thư mục>` ghi số phiên bản vào từng tệp và bật phần kiểm tra này. `npm run deploy` và trang chạy thử đã dùng sẵn. Nếu bạn tự chép `public/` lên máy chủ web tĩnh, hãy chép thư mục đã đóng gói.
+
 ## 1.4.0 (24/12/2026)
 
 Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.

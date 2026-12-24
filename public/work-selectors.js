@@ -130,6 +130,28 @@ function metricState(k, now) {
 }
 const METRIC = { none: 'Chưa có dữ liệu', wait: 'Chờ đo', info: 'Đã đo', hit: 'Đạt', miss: 'Chưa đạt' };
 
-G.W3SSel = { HOUR, DAY, TZ, fold, dayOf, isOpen, isLate, isDueToday, groupOf, asleep, selectToday, ROLES, FLAGS, DUES, SORTS, KEYS, readFilter, writeFilter, isFiltered, match, queryTasks, countBy, byCode,
+/* ---------------- publishing calendar ----------------
+   x = W3S.postOf(project): { channel, at, live, ready, late, ends }. The state is always worked out, never typed in by anybody */
+const POST = { live: 'Đã đăng', ready: 'Sẵn sàng', make: 'Đang làm', risk: 'Nguy cơ trễ', miss: 'Quá giờ đăng', none: 'Chưa xếp lịch' };
+const postState = (x, now) => x.live ? 'live' : x.at == null ? 'none' : x.at <= now ? 'miss' : x.ready ? 'ready' : x.late || x.ends > x.at ? 'risk' : 'make';
+const monday = ts => { const d = dayOf(ts); return d - (d + 3) % 7; };                    /* day number of the Monday of that week */
+const hourOf = ts => (ts + TZ) % DAY, onDay = (day, hour) => day * DAY - TZ + hour;       /* hour = milliseconds after midnight, company time */
+/* two videos of one channel closer than this take viewers from each other */
+const APART = 3 * HOUR, clash = (list, channel, at, skip) => channel && channel !== 'other' && at ? list.filter(x => x.id !== skip && x.channel === channel && x.at && Math.abs(x.at - at) < APART).sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at))[0] || null : null;
+/* the hour this channel usually goes out: the one used most, the later one when equal; 19:00 while nothing is known */
+function usualHour(list, channel) { const n = new Map(); for (const x of list) if (x.channel === channel && x.at) { const h = hourOf(x.at); n.set(h, (n.get(h) || 0) + 1); } return [...n].sort((a, b) => b[1] - a[1] || b[0] - a[0]).map(x => x[0])[0] ?? 19 * HOUR; }
+/* the next days on which the channel has no video yet, at its usual hour, not before `from` */
+function freeSlots(list, channel, from, count, skip) {
+  const hour = usualHour(list.filter(x => x.id !== skip), channel), busy = new Set(list.filter(x => x.id !== skip && x.channel === channel && x.at).map(x => dayOf(x.at))), o = [];
+  for (let d = dayOf(from); o.length < count && d < dayOf(from) + 60; d++) { const at = onDay(d, hour); if (at > from && !busy.has(d)) o.push(at); } return o;
+}
+/* the hour a video gets when it is put on a day: its own hour, else the channel's; that day's next free full hour when this has passed or is too close to another. null = nothing left that day */
+function slotOn(list, channel, day, own, now, skip) {
+  const want = onDay(day, own ?? usualHour(list.filter(x => x.id !== skip), channel)), ok = at => at > now && !clash(list, channel, at, skip); if (ok(want)) return want;
+  for (let h = Math.max(8, Math.ceil((want - onDay(day, 0)) / HOUR)); h < 24; h++) if (ok(onDay(day, h * HOUR))) return onDay(day, h * HOUR);
+  for (let h = 21; h >= 8; h--) if (ok(onDay(day, h * HOUR))) return onDay(day, h * HOUR); return want > now ? want : null;
+}
+
+G.W3SSel = { POST, postState, monday, hourOf, onDay, clash, usualHour, freeSlots, slotOn, HOUR, DAY, TZ, fold, dayOf, isOpen, isLate, isDueToday, groupOf, asleep, selectToday, ROLES, FLAGS, DUES, SORTS, KEYS, readFilter, writeFilter, isFiltered, match, queryTasks, countBy, byCode,
   rate, mean, doneIn, onTime, firstPass, times, hoursLeft, loadOf, measure, PERIODS, periodFrom, metricState, METRIC };
 })(typeof window !== 'undefined' ? window : globalThis);

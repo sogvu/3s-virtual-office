@@ -1,6 +1,6 @@
 /* Small headless-Chrome driver for the interface tests. No library: Chrome's own debugging protocol over WebSocket.
    serve() hands out the project files on a free port; `api` may answer /api/* so no real server is ever contacted.
-   `dir` may be a function: a new release is put up while a visitor is there. `patch` changes one file on its way out, e.g. to give the service worker a pretend subscription. */
+   `dir` may be a function: a new release is put up while a visitor is there. `patch` changes one file on its way out, e.g. to give the service worker a pretend subscription; null = that file is not there. */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -20,7 +20,8 @@ export function serve({ base = '', api = null, dir = root, port = 0, patch = {} 
     if (p === '/') p = '/index.html';
     const at = typeof dir === 'function' ? dir() : dir; const f = path.join(at, p);
     if (!f.startsWith(at) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); if (patch[p]) return res.end(patch[p](fs.readFileSync(f, 'utf8'))); fs.createReadStream(f).pipe(res);
+    const other = patch[p] ? patch[p](fs.readFileSync(f, 'utf8')) : undefined; if (other === null) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); if (other !== undefined) return res.end(other); fs.createReadStream(f).pipe(res);
   });
   return new Promise(r => srv.listen(port, '127.0.0.1', () => r({ url: `http://localhost:${srv.address().port}${base}`, close: () => { srv.closeAllConnections(); srv.close(); } })));
 }

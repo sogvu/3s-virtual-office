@@ -1,6 +1,6 @@
 {
   "name": "3s-virtual-office",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "description": "A living 3D virtual office with 300 animated staff, plus a Vietnamese work-management app with accounts, approvals and push notices. Vanilla JavaScript, Three.js and Cloudflare Workers.",
@@ -14,7 +14,8 @@
     "db:ops:local": "wrangler d1 execute 3s-db --local --file worker/migrations/0001_ops.sql",
     "db:ops:remote": "wrangler d1 execute 3s-db --remote --file worker/migrations/0001_ops.sql",
     "db": "node scripts/ops-db.mjs",
-    "deploy": "wrangler deploy",
+    "pack": "node scripts/pack.mjs",
+    "deploy": "node scripts/pack.mjs dist && wrangler deploy --assets dist",
     "check": "node scripts/check.mjs",
     "test": "node --test test/*.test.mjs",
     "test:ui": "node test/ui/run.mjs",

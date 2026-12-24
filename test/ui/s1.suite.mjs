@@ -5,7 +5,7 @@ import { a11, plant } from './fixture.mjs';
 import { loadCore } from '../helpers.mjs';
 
 export const SIZES = [[1920, 1080], [1440, 900], [1366, 768], [1024, 768], [768, 1024], [390, 844], [375, 812]];
-export const PAGES = ['today', 'approvals', 'chat', 'my', 'projects', 'tasks', 'kanban', 'calendar', 'workload', 'outputs', 'overview', 'reports', 'feed', 'people', 'org', 'workflow'];
+export const PAGES = ['today', 'approvals', 'chat', 'my', 'projects', 'tasks', 'kanban', 'calendar', 'workload', 'posts', 'outputs', 'overview', 'reports', 'feed', 'people', 'org', 'workflow'];
 /* run inside the page: list of what looks broken. The width is that of the layout: a phone zooms out to fit a page that is too wide, and innerWidth grows with it */
 export const LOOK = `(()=>{const bad=[],W=Math.min(innerWidth,document.documentElement.clientWidth),H=innerHeight,seen=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&e.checkVisibility({visibilityProperty:true})?r:null},nm=e=>(e.id?'#'+e.id:'')+'.'+String(e.className.baseVal??e.className).split(' ').join('.')+' "'+(e.textContent||'').trim().slice(0,36)+'"';
  const over=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-W;if(over>0)bad.push('page '+over+'px wider than the screen');

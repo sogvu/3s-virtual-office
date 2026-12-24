@@ -130,6 +130,8 @@ const load = () => { if (!LS) return init(); try { const raw = localStorage.getI
 const reset = () => { const keep = S && S.names; S = fresh(); if (keep) S.names = keep; applyNames(S.names); seed(); save(); return S; };
 const init = () => { S = fresh(); applyNames(null); seed(); return S; };
 const use = s => { S = s; applyNames(S && S.names); return S; };
+/* look at another state for the length of `f` (which must not wait for anything) */
+const reading = (s, f) => { const keep = S; S = s; try { return f(); } finally { S = keep; } };
 /* lookups by id go through an index that is rebuilt only when the list itself was replaced or grew */
 const finder = (key, of) => { let l = null, n = -1, m = null; return () => { const a = S[key]; if (a !== l || a.length !== n) { l = a; n = a.length; m = of(a); } return m; }; };
 const pIdx = finder('projects', a => new Map(a.map(p => [p.id, p]))), tIdx = finder('tasks', a => new Map(a.map(t => [t.id, t]))),
@@ -166,6 +168,7 @@ function createProject(o) {
   const team = TEAM[o.team], tpl = o.tpl || team.tpl, id = 'p' + (++S.seq.p);
   const p = { id, code: 'DA-' + String(S.seq.p).padStart(3, '0'), topic: o.topic, name: (TPL[tpl].icon || '') + ' ' + o.topic, tpl, team: team.id, owner: o.owner || team.owner, lead: team.lead,
     goal: o.goal || TPL[tpl].kpi, priority: o.priority || 'normal', status: 'plan', stage: -1, created: S.clock, due: o.due || S.clock + (o.days || 10) * DAY, done: null, plan: null, cur: null, result: null, seed: hashStr(id + o.topic), manual: !!o.manual, nonce: o.nonce ? String(o.nonce).slice(0, 16) : undefined };
+  if (tpl === 'video' && (o.channel || o.postAt)) { const w = readPost({ channel: o.channel, at: o.postAt }, { channel: '', at: null }, S.clock); if (!w.error) { p.channel = w.channel; p.postAt = w.at; } }
   S.projects.push(p);
   feed(p.owner, `giao dự án <b>${esc(p.topic)}</b> cho nhóm ${team.short} (trưởng nhóm ${nm(p.lead)})`, { p: id }, 'assign');
   newTask(p, 'plan');
@@ -199,6 +202,7 @@ function rework(t, who, note) {
 function policy(b, who, t) {
   if (b.op === 'settings') return ['ct', 'gd'].includes(who) ? null : 'forbidden'; if (b.op === 'people') return canPeople(who) ? null : 'forbidden';
   if (b.op === 'create') { const tm = TEAM[b.team]; return !tm ? 'bad_team' : who === 'ct' || (who === 'gd' && tm.owner === 'gd') ? null : 'forbidden'; }
+  if (b.op === 'post') { const p = P(b.p); return !p || !postOf(p) ? 'bad_task' : ['ct', 'gd', p.owner, p.lead].includes(who) || tasksOf(p.id).some(x => POSTERS.includes(x.k) && x.assignee === who) ? null : 'forbidden'; }
   if (!t) return 'bad_task'; const boss = who === 'ct', mine = boss || t.assignee === who, ck = t.checklist;
   switch (b.op) {
     case 'comment': return null;
@@ -222,6 +226,7 @@ function applyAction(b) {
   const str = (v, n) => String(v ?? '').trim().slice(0, n), who = str(b && b.who, 12);
   if (S.real) return 'bad_op'; if (!PERSON[who]) return 'bad_who';
   const no = policy(b, who, T(str(b.t, 16))); if (no) return no;
+  if (b.op === 'post') return setPost(P(b.p), who, b.channel, b.at);
   if (b.op === 'settings') {
     if (typeof b.on === 'boolean') S.auto.on = b.on;
     if ([1, 10, 60].includes(b.speed)) S.auto.speed = b.speed;
@@ -232,7 +237,7 @@ function applyAction(b) {
     const team = TEAM[str(b.team, 8)];
     const topic = str(b.topic, 120); if (!topic) return 'bad_topic';
     if (b.nonce && S.projects.some(p => p.nonce === b.nonce)) return null;
-    createProject({ team: team.id, topic, days: Math.max(2, Math.min(60, Math.round(+b.days || 10))), priority: b.priority === 'high' ? 'high' : 'normal', goal: str(b.goal, 200) || undefined, owner: who, manual: true, nonce: b.nonce });
+    createProject({ team: team.id, topic, days: Math.max(2, Math.min(60, Math.round(+b.days || 10))), priority: b.priority === 'high' ? 'high' : 'normal', goal: str(b.goal, 200) || undefined, owner: who, manual: true, nonce: b.nonce, channel: b.channel, postAt: b.postAt });
     return null;
   }
   if (b.op === 'people') { if (!Array.isArray(b.list)) return 'bad_action'; setPeople(b.list.filter(Array.isArray)); return null; }
@@ -333,16 +338,56 @@ function film(v) {
 }
 /* the steps of the simulation whose result is a video */
 const FILMED = ['edit', 'post', 'record'];
-/* the company's own YouTube channels, shown in 3S Work and in the 3D office. Add a line here and both pages show it */
+/* the company's own YouTube channels, shown in 3S Work and in the 3D office. Add a line here and both pages show it. `id` is what a project keeps: never change or reuse one */
 const CHANNELS = [
-  { name: 'Comfort Zone TV', url: 'https://www.youtube.com/@ComfortZoneTV3s/videos' },
-  { name: 'Funny Pet\'s Life', url: 'https://www.youtube.com/@funnypetslife67911' },
-  { name: 'Level UP', url: 'https://www.youtube.com/@LevelUPAnimations' },
-  { name: 'MAI PM', url: 'https://www.youtube.com/@MAIPM1102' },
-  { name: 'Baby Zoo Kids Songs', url: 'https://www.youtube.com/@babyzookidssongs' },
-  { name: 'Daily Paw Stories', url: 'https://www.youtube.com/@Daily_Paw_Stories' },
-  { name: 'Doctora Sophia Español', url: 'https://www.youtube.com/@DoctorSophiaESP' },
-  { name: 'Natural Days Life', url: 'https://www.youtube.com/@NaturalDaysLife' }];
-G.W3S = { BUILD: 31, CHANNELS, FILMED, film, linkOf, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
-  get S() { return S; }, load, save, reset, init, use, prune, applyAction, index, P, T, tasksOf, stagesOf, createProject, start, submit, approve, rework, comment, setVideo, step, tick, teamStats, health, progress, stageName: TPL_STAGE, nm };
+  { id: 'cz', name: 'Comfort Zone TV', url: 'https://www.youtube.com/@ComfortZoneTV3s/videos' },
+  { id: 'fp', name: 'Funny Pet\'s Life', url: 'https://www.youtube.com/@funnypetslife67911' },
+  { id: 'lu', name: 'Level UP', url: 'https://www.youtube.com/@LevelUPAnimations' },
+  { id: 'mp', name: 'MAI PM', url: 'https://www.youtube.com/@MAIPM1102' },
+  { id: 'bz', name: 'Baby Zoo Kids Songs', url: 'https://www.youtube.com/@babyzookidssongs' },
+  { id: 'dp', name: 'Daily Paw Stories', url: 'https://www.youtube.com/@Daily_Paw_Stories' },
+  { id: 'ds', name: 'Doctora Sophia Español', url: 'https://www.youtube.com/@DoctorSophiaESP' },
+  { id: 'nd', name: 'Natural Days Life', url: 'https://www.youtube.com/@NaturalDaysLife' }];
+
+/* ---------- which video goes out on which channel, and when ----------
+   A project of the video kind may carry `channel` (an id above, or 'other') and `postAt` (the planned hour, null = taken off the calendar).
+   In real work only people fill these in. The simulation gives its own videos a channel that fits the topic and an evening hour,
+   worked out from the project itself, so nothing is stored, nothing is drawn by lot and older saved copies show a calendar too. */
+const POSTERS = ['seo', 'publish'], isChannel = id => id === 'other' || CHANNELS.some(c => c.id === id), channelName = id => id === 'other' ? 'Kênh khác' : (CHANNELS.find(c => c.id === id) || {}).name || 'Chưa chọn kênh';
+const FIT = [['fp', /(^|\s)(mèo|chó|cún|thú cưng)(?=\s|$)/i], ['ds', /(^|\s)(bé học|bé tập)(?=\s|$)/i], ['nd', /thiên nhiên|động vật hoang dã/i]], FIT_TEAM = { th: 'cz', sho: 'cz', gm: 'lu', d2: 'lu', nws: 'mp', kid: 'bz', doc: 'nd' };
+/* the company's channel closest to a topic; stories (horror, romance) fit none of the eight */
+const channelFor = p => (FIT.find(([, r]) => r.test(String(p.topic).normalize('NFC'))) || [])[0] || FIT_TEAM[p.team] || 'other';
+const VN = 7 * HOUR, dayNo = ts => Math.floor((ts + VN) / DAY), hourOn = (d, h) => d * DAY - VN + h * HOUR;
+const autoSlot = p => { const h = hashStr(p.id + p.topic); return hourOn(Math.max(dayNo(p.created) + 2, Math.min(dayNo(p.created) + 5 + h % 3, dayNo(p.due) - 1)), 17 + (h >>> 3) % 5); };
+/* { channel, at, live, url, auto, ready, late, ends, cur }: at = the planned hour, or the real one once it is out; ends = when the steps before
+   publishing should be finished; null = not a video, or nothing is known about its publishing */
+function postOf(p) {
+  if (!p || p.tpl !== 'video' || p.kind === 'quick') return null;
+  const st = stagesOf(p), k = st.findIndex(s => s.k === 'publish'), n = k < 0 ? st.length : k, i = p.status === 'done' ? st.length : typeof p.stage === 'number' ? p.stage : -1, cur = p.status === 'done' ? null : T(p.cur) || null, before = i < n;
+  if (S.real) {
+    if (p.status === 'done' && !p.publishedAt) return null; const left = before ? [cur ? cur.due : 0, ...st.slice(i + 1, n).map(s => s.due || 0)] : [0];
+    return { channel: p.channel || '', at: p.publishedAt || p.postAt || null, live: !!p.publishedAt, url: p.publishedUrl || '', auto: false, ready: !before, late: before && !!cur && cur.due < S.clock, ends: Math.max(...left), cur };
+  }
+  const pub = tasksOf(p.id).find(t => t.k === 'publish'), out = pub && pub.started || (p.status === 'done' ? p.done : 0), free = p.manual || p.status === 'plan'; let at = p.postAt !== undefined ? p.postAt : free ? null : autoSlot(p);
+  if (p.postAt === undefined && at && pub && pub.done && at > pub.done) { const e = at - DAY * Math.ceil((at - pub.done) / DAY); at = e >= out ? e : pub.done; } /* the sample staff were quicker than their slot: it went out that much earlier */
+  const live = !!out && S.clock >= Math.max(out, at || 0), h = !before ? 0 : (cur ? cur.need * (1 - Math.min(100, cur.progress) / 100) : 0) + st.slice(i + 1, n).reduce((a, s) => a + s.h, 0);
+  /* a step takes the sample company about twice its hours, waiting for the review included */
+  return { channel: p.channel !== undefined ? p.channel : channelFor(p), at: live ? Math.max(out, at || 0) : at, live, url: '', auto: p.channel === undefined && p.postAt === undefined, ready: !before, late: false, ends: before ? S.clock + h * 2 * HOUR : 0, cur };
+}
+/* what a person asks for, checked the same way everywhere. now = { channel, at, live }: once a video is out only its channel can be put right */
+function readPost(b, x, now) {
+  const channel = String(b.channel ?? ''), at = b.at == null || b.at === '' ? null : Math.floor(+b.at / 6e4) * 6e4; if (channel && !isChannel(channel)) return { error: 'bad_channel' };
+  if (x.live) return !channel ? { error: 'need_channel' } : channel === x.channel ? { error: 'nothing' } : { channel, live: true };
+  if (at != null && !channel) return { error: 'need_channel' }; if (at !== x.at && at != null && !(at > now && at < now + 730 * DAY)) return { error: 'bad_post' };
+  return channel === x.channel && at === x.at ? { error: 'nothing' } : { channel, at };
+}
+const postWhen = ts => { const d = new Date(ts + VN), z = v => String(v).padStart(2, '0'); return `${z(d.getUTCHours())}:${z(d.getUTCMinutes())} ngày ${z(d.getUTCDate())}/${z(d.getUTCMonth() + 1)}`; };
+/* simulation only; real work goes through work-rules.js. Returns null when saved, or the reason */
+function setPost(p, who, channel, at) {
+  if (S.real) return 'bad_op'; const x = postOf(p); if (!x) return 'bad_task'; const w = readPost({ channel, at }, x, S.clock); if (w.error) return w.error;
+  p.channel = w.channel; if (!w.live) p.postAt = w.at; else if (p.postAt === undefined) p.postAt = x.at; const T1 = `<b>${esc(p.topic)}</b>`, C = `<b>${esc(channelName(w.channel))}</b>`;
+  feed(who, w.live || (w.at == null && x.at == null) ? `chọn kênh ${C} cho ${T1}` : w.at == null ? `bỏ lịch đăng của ${T1}` : `xếp lịch đăng ${T1}: kênh ${C}, ${postWhen(w.at)}`, { p: p.id }, 'info'); return null;
+}
+G.W3S = { BUILD: 33, CHANNELS, POSTERS, isChannel, channelName, channelFor, postOf, readPost, setPost, FILMED, film, linkOf, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
+  get S() { return S; }, load, save, reset, init, use, reading, prune, applyAction, index, P, T, tasksOf, stagesOf, createProject, start, submit, approve, rework, comment, setVideo, step, tick, teamStats, health, progress, stageName: TPL_STAGE, nm };
 })(typeof window !== 'undefined' ? window : globalThis);

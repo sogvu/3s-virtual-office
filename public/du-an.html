@@ -581,6 +581,30 @@ body:not([data-space=sim]) .srcl{display:none}.card.cb>h3{padding:0;margin:0 0 8
  #paper header,#paper footer{display:flex;justify-content:space-between;align-items:baseline;gap:3mm}#paper header span,#paper footer span{font-size:8pt;color:#444}#paper article>div{display:grid;grid-template-columns:34mm minmax(0,1fr);gap:4mm;align-items:center}#paper .qr{width:34mm;border-radius:0}#paper h2{font-size:13pt;margin:0;line-height:1.2}#paper p{margin:.6mm 0 1.6mm;font-size:9pt}#paper ol{margin:0;padding-left:4mm;font-size:8.5pt}#paper code{font-size:9.5pt;font-weight:700;white-space:nowrap}}
 @media (max-width:900px){.pl1{grid-template-columns:26px 1fr 1fr}.pl1 .f:nth-of-type(1){grid-column:2/-1}.pl1 .f:nth-of-type(2),.pl1 .f:nth-of-type(4){grid-column:1/3}.plb{grid-column:1/-1;justify-content:flex-end}.pl details{margin-left:0}.kpr{grid-template-columns:1fr 1fr}.kpr .f:first-of-type{grid-column:1/-1}}
 @media (max-width:760px){.spst{padding:6px 12px;gap:8px;font-size:12px}.spst>span:first-child{display:block;line-height:1.35}.spst>span:first-child .i{display:none}.spst .svs{white-space:nowrap}.spst .btn{flex:none}.spst b{white-space:nowrap}.spn{display:none}.pl2,.fl .row2{grid-template-columns:1fr}.modal.wide,.modal{max-height:92vh;top:4vh}.fle .btn{flex:1}.kv li{flex-wrap:wrap}}
+/* ---- publishing calendar (work-posts.js) ---- */
+.yts>b{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}.yts>b a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.row2[hidden]{display:none}#nAir .fld{align-content:start}#nAir .err:empty{display:none}
+.s-live{--p:var(--done)}.s-ready{--p:var(--doing)}.s-make{--p:var(--text2)}.s-risk{--p:var(--accT)}.s-miss{--p:var(--rework)}.s-none{--p:var(--mute)}
+.pst{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--p);white-space:nowrap}
+.pcb .inp{max-width:200px}.pcb [data-pmine]{height:36px}.pcb [data-pmine][aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.pcr{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.psum{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px;font-size:13.5px;color:var(--text2)}.psum b{font-size:16px;font-weight:700;color:var(--p,var(--text));font-variant-numeric:tabular-nums}
+.vk{display:grid;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);cursor:pointer;color:var(--text);transition:border-color var(--t),box-shadow var(--t)}.vk:hover{border-color:var(--mute2);box-shadow:var(--shm)}.vk[draggable=true]{cursor:grab}.vk.s-miss,.vk.s-risk{border-color:color-mix(in srgb,var(--p) 45%,var(--line))}
+.vki{position:relative;display:block;aspect-ratio:16/9;background:var(--track);overflow:hidden}.vki img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vki em{position:absolute;left:5px;bottom:5px;font-style:normal;font-size:12px;font-weight:700;line-height:1;color:#fff;background:rgba(12,17,29,.84);border-radius:6px;padding:4px 6px;font-variant-numeric:tabular-nums}
+.vkt{display:grid;gap:3px;padding:7px 9px 9px;min-width:0;align-content:center}.vkt b{font-size:12.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.vkt small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vkc{display:flex;align-items:center;gap:6px}.vkc .ytp{transform:scale(.8);transform-origin:0 50%;margin-right:-4px}
+.vk.long{grid-template-columns:116px minmax(0,1fr);align-items:stretch}.vk.long .vki{aspect-ratio:auto;min-height:66px}
+.ptr{margin-bottom:14px}.ptr header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:12px 16px 8px}.ptr h2{margin:0;font-size:15px;font-weight:700}.ptr h2 span{color:var(--mute);font-weight:600}.ptr p{margin:0}.ptl{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 14px;scrollbar-width:thin}.ptl .vk{flex:0 0 310px}
+.pgd{overflow:hidden}.pg{width:100%;table-layout:fixed;border-collapse:collapse}.pg thead th{padding:10px 8px;font-size:12.5px;font-weight:600;color:var(--mute);text-align:left;border-bottom:1px solid var(--line)}.pg thead th:first-child{width:172px}.pg thead b{font-size:15px;color:var(--text);margin-left:2px;font-variant-numeric:tabular-nums}.pg thead .past b{color:var(--mute)}.pg thead .now b{display:inline-grid;place-items:center;min-width:27px;height:27px;border-radius:50%;background:var(--navy);color:#fff}
+.pg tbody th{text-align:left;vertical-align:top;padding:12px 8px 10px 14px;font-weight:400;border-top:1px solid var(--line2)}.pg tbody tr:first-child>*{border-top:0}.pch{display:flex;gap:9px;align-items:flex-start}.pch .ytp,.pch>.i{margin-top:2px;flex:none}.pch>.i{width:20px;color:var(--mute)}.pch b{display:block;font-size:13px;font-weight:600;line-height:1.3}.pch small{font-size:12px;color:var(--mute)}
+.pg td{position:relative;vertical-align:top;padding:5px;height:58px;border-top:1px solid var(--line2);border-left:1px solid var(--line2)}.pg td.past{background:var(--panel2)}.pg td.now{background:color-mix(in srgb,var(--acc) 9%,transparent)}.pg td .vk+.vk{margin-top:6px}.pg .past .vk{box-shadow:none}
+.vka{display:grid;place-items:center;width:100%;height:26px;margin-top:5px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);opacity:0;transition:opacity var(--t)}.pg td .vka:first-child{height:46px;margin-top:0}.pg td:hover .vka{opacity:1}.vka:hover{border-color:var(--navy);color:var(--navy)}[data-theme=dark] .vka:hover{color:var(--text)}
+.pmv .vka{visibility:hidden}.pmv .pg td:not(.past){background:color-mix(in srgb,var(--navy) 7%,transparent)}.pg td.drop,.pmv .pg td.drop{outline:2px dashed var(--navy);outline-offset:-3px;background:color-mix(in srgb,var(--navy) 16%,transparent)}[data-theme=dark] .pg td.drop{outline-color:#9db0ff}
+.pag{display:grid;gap:12px}.pda{padding:14px 16px;display:grid;gap:10px}.pda h2{margin:0;font-size:15px;font-weight:700}.pda h2 span{font-weight:500;color:var(--mute);font-size:13px;margin-left:4px}.pda.now{border-color:color-mix(in srgb,var(--navy) 50%,var(--line))}.pda>p{margin:0}.pno{margin:0;padding:0 4px;font-size:13px;color:var(--mute)}.pnil{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--text2);margin:16px 4px 0}.pnil span{display:inline-flex;gap:6px;align-items:center}.pnil b{font-weight:600}
+@media (min-width:761px){.pda .vk{max-width:560px}}
+.pto>div{display:grid;gap:8px;padding:2px 14px 14px}.pto .vk.long{grid-template-columns:96px minmax(0,1fr)}
+.phe{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}.phe .vki{border-radius:10px}.phe>div{display:grid;gap:4px;justify-items:start;min-width:0;font-size:13.5px}.phe b{line-height:1.35;overflow-wrap:anywhere}.phe small{font-size:12.5px;line-height:1.4}.phe a{display:inline-flex;gap:5px;align-items:center;font-weight:600;font-size:13px}
+.psg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--text2)}.psg:empty{display:none}.psg span{flex-basis:100%}.psg [aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);color:var(--text)}[data-theme=dark] .psg [aria-pressed=true]{border-color:#9db0ff;box-shadow:inset 0 0 0 1px #9db0ff}.fle .btn.bad[data-poff]{margin-right:auto}
+.poln{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)}.polt{min-width:0;overflow-wrap:anywhere}.polt b{font-weight:600}.poln .btn{margin-left:auto}.poln .btn+.btn{margin-left:0}
+@media (max-width:760px){.pcb{gap:8px}.pcb .calnav{flex:1 1 100%;justify-content:space-between}.pcb .calnav .btn,.pcb [data-pmine]{height:44px;min-width:44px}.pcb select.inp{flex:1 1 calc(50% - 4px);max-width:none;min-width:0}.pcr{margin-left:0;flex:1 1 100%}.pcr .btn,.pcb [data-pmine]{flex:1}.ptl .vk{flex-basis:min(290px,84%)}.vk.long .vki{min-height:76px}.poln .btn,.psg .btn{height:40px}.phe{grid-template-columns:104px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -598,6 +622,7 @@ body:not([data-space=sim]) .srcl{display:none}.card.cb>h3{padding:0;margin:0 0 8
   <symbol id="i-org" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1.2"/><rect x="3" y="16" width="6" height="5" rx="1.2"/><rect x="15" y="16" width="6" height="5" rx="1.2"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect x="5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="5" width="3" height="12.5" rx="1"/><rect x="16" y="8.5" width="3" height="9" rx="1"/></symbol>
   <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.8 20.2 7.3v9.4L12 21.2l-8.2-4.5V7.3z"/><path d="M3.8 7.3 12 11.8l8.2-4.5M12 11.8v9.4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M10.4 13v4.6l4-2.3z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -648,6 +673,7 @@ body:not([data-space=sim]) .srcl{display:none}.card.cb>h3{padding:0;margin:0 0 8
   <div class="sideh">Dự án</div>
   <button class="nav" data-r="projects"><svg class="i" width="18" height="18"><use href="#i-folder"/></svg>Dự án<span class="ct" id="cP"></span><kbd>G P</kbd></button>
   <button class="nav" data-r="tasks"><svg class="i" width="18" height="18"><use href="#i-list"/></svg>Công việc<kbd>G V</kbd></button>
+  <button class="nav" data-r="posts"><svg class="i" width="18" height="18"><use href="#i-cal"/></svg>Lịch đăng kênh<span class="ct" id="cL"></span><kbd>G D</kbd></button>
   <button class="nav" data-r="outputs"><svg class="i" width="18" height="18"><use href="#i-box"/></svg>Thành phẩm<kbd>G T</kbd></button>
   <div class="sideh">Công ty</div>
   <button class="nav" data-r="overview"><svg class="i" width="18" height="18"><use href="#i-home"/></svg>Tổng quan<kbd>G O</kbd></button>
@@ -691,17 +717,33 @@ body:not([data-space=sim]) .srcl{display:none}.card.cb>h3{padding:0;margin:0 0 8
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Chi tiết công việc"></aside>
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-<script src="work-core.js?v=31"></script>
-<script src="work-selectors.js?v=31"></script>
-<script src="work-rules.js?v=31"></script>
-<script src="work-gen.js?v=31"></script>
-<script src="work-sync.js?v=31"></script>
-<script src="work-store.js?v=31"></script>
-<script src="work-ops.js?v=31"></script>
-<script src="work-flow.js?v=31"></script>
-<script src="work-qr.js?v=31"></script>
-<script src="work-push.js?v=31"></script>
-<script src="work-account.js?v=31"></script>
-<script src="work-ui.js?v=31"></script>
+<script src="work-core.js?v=33"></script>
+<script src="work-selectors.js?v=33"></script>
+<script src="work-rules.js?v=33"></script>
+<script src="work-gen.js?v=33"></script>
+<script src="work-sync.js?v=33"></script>
+<script src="work-store.js?v=33"></script>
+<script src="work-ops.js?v=33"></script>
+<script src="work-flow.js?v=33"></script>
+<script src="work-posts.js?v=33"></script>
+<script src="work-qr.js?v=33"></script>
+<script src="work-push.js?v=33"></script>
+<script src="work-account.js?v=33"></script>
+<script src="work-ui.js?v=33"></script>
+<script>
+/* A release needs about a minute to reach every server. A page that was given scripts of another version, or not all of them, covers itself and opens again,
+   nine times at most; then it lets the person in and does not ask again for this version. SURE is turned on by `npm run pack`, see sw.js */
+(function () {
+  const SURE = false, K = '3s-fresh', F = window.W3S_V || {}, l = [...document.scripts].map(s => /((?:work|office)-[a-z]+\.js)\?v=(\d+)$/.exec(s.src)).filter(Boolean); if (!SURE || !l.length) return;
+  const v = l[0][2], bad = l.some(m => F[m[1]] !== +m[2]); let n = 99;
+  try { if (!bad) return sessionStorage.removeItem(K); if (localStorage.getItem(K) === v) return; n = +sessionStorage.getItem(K) || 0; sessionStorage.setItem(K, n + 1); if (n >= 9) localStorage.setItem(K, v); } catch (e) { if (!bad) return; }
+  const d = document.createElement('div'), wait = n < 9; d.id = 'fresh'; d.setAttribute('role', 'status');
+  d.style.cssText = 'position:fixed;z-index:2147483647;left:0;right:0;top:0;' + (wait ? 'bottom:0;' : '') + 'display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;align-content:center;justify-content:center;padding:14px 20px;background:#0c111d;color:#fff;font:500 15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;text-align:center';
+  d.innerHTML = wait ? '<b style="flex-basis:100%;font-size:19px">Đang tải nốt bản mới</b><span>Trang sẽ tự mở lại sau vài giây. Dữ liệu của bạn vẫn giữ nguyên.</span>'
+    : '<span>Bản mới chưa tải đủ, một số phần có thể chưa chạy đúng.</span><button type="button" data-f="1">Mở lại</button><button type="button" data-f="">Ẩn</button>';
+  d.querySelectorAll('button').forEach(b => { b.style.cssText = 'min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #475067;background:#1f2532;color:#fff;font:inherit;cursor:pointer'; b.onclick = () => { if (!b.dataset.f) return d.remove(); try { sessionStorage.removeItem(K); localStorage.removeItem(K); } catch (e) {} location.reload(); }; });
+  document.body.append(d); if (wait) setTimeout(() => location.reload(), 3000 + n * 1000);
+})();
+</script>
 </body>
 </html>

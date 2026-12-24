@@ -5,10 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
-import { shipped } from './pack.mjs';
+import { shipped, stamp } from './pack.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
-const skip = new Set(['node_modules', '.git', '.wrangler']);
+const skip = new Set(['node_modules', '.git', '.wrangler', 'dist']);
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => skip.has(e.name) ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const files = walk(root), rel = f => path.relative(root, f);
 let bad = 0;
@@ -35,6 +35,9 @@ const pub = f => path.join(root, 'public', f), { V, files: list } = shipped(), v
 for (const f of list) if (!fs.existsSync(pub(f))) fail(pub('sw.js'), 'SHELL lists a missing file ' + f);
 for (const h of ['index.html', 'du-an.html']) for (const m of fs.readFileSync(pub(h), 'utf8').matchAll(/<script src="((?:work|office)-[a-z]+\.js)(?:\?v=(\d+))?"/g)) { if (m[2] !== ver) fail(pub(h), `${m[1]} must be loaded with ?v=${ver}`); if (!list.includes(m[1])) fail(pub('sw.js'), 'SHELL misses ' + m[1]); }
 if (!fs.readFileSync(pub('work-core.js'), 'utf8').includes(`BUILD: ${ver},`)) fail(pub('work-core.js'), 'BUILD must be ' + ver);
+
+/* what `npm run pack` switches on must be there to switch on */
+for (const f of ['sw.js', 'index.html', 'du-an.html']) try { stamp(f, V, pub(f)); } catch (e) { fail(pub(f), e.message); }
 
 /* secrets: known key formats only, so ordinary text never trips it */
 const SECRET = [/\b\d{8,}:[A-Za-z0-9_-]{16,}/, /\bsk-[A-Za-z0-9_-]{20,}/, /\bgh[pousr]_[A-Za-z0-9]{30,}/, /\bgithub_pat_[A-Za-z0-9_]{30,}/, /\bAKIA[A-Z0-9]{16}\b/, /\bAIza[A-Za-z0-9_-]{35}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/];

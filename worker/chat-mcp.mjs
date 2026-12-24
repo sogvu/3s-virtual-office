@@ -6,8 +6,9 @@
    Channels: all · team:<team> · p:<project> · dm:<a>|<b> (ids sorted). Anyone holding the company code can read every
    channel, the same trust model as the rest of 3S Work; the page only lists the channels a role belongs to. */
 import { opsState, opsTask, tokenOf } from './ops.mjs';
+import '../public/work-selectors.js';
 
-const W = globalThis.W3S;
+const W = globalThis.W3S, Q = globalThis.W3SSel;
 const HDR = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
 const cut = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, n);
@@ -66,6 +67,7 @@ const TOOLS = [
   { name: 'chi_tiet_viec', description: 'Chi tiết một công việc theo mã (ví dụ CV-0123): các bước, checklist, bình luận, lịch sử.', inputSchema: { type: 'object', properties: { ma: { type: 'string' } }, required: ['ma'] } },
   { name: 'du_an', description: 'Danh sách dự án hoặc chi tiết một dự án (mã DA-xxx hoặc từ khoá chủ đề) kèm tiến độ từng bước.', inputSchema: { type: 'object', properties: { ma_hoac_tu_khoa: { type: 'string' }, chi_dang_chay: { type: 'boolean' } } } },
   { name: 'khoi_luong', description: 'Khối lượng việc từng nhân sự: số việc đang mở, đang trễ, phải duyệt; ai quá tải, ai rảnh.', inputSchema: { type: 'object', properties: { nhom: { type: 'string' } } } },
+  { name: 'lich_dang', description: 'Lịch đăng video lên các kênh YouTube của công ty: kênh, giờ đăng, trạng thái (đã đăng, sẵn sàng, đang làm, nguy cơ trễ, quá giờ đăng, chưa xếp lịch). Mặc định từ 7 ngày trước đến 14 ngày tới, kèm video chưa xếp lịch.', inputSchema: { type: 'object', properties: { kenh: { type: 'string', description: 'Tên kênh, có thể viết một phần' }, nhom: { type: 'string' }, so_ngay_toi: { type: 'number' } } } },
   { name: 'nhan_su', description: 'Danh sách nhóm và nhân sự (mã, tên, chức danh, nhóm).', inputSchema: { type: 'object', properties: { nhom: { type: 'string' } } } },
   { name: 'doc_chat', description: 'Đọc tin nhắn gần nhất của một kênh chat: all, team:<mã nhóm>, p:<mã dự án nội bộ>.', inputSchema: { type: 'object', properties: { kenh: { type: 'string' }, so_tin: { type: 'number' } }, required: ['kenh'] } },
   { name: 'gui_tin_nhan', description: 'Gửi một tin nhắn vào kênh chat chung (all) hoặc kênh nhóm (team:<mã nhóm>) dưới tên "Trợ lý AI". Không gửi được tin riêng.', inputSchema: { type: 'object', properties: { kenh: { type: 'string' }, noi_dung: { type: 'string' } }, required: ['kenh', 'noi_dung'] } }
@@ -115,6 +117,10 @@ async function callTool(env, name, a, tk) {
       return { ma: p.code, chu_de: p.topic, nhom: W.TEAM[p.team].short, nguoi_giao: W.nm(p.owner), truong_nhom: W.nm(p.lead), muc_tieu: p.goal, trang_thai: W.PSTATUS[p.status], han: d(p.due), kpi_dat: p.result ? p.result.kpi : null,
         cac_buoc: ts.map(t => brief(S, t)) }; }
     return { tong: l.length, du_an: l.slice(-40).reverse().map(p => ({ ma: p.code, chu_de: p.topic, nhom: W.TEAM[p.team].short, trang_thai: W.PSTATUS[p.status], han: d(p.due) })) }; }
+  if (name === 'lich_dang') { const days = Math.max(1, Math.min(60, Math.round(+a.so_ngay_toi || 14))), k = fold(a.kenh); let ps = S.projects;
+    if (tk) { const code = new Map(ps.map(p => [p.id, p.code])), r = await db.prepare("SELECT p.data FROM ops_projects p WHERE (?1 = '' OR p.team = ?1) AND p.data ->> 'tpl' = 'video' AND (p.status <> 'done' OR p.done > ?2) ORDER BY p.no DESC LIMIT 400").bind(tk.team || '', S.clock - 60 * 864e5).all(); ps = r.results.map(x => JSON.parse(x.data)).map(p => ({ ...p, code: code.get(p.id) })); }
+    return W.reading({ ...S, projects: ps }, () => { const l = ps.filter(p => !p.archived && (!a.nhom || p.team === a.nhom)).map(p => ({ p, x: W.postOf(p) })).filter(({ p, x }) => x && (!k || fold(W.channelName(x.channel)).includes(k)) && (x.at ? x.at > S.clock - 7 * 864e5 && x.at < S.clock + days * 864e5 : p.status !== 'done')).sort((u, v) => (u.x.at || 9e15) - (v.x.at || 9e15));
+      return { gio_cong_ty: d(S.clock), tong: l.length, lich: l.slice(0, 60).map(({ p, x }) => ({ kenh: W.channelName(x.channel), gio_dang: d(x.at), trang_thai: Q.POST[Q.postState(x, S.clock)], video: p.topic, ma: p.code, nhom: (W.TEAM[p.team] || {}).short, dang_o_buoc: x.live || !x.cur ? null : x.cur.title.split(' · ')[0], nguoi_lam: x.live || !x.cur ? null : W.nm(x.cur.assignee), lien_ket: x.url || null })) }; }); }
   if (name === 'khoi_luong') return W.TEAMS.filter(t => !a.nhom || t.id === a.nhom).flatMap(t => W.members(t.id).map(p => { const o = S.tasks.filter(x => x.assignee === p.id && x.status !== 'done'), lt = o.filter(late).length, rv = S.tasks.filter(x => x.reviewer === p.id && x.status === 'review').length;
     return { nhom: t.short, ten: p.name, chuc_danh: p.title, dang_mo: o.length, tre: lt, phai_duyet: rv, danh_gia: o.length >= 5 || lt >= 2 ? 'Quá tải' : !o.length && !rv ? 'Đang rảnh' : 'Vừa sức' }; }));
   throw new Error('Không có công cụ ' + name);
