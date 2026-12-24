@@ -50,7 +50,8 @@ $('#modal').addEventListener('change', e => { const s = e.target; if (!s.dataset
 
 /* ---------- showing a submission ---------- */
 const DEC = { approve: ['ok', 'Đã duyệt'], rework: ['bad', 'Trả sửa'], accept: ['ok', 'Đã nghiệm thu'], '': ['wait', 'Chờ duyệt'] };
-const linkBox = (url, same) => { if (!url) return ''; let h = url, tail = ''; try { const u = new URL(url); h = u.hostname; tail = u.pathname + u.search; } catch (e) {} return `<a class="lnk" href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">${I('arrow', 16)}<span><b>Mở bản nộp ở ${esc(h)}</b><small>${esc(tail.length > 90 ? tail.slice(0, 90) + '…' : tail)}</small></span></a>${same ? `<p class="warn small">${I('alarm', 14)} Liên kết giống hệt bản trước. Hãy kiểm tra tệp đã được cập nhật chưa.</p>` : ''}`; };
+/* a video plays right here once somebody presses it; until then nothing is asked of the site that holds it */
+const linkBox = (url, same) => { if (!url) return ''; let h = url, tail = ''; const f = W.film(url), scr = f ? window.W3SGen.screen(url, { title: f.on === 'Google Drive' ? 'Bấm để xem tệp tại đây' : 'Bấm để xem video tại đây' }) : ''; try { const u = new URL(url); h = u.hostname; tail = u.pathname + u.search; } catch (e) {} return `${scr}<a class="lnk" href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">${I('arrow', 16)}<span><b>Mở bản nộp ở ${esc(h)}</b><small>${esc(tail.length > 90 ? tail.slice(0, 90) + '…' : tail)}</small></span></a>${same ? `<p class="warn small">${I('alarm', 14)} Liên kết giống hệt bản trước. Hãy kiểm tra tệp đã được cập nhật chưa.</p>` : ''}`; };
 /* line by line: what was taken out and what was added since the version before */
 function diff(a, b) {
   const x = a.split('\n'), y = b.split('\n'); if (x.length * y.length > 160000) return y.map(l => ['=', l]); const n = x.length, m = y.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));

@@ -6,22 +6,10 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml"><img alt="Automated checks" src="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2f7f86"></a>
-  <img alt="Three.js r128" src="https://img.shields.io/badge/three.js-r128-22344e">
-  <img alt="Cloudflare Workers and D1" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-f08a3c">
+  A miniature company that runs in your browser.<br>
+  Watch every employee at work in a 20-floor tower, then hand out tasks and approve the results with <b>3S Work</b>, the task manager that comes with it.<br>
+  Plain JavaScript and Three.js, with no build step.
 </p>
-
-<p align="center">
-  <a href="#preview">Preview</a> ·
-  <a href="#run-it-locally">Run locally</a> ·
-  <a href="#deploy">Deploy</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#documentation">Documentation</a> ·
-  <a href="README.md">Tiếng Việt</a>
-</p>
-
-**3S Virtual Office** is a miniature company that runs in your browser. Watch every employee at work in a 20-floor tower, and manage what they do with **3S Work**, the task manager that comes with it. It is written in plain JavaScript and Three.js, with no build step.
 
 <p align="center">
   <a href="https://sogvu.github.io/3s-virtual-office/"><img src="docs/images/try-office-en.webp" alt="Try the 3D office" height="48"></a>
@@ -30,6 +18,22 @@
 </p>
 
 <p align="center"><sub>Opens in your browser, with nothing to install and no sign-in. It uses sample data that stays on your computer.</sub></p>
+
+<p align="center">
+  <a href="#preview">Preview</a> ·
+  <a href="#3s-work">3S Work</a> ·
+  <a href="#run-it-locally">Run locally</a> ·
+  <a href="#deploy">Deploy</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="README.md">Tiếng Việt</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml"><img alt="Automated checks" src="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2f7f86"></a>
+  <img alt="Three.js r128" src="https://img.shields.io/badge/three.js-r128-22344e">
+  <img alt="Cloudflare Workers and D1" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-f08a3c">
+</p>
 
 ## Preview
 
@@ -61,24 +65,32 @@
 
 ### 3S Work
 
-<img src="docs/images/work-today.webp" alt="The Today page of 3S Work" width="100%">
+The task manager that comes with the 3D office: hand out projects, follow each step, then review and approve the results on a computer or a phone.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/work-dark.webp"><img src="docs/images/work-light.webp" alt="The 3S Work project gallery on a computer, next to a phone showing a video deliverable" width="100%"></picture>
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/work-kanban.webp" alt="Kanban board with status columns"><br><b>Kanban, list, deadlines, workload</b><br>One set of data, several ways to see it.</td>
-    <td width="50%" valign="top"><img src="docs/images/work-project.webp" alt="Project page showing workflow steps"><br><b>Complete workflows</b><br>Assign, start, submit, approve or send back, then sign off. Seven templates included.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-steps-dark.webp"><img src="docs/images/tile-steps-light.webp" alt="Project page with finished steps and the current one" width="100%"></picture><br><b>Complete workflows</b><br>Assign, start, submit, approve or send back, then sign off. Seven templates included.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-kanban-dark.webp"><img src="docs/images/tile-kanban-light.webp" alt="Kanban board with status columns" width="100%"></picture><br><b>Several ways to look</b><br>Kanban, list, deadlines and workload, all from the same data.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/images/work-projects.webp" alt="Project gallery with cover photos"><br><b>Project gallery</b><br>Progress, owner and health score for every project.</td>
-    <td valign="top"><img src="docs/images/work-reports.webp" alt="Performance report by team"><br><b>Performance reports</b><br>Compare teams and export to Excel.</td>
+    <td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-outputs-dark.webp"><img src="docs/images/tile-outputs-light.webp" alt="Gallery of deliverables with cover pictures" width="100%"></picture><br><b>Deliverables in one place</b><br>Scripts, videos, thumbnails and reports from every project.</td>
+    <td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-reports-dark.webp"><img src="docs/images/tile-reports-light.webp" alt="Performance report by team" width="100%"></picture><br><b>Performance reports</b><br>On-time rate, review time, team comparison and Excel export.</td>
   </tr>
 </table>
 
+#### Watch videos in place
+
+Paste a YouTube, Google Drive, TikTok or Vimeo link into a deliverable and watch it inside 3S Work, without opening another page. The player only loads when you press it.
+
 ### Real operation
 
-<img src="docs/images/work-phone.webp" alt="Four phone screens: notices on the lock screen, the Today page, steps for iPhone, choosing kinds of notices" width="100%">
+Put it on your own server and the whole company can use it for real work.
 
-Put it on your own server and the whole company can use it for real work:
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/phones-dark.webp"><img src="docs/images/phones-light.webp" alt="Three phone screens: notices on the lock screen, the Today page, and a video waiting for approval" width="100%"></picture>
+
+<p align="center"><sub>The pictures show sample data. The lock screen is an illustration using the app's real notice texts.</sub></p>
 
 - **One account per person**, signed in with a fingerprint, face or device PIN. There are no passwords.
 - **The server checks every command.** People see only their own part, and nobody approves their own work.
@@ -87,7 +99,8 @@ Put it on your own server and the whole company can use it for real work:
 
 See the [guide to real operation](docs/van-hanh-that.md) (in Vietnamese).
 
-Also included:
+<details>
+<summary><b>What else is included?</b></summary>
 
 - **Staff directory:** edit people one by one or paste a whole list from Excel. New names show up in the 3D office.
 - **Internal chat** for the company, teams and projects.
@@ -95,6 +108,8 @@ Also included:
 - **Zalo bot** that sends a daily work summary and tells you when a video has been approved.
 - **Your company's YouTube channels**, one press away in 3S Work and in the 3D office.
 - **Practice space** to try assigning, submitting and approving without affecting anyone.
+
+</details>
 
 ## Run it locally
 
@@ -148,12 +163,17 @@ The project runs on the Cloudflare Workers free plan.
 
 Upgrading from 1.0? Follow [the upgrade steps](docs/co-so-du-lieu.md#nâng-cấp-từ-bản-10); there is no need to start over.
 
+<details>
+<summary><b>Secrets</b></summary>
+
 | Secret | Required | Used for |
 |---|---|---|
 | `OPS_SETUP_KEY` | For real operation | Creates the first administrator. Delete it afterwards |
 | `WORK_KEY` | For the shared simulation | One code for the whole company to watch the simulation |
 | `ZALO_BOT_TOKEN` | No | Token of your Zalo bot |
 | `ZALO_ADMIN_KEY` | No | Admin password for the Zalo panel, at least 8 characters |
+
+</details>
 
 ## Architecture
 

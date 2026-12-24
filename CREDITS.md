@@ -18,6 +18,12 @@ Tác giả: Adam Przewoski, Alejandro Escamilla, Aleks Dorohovich, Aleksi Tappur
 
 Tên tác giả của từng ảnh nằm trong bảng `AUTH` ở `public/work-gen.js` và hiện khi rê chuột lên ảnh bìa.
 
+## Video mẫu
+
+Dự án mẫu trong 3S Work nhúng video từ YouTube bằng trình phát của YouTube. Kho này không chứa tệp video nào. Video thuộc về kênh đăng tải, tên kênh luôn hiện dưới video và danh sách nằm trong bảng `TOPIC_FILM` ở `public/work-gen.js`. Ảnh video trong phần giới thiệu là của các kênh Baby Zoo Kids Songs và Natural Days Life.
+
+*Sample projects embed YouTube videos through the YouTube player. No video files are stored here. Each video belongs to the channel that published it, and the channel name is always shown below it.*
+
 ## Thư viện và phông chữ
 
 Tải từ CDN khi mở trang, không nằm trong kho này:

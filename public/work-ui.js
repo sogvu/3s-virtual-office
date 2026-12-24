@@ -10,8 +10,10 @@ let S = RW ? RW.open() : W.load();
 const Sync = RW ? null : window.W3SSync, shared = () => !!Sync && Sync.mode === 'shared';
 if (Sync) { try { if (!localStorage.getItem('3s-work-me')) Sync.me = S.me || 'ct'; } catch (e) {} S.me = Sync.me; }
 /* send an action to the shared server; the reply replaces local state with the company copy */
-const ERR = { forbidden: 'Vai trò này không được phép làm thao tác đó', bad_state: 'Việc đã đổi trạng thái — đã cập nhật lại', bad_task: 'Việc này đã xong hoặc không còn — đã cập nhật lại', offline: 'Mất kết nối, chưa gửi được thao tác vừa rồi. Hãy làm lại khi có mạng', need_checklist: 'Còn bước chưa xong. Làm đủ các bước rồi mới nộp', bad_order: 'Làm lần lượt từ trên xuống: xong bước trên mới tới bước dưới', need_reason: 'Cần ghi lý do cụ thể', reload: 'Trang này là bản cũ. Hãy tải lại trang rồi làm tiếp', bad_action: 'Thao tác không hợp lệ' };
-const refresh = () => { S = W.S; if (route === 'people' && $('.pedi')) return badges(); render(); if (drawerT && W.T(drawerT)) openTask(drawerT, true); };
+const ERR = { bad_url: 'Chưa thấy liên kết hợp lệ. Hãy dán địa chỉ bắt đầu bằng https://', forbidden: 'Vai trò này không được phép làm thao tác đó', bad_state: 'Việc đã đổi trạng thái — đã cập nhật lại', bad_task: 'Việc này đã xong hoặc không còn — đã cập nhật lại', offline: 'Mất kết nối, chưa gửi được thao tác vừa rồi. Hãy làm lại khi có mạng', need_checklist: 'Còn bước chưa xong. Làm đủ các bước rồi mới nộp', bad_order: 'Làm lần lượt từ trên xuống: xong bước trên mới tới bước dưới', need_reason: 'Cần ghi lý do cụ thể', reload: 'Trang này là bản cũ. Hãy tải lại trang rồi làm tiếp', bad_action: 'Thao tác không hợp lệ' };
+/* redrawing would stop a video somebody is watching: while one is on, that part of the page is only redrawn when the work itself has moved on */
+const core = t => S.real ? String(t.ver) : [t.status, t.rev, t.video || ''].join(), held = () => { const d = $('#drawer'), t = drawerT && W.T(drawerT); return !!t && !!d.querySelector('.vpf') && d.dataset.core === core(t); }, still = () => !!view.querySelector('.vpf');
+const refresh = () => { S = W.S; if (route === 'people' && $('.pedi')) return badges(); if (!still()) render(); if (drawerT && W.T(drawerT) && !held()) openTask(drawerT, true); };
 /* the page has already applied the action to its copy; queue it on the server (mark it so it is not replayed twice) */
 async function remote(op, body) {
   const j = await Sync.act(op, body, true);
@@ -918,15 +920,32 @@ function openTask(id, keep, tab) {
    <div style="display:flex;gap:12px;align-items:center;font-size:12.5px"><span>Hạn: <b>${fdate(t.due)}</b> · ${dueTxt(t)}</span><div class="bar" style="flex:1"><i style="width:${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%;background:${STC[t.status]}"></i></div><b>${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%</b></div></div>
    <div class="db">${fb ? `<div class="fbk" role="note"><b>${I('undo', 15)} ${esc(nm(fb.who))} yêu cầu sửa bản v${t.rev}</b><p>${richText(fb.text)}</p><small class="mut">${fdate(fb.at)}</small></div>` : ''}<div class="dtabs">${tabs.map(([k, l]) => `<button data-dt="${k}" class="${dtab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
    ${real ? FL.body(t, dtab) : `${dtab === 'steps' ? stepsHtml(t) : ''}
-   ${dtab === 'out' ? (t.out ? `<div class="out">${GEN.gen(t)}</div>` : empty('box', 'Chưa nộp thành phẩm', t.status === 'doing' ? 'Đang làm ' + Math.round(t.progress) + '%…' : '')) + (input ? `<details><summary class="small mut" style="cursor:pointer">${I('inbox', 14)} Đầu vào từ bước trước: ${esc(W.stageName(input))} (${esc(nm(input.assignee))})</summary><div class="out" style="margin-top:8px">${GEN.gen(input)}</div></details>` : '') : ''}
+   ${dtab === 'out' ? (t.out ? `<div class="out">${GEN.gen(t, videoBox(t))}</div>` : empty('box', 'Chưa nộp thành phẩm', t.status === 'doing' ? 'Đang làm ' + Math.round(t.progress) + '%…' : '')) + (input ? `<details><summary class="small mut" style="cursor:pointer">${I('inbox', 14)} Đầu vào từ bước trước: ${esc(W.stageName(input))} (${esc(nm(input.assignee))})</summary><div class="out" style="margin-top:8px">${GEN.gen(input)}</div></details>` : '') : ''}
    ${dtab === 'check' ? `<div class="cl">${t.checklist.map((c, i) => `<label><input type="checkbox" data-ck="${i}" ${c.ok ? 'checked' : ''} ${canDo(t) && t.status === 'doing' && ckAllowed(t, i) ? '' : 'disabled'}> <span class="mut small">${i + 1}.</span> ${esc(c.t)}</label>`).join('')}<p class="small mut" style="margin:8px 0 0">Đánh dấu lần lượt từ trên xuống. Chỉ bỏ dấu được bước cuối cùng đã xong.</p></div>` : ''}
    ${dtab === 'cmt' ? `<div class="grid" style="gap:10px">${t.comments.map(c => `<div class="cmt">${av(c.who, 28)}<div><small><b>${esc(nm(c.who))}</b> · ${rel(c.at)}</small><p>${richText(c.text)}</p></div></div>`).join('') || '<div class="mut small">Chưa có bình luận</div>'}<div class="acts mtnw"><input class="inp mtni" id="cmtI" data-draft="cmt-${t.id}" value="${esc(DRAFT.get('cmt-' + t.id))}" placeholder="Bình luận với vai trò ${esc(nm(me()))} · gõ @ để nhắc tên" style="flex:1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mtnL" autocomplete="off"><button class="btn" id="cmtB">Gửi</button><div class="mtnl card" id="mtnL" role="listbox" aria-label="Chọn người để nhắc tên" hidden></div></div></div>` : ''}
    ${dtab === 'hist' ? `<div class="feed">${t.hist.map(h => `<div class="fi">${av(h.who, 24)}<div><p><b>${esc(nm(h.who))}</b> → ${stc(h.s)}</p><small>${fdate(h.at)}</small></div></div>`).join('')}</div>` : ''}`}</div>${a.length ? `<div class="dact"><div class="acts">${a.join('')}</div></div>` : ''}`;
   if (keep && top) $('.db').scrollTop = top;
   $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); GEN.paintThumbs($('#drawer')); if (!keep) setTimeout(() => { const c = $('#dclose'); if (c) c.focus(); }, 60);
-  $('#drawer').dataset.sig = sig(t);
+  $('#drawer').dataset.sig = sig(t); $('#drawer').dataset.core = core(t);
 }
-const sig = t => S.real ? [t.ver, t.nc || 0, RW.detVer ? RW.detVer(t.id) : 0, t.openAt > S.clock].join() : t.status + t.progress.toFixed(0) + t.rev + t.comments.length;
+const sig = t => S.real ? [t.ver, t.nc || 0, RW.detVer ? RW.detVer(t.id) : 0, t.openAt > S.clock].join() : t.status + t.progress.toFixed(0) + t.rev + t.comments.length + (t.video || '');
+/* the example video can be replaced by a real one: paste a link, or go back to the example */
+const videoBox = t => W.policy({ op: 'video' }, me(), t) ? '' : `<form class="vadd" data-vadd><label class="vh" for="vidI">Liên kết video</label><input class="inp" id="vidI" data-draft="vid-${t.id}" value="${esc(DRAFT.get('vid-' + t.id))}" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600" placeholder="Dán liên kết YouTube, Drive, TikTok…"><button class="btn pri" type="submit">Gắn video</button>${t.video ? '<button class="btn" type="button" data-vno>Về video mẫu</button>' : ''}</form>`;
+function putVideo(t, v) {
+  const url = v ? W.linkOf(v) : ''; if (v && !url) { toast(ERR.bad_url, 'alarm'); const i = $('#vidI'); if (i) i.focus(); return; }
+  if (!v && !t.video) return; if (W.policy({ op: 'video' }, me(), t)) return toast(ERR.forbidden, 'user');
+  W.setVideo(t, me(), url); DRAFT.set('vid-' + t.id, ''); persist(); openTask(t.id, true); const b = $('#drawer .vpl'); if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); }
+  toast(!url ? 'Đã quay về video mẫu' : W.film(url) ? 'Đã gắn video. Bấm ▶ để xem' : 'Đã gắn liên kết. Trang này không cho xem tại chỗ, bấm vào hình để mở', 'film'); if (shared()) remote('video', { t: t.id, url });
+}
+$('#drawer').addEventListener('submit', e => { if (!e.target.closest('[data-vadd]')) return; e.preventDefault(); const t = W.T(drawerT), v = $('#vidI').value.trim(); if (!t) return; if (!v) return $('#vidI').focus(); putVideo(t, v); });
+/* the player is made here, from an address W3S.film built, when somebody presses the picture */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-play]'); if (!b) { if (e.target.closest('[data-vno]') && drawerT) putVideo(W.T(drawerT), ''); return; }
+  const f = W.film(b.dataset.play); if (!f) return; e.preventDefault(); const x = document.createElement(f.file ? 'video' : 'iframe'); x.className = 'vpf' + (f.tall ? ' tall' : ''); x.title = b.getAttribute('aria-label') || 'Video';
+  if (f.file) { x.controls = x.autoplay = x.playsInline = true; x.onerror = () => { const p = document.createElement('p'); p.className = 'vnt bad'; p.textContent = 'Không phát được tệp này tại đây. Hãy mở ở trang gốc.'; x.replaceWith(p); }; }
+  else { x.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; web-share'; x.allowFullscreen = true; x.referrerPolicy = 'strict-origin-when-cross-origin'; x.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-forms'); }
+  x.src = f.src; b.replaceWith(x); x.focus({ preventScroll: true });
+});
 /* a dialog opened on top of the task panel closes alone; closing the panel also takes the task out of the address */
 function closeAll(keepUrl) {
   const dr = $('#drawer'), md = $('#modal'), over = md.classList.contains('on') && dr.classList.contains('on'); md.classList.remove('on', 'pal', 'wide');
@@ -1154,8 +1173,8 @@ setInterval(() => {
   badges(); chatEnsure(); chatPull(); if (route === 'chat') chatPaint(); else if (now % 2000 < 500) chatBadge();
   if (now - lastSave > 3000) { lastSave = now; persist(); }
   const busy = dragging || (document.activeElement && view.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName));
-  if (LIVE[route] && !busy && now - lastRender > (RW ? 15000 : S.auto.on ? 2500 : 8000)) { lastRender = now; render(); }
-  if (drawerT) { const t = W.T(drawerT); const ae = document.activeElement; if (t && $('#drawer').dataset.sig !== sig(t) && !(ae && $('#drawer').contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName))) openTask(drawerT, true); }
+  if (LIVE[route] && !busy && !still() && now - lastRender > (RW ? 15000 : S.auto.on ? 2500 : 8000)) { lastRender = now; render(); }
+  if (drawerT) { const t = W.T(drawerT); const ae = document.activeElement; if (t && $('#drawer').dataset.sig !== sig(t) && !held() && !(ae && $('#drawer').contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName))) openTask(drawerT, true); }
 }, 500);
 window.addEventListener('beforeunload', persist);
 window.addEventListener('storage', e => { if (e.key === W.KEY && e.newValue) { /* another tab changed data */ } });
@@ -1202,7 +1221,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-spaces]'))
 document.body.dataset.space = RW ? RW.space : 'sim';
 /* a command that waited for the network has now been saved: say so, and only now drop the words kept for it */
 const sentLater = it => { const b = it.b, x = { submit: ['sub-' + b.t + '-', 'plan-' + b.t], approve: ['note-' + b.t], rework: ['note-' + b.t], comment: ['cmt-' + b.t], create: ['new-'], quick: ['new-'] }[b.op] || []; RW.drafts(RW.me).forEach(k => { if (x.some(p => k.startsWith('3s-draft-ops-' + RW.me + '-' + p))) localStorage.removeItem(k); }); toast('Đã lưu: ' + esc(it.label), 'check'); };
-if (RW) RW.on((k, x) => { S = W.S; if (k === 'status') return stripPaint(); if (k === 'gate') { if (AC) AC.gate(); return stripPaint(); } if (k === 'done') return sentLater(x); fillMe(); if (dragging) return; render(); stripPaint(); if (drawerT) W.T(drawerT) ? openTask(drawerT, true) : missingTask(drawerT); });
+if (RW) RW.on((k, x) => { S = W.S; if (k === 'status') return stripPaint(); if (k === 'gate') { if (AC) AC.gate(); return stripPaint(); } if (k === 'done') return sentLater(x); fillMe(); if (dragging) return; if (!still()) render(); stripPaint(); if (drawerT && !held()) W.T(drawerT) ? openTask(drawerT, true) : missingTask(drawerT); });
 parse(); shown = baseHash(); visit = (history.state && history.state.k) || Date.now(); history.replaceState({ k: visit }, '', location.hash || '#/today');
 fillMe(); render(true); syncBadge();
 if (RW) RW.init().then(ready, () => ready('local')); else if (Sync) { Sync.canLead = true; Sync.onRefused = o => toast('Một thao tác không được áp dụng: ' + esc((ERR[o.err] || o.err).replace(/^./, c => c.toLowerCase())), 'alarm'); Sync.init().then(ready, () => ready('local')); } else ready('local');

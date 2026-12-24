@@ -1,5 +1,15 @@
 # Thay đổi
 
+## 1.3.0 (24/12/2026)
+
+Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
+
+- **Xem video ngay trong thành phẩm:** YouTube, tệp trên Google Drive, Vimeo, TikTok và tệp `.mp4` `.webm` `.mov` `.m4v` phát tại chỗ. Liên kết khác mở ở trang gốc.
+- **Mô phỏng:** mỗi chủ đề mẫu có một video đúng nội dung. Dán liên kết vào ô bên dưới để đổi video. Video của kênh khác luôn ghi tên kênh.
+- **Vận hành thật:** người duyệt xem video đã nộp ngay cạnh nút Duyệt. Trang chỉ gọi tới nơi chứa video khi có người bấm ▶.
+- Sửa lỗi khung thành phẩm tràn sang phải trên điện thoại.
+- Làm lại trang giới thiệu dự án, có ảnh riêng cho chế độ sáng và tối.
+
 ## 1.2.0 (24/12/2026)
 
 Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.

@@ -202,6 +202,7 @@ function policy(b, who, t) {
   if (!t) return 'bad_task'; const boss = who === 'ct', mine = boss || t.assignee === who, ck = t.checklist;
   switch (b.op) {
     case 'comment': return null;
+    case 'video': { const p = t.pid && P(t.pid); return t.k && (!FILMED.includes(t.k) || !t.out) ? 'bad_state' : mine || who === 'gd' || t.reviewer === who || (p && p.owner === who) ? null : 'forbidden'; }
     case 'start': return !mine ? 'forbidden' : ['new', 'rework'].includes(t.status) ? null : 'bad_state';
     case 'check': { if (!mine) return 'forbidden'; if (t.status !== 'doing') return 'bad_state'; if (!ck) return null; const i = +b.i, f = ck.findIndex(c => !c.ok); if (!ck[i]) return 'bad_item'; return (b.ok ? i === f : i === (f < 0 ? ck.length : f) - 1) ? null : 'bad_order'; }
     case 'submit': return !mine ? 'forbidden' : t.status !== 'doing' ? 'bad_state' : ck && ck.some(c => !c.ok) ? 'need_checklist' : null;
@@ -242,11 +243,17 @@ function applyAction(b) {
     case 'approve': case 'rework': (b.op === 'approve' ? approve : rework)(t, who, str(b.note, 300) || undefined); return null;
     case 'comment': { const text = str(b.text, 500); if (!text) return 'bad_text'; comment(t, who, text); return null; }
     case 'check': t.checklist[+b.i].ok = !!b.ok; return null;
+    case 'video': return setVideo(t, who, b.url) ? null : 'bad_url';
   }
   return 'bad_op';
 }
 /* compact who-may-do-what list the server uses to refuse actions without reading the whole state */
 const index = () => { const o = {}; for (const t of S.tasks) if (t.status !== 'done') o[t.id] = [t.assignee, t.reviewer, t.status, t.checklist.map(c => c.ok ? 1 : 0).join('')]; return { t: o }; };
+/* a real video in place of the example; an empty address goes back to the example */
+function setVideo(t, who, v) {
+  if (!String(v || '').trim()) { delete t.video; return true; } const url = linkOf(v); if (!url) return false;
+  if (t.video !== url) { t.video = url; feed(who, `gắn video vào <b>${esc(TPL_STAGE(t))}</b> · ${esc(P(t.pid).topic)}`, { t: t.id }, 'info'); } return true;
+}
 function comment(t, who, text) { t.comments.push({ at: S.clock, who, text }); feed(who, `bình luận ở <b>${esc(TPL_STAGE(t))}</b>: “${esc(text)}”`, { t: t.id }, 'comment'); }
 function advance(p, t) {
   if (t.k === 'plan') { p.status = 'run'; p.stage = 0; feed(p.lead, `phân công xong, dự án <b>${esc(p.topic)}</b> bắt đầu chạy`, { p: p.id }, 'run'); newTask(p, 0); return; }
@@ -305,6 +312,27 @@ function health(p) {
 function progress(p) { if (p.status === 'done') return 100; if (p.kind === 'quick') return Math.round((T(p.cur) || { progress: 0 }).progress); const n = stagesOf(p).length + 2, cur = T(p.cur); let k = p.stage < 0 ? 0 : p.stage + 1; return Math.round((k + (cur ? cur.progress / 100 : 0)) / n * 100); }
 
 /* one number for the whole release, the same as in sw.js: a page and a server of different releases notice it */
+/* ---------- watching a video inside the page ----------
+   linkOf: the first web address in whatever somebody pasted (phones paste "Xem video này https://…"), as https, or ''.
+   film:   how to play that address here. The player's address is always built from the id, never taken from what was typed.
+           null = not something this page can play; it is then opened on its own site */
+const linkOf = v => { const m = /(?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}\/[^\s<>"']+/i.exec(String(v || '').slice(0, 2000)); if (!m) return '';
+  try { const u = new URL('https://' + m[0].replace(/^https?:\/\//i, '')); return u.username || u.password || u.href.length > 500 ? '' : u.href; } catch (e) { return ''; } };
+function film(v) {
+  let u; try { u = new URL(String(v || '')); } catch (e) { return null; } if (u.protocol !== 'https:' || u.username || u.password) return null;
+  const h = u.hostname.replace(/^(www|m|music)\./, ''), s = u.pathname.split('/').filter(Boolean), q = u.searchParams;
+  if (['youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(h)) {
+    const id = h === 'youtu.be' ? s[0] : s[0] === 'watch' ? q.get('v') : ['shorts', 'live', 'embed'].includes(s[0]) ? s[1] : ''; if (!/^[\w-]{11}$/.test(id || '')) return null;
+    const a = /^(?:(\d{1,2})h)?(?:(\d{1,3})m)?(?:(\d{1,6})s?)?$/.exec(q.get('t') || q.get('start') || '') || [], at = (+a[1] || 0) * 3600 + (+a[2] || 0) * 60 + (+a[3] || 0);
+    return { on: 'YouTube', tall: s[0] === 'shorts', src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0${at ? '&start=' + at : ''}`, img: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` }; }
+  if (h === 'drive.google.com') { const id = s[0] === 'file' && s[1] === 'd' ? s[2] : s[0] === 'open' || s[0] === 'uc' ? q.get('id') : '', rk = q.get('resourcekey'); if (!/^[\w-]{10,100}$/.test(id || '')) return null;
+    return { on: 'Google Drive', src: `https://drive.google.com/file/d/${id}/preview${/^[\w-]{1,60}$/.test(rk || '') ? '?resourcekey=' + rk : ''}` }; }
+  if (h === 'vimeo.com') { const k = s[1] || q.get('h') || ''; return /^\d{5,12}$/.test(s[0] || '') ? { on: 'Vimeo', src: `https://player.vimeo.com/video/${s[0]}?autoplay=1${/^[0-9a-f]{6,20}$/.test(k) ? '&h=' + k : ''}` } : null; }
+  if (h === 'tiktok.com') return /^@/.test(s[0] || '') && s[1] === 'video' && /^\d{8,25}$/.test(s[2] || '') ? { on: 'TikTok', tall: true, src: `https://www.tiktok.com/player/v1/${s[2]}?autoplay=1` } : null;
+  return /\.(mp4|m4v|webm|mov)$/i.test(u.pathname) ? { on: h, file: true, src: u.href } : null;
+}
+/* the steps of the simulation whose result is a video */
+const FILMED = ['edit', 'post', 'record'];
 /* the company's own YouTube channels, shown in 3S Work and in the 3D office. Add a line here and both pages show it */
 const CHANNELS = [
   { name: 'Comfort Zone TV', url: 'https://www.youtube.com/@ComfortZoneTV3s/videos' },
@@ -315,6 +343,6 @@ const CHANNELS = [
   { name: 'Daily Paw Stories', url: 'https://www.youtube.com/@Daily_Paw_Stories' },
   { name: 'Doctora Sophia Español', url: 'https://www.youtube.com/@DoctorSophiaESP' },
   { name: 'Natural Days Life', url: 'https://www.youtube.com/@NaturalDaysLife' }];
-G.W3S = { BUILD: 28, CHANNELS, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
-  get S() { return S; }, load, save, reset, init, use, prune, applyAction, index, P, T, tasksOf, stagesOf, createProject, start, submit, approve, rework, comment, step, tick, teamStats, health, progress, stageName: TPL_STAGE, nm };
+G.W3S = { BUILD: 29, CHANNELS, FILMED, film, linkOf, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
+  get S() { return S; }, load, save, reset, init, use, prune, applyAction, index, P, T, tasksOf, stagesOf, createProject, start, submit, approve, rework, comment, setVideo, step, tick, teamStats, health, progress, stageName: TPL_STAGE, nm };
 })(typeof window !== 'undefined' ? window : globalThis);

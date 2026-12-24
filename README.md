@@ -6,22 +6,10 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml"><img alt="Kiểm tra tự động" src="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/badge/license-MIT-2f7f86"></a>
-  <img alt="Three.js r128" src="https://img.shields.io/badge/three.js-r128-22344e">
-  <img alt="Cloudflare Workers và D1" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-f08a3c">
+  Một công ty thu nhỏ chạy ngay trong trình duyệt.<br>
+  Xem từng nhân viên làm việc trong tòa nhà 20 tầng, rồi giao việc và duyệt thành phẩm bằng <b>3S Work</b> đi kèm.<br>
+  Viết bằng JavaScript thuần và Three.js, không cần bước build.
 </p>
-
-<p align="center">
-  <a href="#xem-trước">Xem trước</a> ·
-  <a href="#chạy-thử-trên-máy">Chạy thử</a> ·
-  <a href="#đưa-lên-mạng">Đưa lên mạng</a> ·
-  <a href="#kiến-trúc">Kiến trúc</a> ·
-  <a href="#tài-liệu">Tài liệu</a> ·
-  <a href="README.en.md">English</a>
-</p>
-
-**3S Virtual Office** là một công ty thu nhỏ chạy trong trình duyệt. Bạn nhìn thấy từng nhân viên làm việc trong tòa nhà 20 tầng, và quản lý công việc của họ bằng ứng dụng **3S Work** đi kèm. Toàn bộ viết bằng JavaScript thuần và Three.js, không cần bước build.
 
 <p align="center">
   <a href="https://sogvu.github.io/3s-virtual-office/"><img src="docs/images/try-office.webp" alt="Dùng thử văn phòng 3D" height="48"></a>
@@ -30,6 +18,22 @@
 </p>
 
 <p align="center"><sub>Mở ngay trong trình duyệt, không cần cài đặt hay đăng nhập. Dữ liệu là mẫu và chỉ lưu trên máy bạn.</sub></p>
+
+<p align="center">
+  <a href="#xem-trước">Xem trước</a> ·
+  <a href="#3s-work">3S Work</a> ·
+  <a href="#chạy-thử-trên-máy">Chạy thử</a> ·
+  <a href="#đưa-lên-mạng">Đưa lên mạng</a> ·
+  <a href="#tài-liệu">Tài liệu</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml"><img alt="Kiểm tra tự động" src="https://github.com/sogvu/3s-virtual-office/actions/workflows/check.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Giấy phép MIT" src="https://img.shields.io/badge/license-MIT-2f7f86"></a>
+  <img alt="Three.js r128" src="https://img.shields.io/badge/three.js-r128-22344e">
+  <img alt="Cloudflare Workers và D1" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-f08a3c">
+</p>
 
 ## Xem trước
 
@@ -61,24 +65,32 @@
 
 ### 3S Work
 
-<img src="docs/images/work-today.webp" alt="Trang Hôm nay của 3S Work" width="100%">
+Ứng dụng quản lý công việc đi cùng văn phòng 3D: giao dự án, theo dõi từng bước, xem và duyệt thành phẩm trên máy tính hoặc điện thoại.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/work-dark.webp"><img src="docs/images/work-light.webp" alt="Danh mục dự án của 3S Work trên máy tính, cạnh điện thoại đang mở một bản dựng video" width="100%"></picture>
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/work-kanban.webp" alt="Bảng Kanban với các cột trạng thái"><br><b>Kanban, danh sách, hạn chót, khối lượng</b><br>Cùng một dữ liệu, nhiều cách xem.</td>
-    <td width="50%" valign="top"><img src="docs/images/work-project.webp" alt="Trang chi tiết dự án với các bước quy trình"><br><b>Quy trình đủ bước</b><br>Giao, làm, nộp, duyệt hoặc trả về sửa, rồi nghiệm thu. Có sẵn 7 mẫu.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-steps-dark.webp"><img src="docs/images/tile-steps-light.webp" alt="Trang dự án với các bước đã xong và bước đang làm" width="100%"></picture><br><b>Quy trình đủ bước</b><br>Giao, làm, nộp, duyệt hoặc trả về sửa, rồi nghiệm thu. Có sẵn 7 mẫu.</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-kanban-dark.webp"><img src="docs/images/tile-kanban-light.webp" alt="Bảng Kanban với các cột trạng thái" width="100%"></picture><br><b>Nhiều cách xem</b><br>Kanban, danh sách, hạn chót và khối lượng, cùng một dữ liệu.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/images/work-projects.webp" alt="Danh mục dự án có ảnh bìa"><br><b>Danh mục dự án</b><br>Tiến độ, người phụ trách và điểm sức khỏe của từng dự án.</td>
-    <td valign="top"><img src="docs/images/work-reports.webp" alt="Báo cáo hiệu suất theo nhóm"><br><b>Báo cáo hiệu suất</b><br>So sánh các nhóm, xuất ra Excel.</td>
+    <td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-outputs-dark.webp"><img src="docs/images/tile-outputs-light.webp" alt="Thư viện thành phẩm có ảnh bìa" width="100%"></picture><br><b>Thư viện thành phẩm</b><br>Kịch bản, video, thumbnail và báo cáo của mọi dự án ở một chỗ.</td>
+    <td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-reports-dark.webp"><img src="docs/images/tile-reports-light.webp" alt="Báo cáo hiệu suất theo nhóm" width="100%"></picture><br><b>Báo cáo hiệu suất</b><br>Tỷ lệ đúng hạn, thời gian duyệt, so sánh các nhóm và xuất ra Excel.</td>
   </tr>
 </table>
 
+#### Xem video ngay tại chỗ
+
+Dán liên kết YouTube, Google Drive, TikTok hoặc Vimeo vào thành phẩm là xem được ngay trong 3S Work, không phải mở trang khác. Trình phát chỉ tải khi bạn bấm.
+
 ### Vận hành thật
 
-<img src="docs/images/work-phone.webp" alt="Bốn màn hình điện thoại: thông báo trên màn hình khóa, trang Hôm nay, hướng dẫn cho iPhone, chọn loại tin" width="100%">
+Đưa lên máy chủ của bạn là cả công ty dùng được cho công việc thật.
 
-Đưa lên máy chủ của bạn là cả công ty dùng được cho công việc thật:
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/phones-dark.webp"><img src="docs/images/phones-light.webp" alt="Ba màn hình điện thoại: thông báo trên màn hình khóa, trang Hôm nay, và bản dựng video đang chờ duyệt" width="100%"></picture>
+
+<p align="center"><sub>Dữ liệu trong ảnh là mẫu. Màn hình khóa là hình minh họa với nội dung thông báo thật của ứng dụng.</sub></p>
 
 - **Mỗi người một tài khoản**, đăng nhập bằng vân tay, khuôn mặt hoặc mã PIN của máy. Không có mật khẩu.
 - **Máy chủ kiểm tra từng lệnh.** Ai chỉ thấy phần của người đó. Không ai tự duyệt bài của mình.
@@ -87,7 +99,8 @@
 
 Xem [hướng dẫn Vận hành thật](docs/van-hanh-that.md).
 
-Ngoài ra còn có:
+<details>
+<summary><b>Còn có gì nữa?</b></summary>
 
 - **Danh bạ nhân sự:** sửa từng người hoặc dán cả danh sách từ Excel. Tên mới hiện luôn trong văn phòng 3D.
 - **Chat nội bộ** theo công ty, nhóm và dự án.
@@ -95,6 +108,8 @@ Ngoài ra còn có:
 - **Bot Zalo** gửi tóm tắt công việc mỗi ngày và báo khi có video được duyệt xong.
 - **Kênh YouTube của công ty** mở được ngay từ 3S Work và văn phòng 3D.
 - **Thử quy trình:** chế độ tập giao, nộp, duyệt mà không ảnh hưởng ai.
+
+</details>
 
 ## Chạy thử trên máy
 
@@ -148,12 +163,17 @@ Dự án chạy được trên gói miễn phí của Cloudflare Workers.
 
 Đang dùng bản 1.0? Hãy làm theo [cách nâng cấp](docs/co-so-du-lieu.md#nâng-cấp-từ-bản-10), không cần tạo lại từ đầu.
 
+<details>
+<summary><b>Các biến bí mật</b></summary>
+
 | Biến bí mật | Bắt buộc | Dùng để |
 |---|---|---|
 | `OPS_SETUP_KEY` | Khi dùng Vận hành thật | Tạo người quản trị đầu tiên. Xóa sau khi dùng xong |
 | `WORK_KEY` | Khi dùng Mô phỏng dùng chung | Một mã chung cho cả công ty xem bản mô phỏng |
 | `ZALO_BOT_TOKEN` | Không | Token của bot Zalo |
 | `ZALO_ADMIN_KEY` | Không | Mật khẩu quản trị bảng Zalo, ít nhất 8 ký tự |
+
+</details>
 
 ## Kiến trúc
 

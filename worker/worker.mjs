@@ -27,7 +27,7 @@ import { recent } from './film.mjs';
 
 const W = globalThis.W3S;
 const LEASE = 45000, MAX_STATE = 1900000, MAX_ACT = 8 * 1024, KEEP_ACTS = 10 * 60000;
-const OPS = new Set(['start', 'submit', 'approve', 'rework', 'comment', 'check', 'create', 'settings', 'people']);
+const OPS = new Set(['start', 'submit', 'approve', 'rework', 'comment', 'video', 'check', 'create', 'settings', 'people']);
 const HDR = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
 const text = t => new Response(t, { headers: HDR });
@@ -46,6 +46,7 @@ function clean(b) {
   if (b.t != null) o.t = cut(b.t, 16);
   if (o.op === 'approve' || o.op === 'rework') o.note = cut(b.note, 300);
   if (o.op === 'comment') { o.text = cut(b.text, 500); if (!o.text) return null; }
+  if (o.op === 'video') { o.url = cut(b.url, 500); if (o.url && !(o.url = W.linkOf(o.url))) return null; }
   if (o.op === 'check') { o.i = Math.max(0, Math.min(99, parseInt(b.i, 10) || 0)); o.ok = !!b.ok; }
   if (o.op === 'create') { o.team = cut(b.team, 8); o.topic = cut(b.topic, 120); o.days = Math.max(2, Math.min(60, Math.round(+b.days || 10))); o.priority = b.priority === 'high' ? 'high' : 'normal'; o.goal = cut(b.goal, 200); o.nonce = cut(b.nonce, 16); if (!o.topic) return null; }
   if (o.op === 'people') { if (!Array.isArray(b.list)) return null; o.list = b.list.slice(0, 60).filter(x => Array.isArray(x) && W.PERSON[String(x[0])]).map(x => [String(x[0]), W.cleanText(x[1], 40), W.cleanText(x[2], 60)]); if (!o.list.length) return null; }
@@ -55,6 +56,7 @@ function clean(b) {
 /* the rules of the page itself (W3S.policy) on the leader's short list, brought up to date with what is queued for that task. true or the reason */
 function allowed(o, idx, queued) {
   if (['settings', 'people', 'create'].includes(o.op)) return W.policy(o, o.who) || true;
+  if (o.op === 'video') return true; /* finished tasks are not on the short list: the browser that runs the clock checks this one against the real state */
   const r = idx && idx.t && idx.t[o.t]; if (!r) return 'bad_task'; let t = { assignee: r[0], reviewer: r[1], status: r[2], checklist: typeof r[3] === 'string' ? [...r[3]].map(c => ({ ok: c === '1' })) : null }; /* a list made by an older page has no steps */
   for (const b of queued) if (t && !W.policy(b, b.who, t)) t = W.stepOf(b, t);
   return t ? W.policy(o, o.who, t) || true : 'bad_task';

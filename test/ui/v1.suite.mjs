@@ -1,0 +1,34 @@
+/* A video is watched where the work is: the examples and pasted links of the simulation, and the link of a real submission. Nothing is asked of YouTube before somebody presses play;
+   in this test its addresses are blocked, so only the page is judged. */
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { video } from '../office.mjs';
+import { opsSite, signedIn } from './ops-site.mjs';
+
+const YT = 'KClycgBI4QY', shut = async p => { await p.send('Network.setBlockedURLs', { urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*', '*youtube*', '*ytimg.com*', '*drive.google.com*'] }); return p; };
+const src = p => p.eval("(document.querySelector('#drawer .vpf')||{}).src||''"), text = p => p.eval("document.querySelector('#drawer .out').innerText"), side = p => p.eval("(d=>d.scrollWidth-d.clientWidth)(document.querySelector('.db'))");
+export default async function ({ browser, serve, step, wait, shots }) {
+  const s = await serve({ api: (q, r) => { r.writeHead(404); r.end(); } });
+  await step('simulation, on a phone: the example plays in its place, and an update of the work next to it does not stop it', async () => {
+    const p = await shut(await browser.page({ ctx: await browser.context(), w: 390, h: 844, mobile: true })); await p.goto(s.url + '/du-an.html#/outputs'); await p.until('window.W3S&&W3S.S&&W3S.S.tasks.length>0'); const id = await p.eval("W3S.S.auto.on=false;W3S.S.tasks.find(t=>t.k==='edit'&&t.out&&t.status==='done').id");
+    await p.eval(`location.hash='#/tasks?role=all&f=all&task=${id}'`); await p.until("document.querySelector('#drawer.on .vpl')"); assert.equal(await p.eval("document.querySelectorAll('iframe').length"), 0); assert.match(await text(p), /Video (mẫu|tham khảo) từ kênh/); assert.ok(await side(p) <= 0, 'nothing sticks out to the side'); await p.shot(path.join(shots, 'v1-dien-thoai.jpg'));
+    await p.click('#drawer .vpl'); await p.until("!!document.querySelector('#drawer .vpf')"); assert.match(await src(p), /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?autoplay=1/); await p.eval("document.querySelector('#drawer .vpf').mine=1"); await p.eval(`W3S.comment(W3S.T('${id}'),'ct','Xem đoạn giữa nhé')`); await wait(1300); assert.equal(await p.eval("document.querySelector('#drawer .vpf').mine"), 1, 'still the same player');
+    await p.type('#vidI', 'chưa có video'); await p.eval("document.querySelector('[data-vadd]').requestSubmit()"); await p.until("/Chưa thấy liên kết/.test(document.querySelector('#toasts').innerText)"); assert.equal(await p.eval("document.querySelector('#vidI').value"), 'chưa có video');
+    await p.type('#vidI', `Xem video này nhé https://youtu.be/${YT}?si=abc`); await p.eval("document.querySelector('[data-vadd] [type=submit]').click()"); await p.until(`document.querySelector('#drawer .vpl[data-play="https://youtu.be/${YT}?si=abc"]')`); assert.match(await text(p), /Video đã gắn/); assert.equal(await p.eval("document.querySelector('#vidI').value"), ''); await p.click('#drawer .vpl'); assert.ok((await src(p)).includes(YT));
+    await p.eval('window.before=1;location.reload()'); await p.until("!window.before&&document.querySelector('#drawer.on .vpl')", 15000); assert.ok(await p.eval(`document.querySelector('#drawer .vpl').dataset.play.includes('${YT}')`), 'kept after opening the page again');
+    await p.type('#vidI', 'https://www.facebook.com/watch/?v=1'); await p.eval("document.querySelector('[data-vadd]').requestSubmit()"); await p.until("document.querySelector('#drawer a.vpl')"); assert.deepEqual(await p.eval("(a=>[a.target,a.rel.includes('noopener')])(document.querySelector('#drawer a.vpl'))"), ['_blank', true]);
+    await p.eval("document.querySelector('[data-vno]').click()"); await p.until("/Video (mẫu|tham khảo) từ kênh/.test(document.querySelector('#drawer .out').innerText)"); assert.deepEqual(p.errors.filter(e => !/404/.test(e)), []); await p.close();
+  });
+  await step('simulation: somebody without a part in the work sees the video and no box to change it', async () => {
+    const p = await shut(await browser.page({ ctx: await browser.context() })); await p.goto(s.url + '/du-an.html#/outputs'); await p.until('window.W3S&&W3S.S&&W3S.S.tasks.length>0'); const [id, who] = await p.eval("(()=>{W3S.S.auto.on=false;const t=W3S.S.tasks.find(t=>t.k==='edit'&&t.out&&t.status==='done'),o=W3S.P(t.pid).owner;return [t.id,W3S.PEOPLE.find(p=>!['ct','gd',t.assignee,t.reviewer,o].includes(p.id)).id]})()");
+    await p.eval(`(m=>{m.value='${who}';m.dispatchEvent(new Event('change',{bubbles:true}))})(document.querySelector('#meSel'))`); await p.eval(`location.hash='#/tasks?role=all&f=all&task=${id}'`); await p.until("document.querySelector('#drawer.on .vpl')"); assert.equal(await p.eval("document.querySelectorAll('[data-vadd]').length"), 0); await p.close();
+  });
+  await step('real operation: the reviewer watches the submitted video beside the decision; a comment does not stop it, the decision goes through', async () => {
+    const site = await opsSite(serve, ['hc-0', 'gd', 'gm-0', 'gm-1', 'gm-2']), O = site.O, pid = await video(O, 'Lễ hội cồng chiêng'); while (O.cur(pid).k !== 'edit') { const x = await O.hand(pid); assert.ok((await O.judge(x.reviewer, x, 'approve')).ok); }
+    const x = await O.hand(pid, { url: `https://www.youtube.com/watch?v=${YT}` }), p = await shut(await signedIn(browser, site, x.reviewer)); await p.eval(`location.hash='#/tasks?role=all&task=${x.id}'`); await p.until("document.querySelector('#drawer.on [data-dt=out]')"); await p.eval("document.querySelector('[data-dt=out]').click()"); await p.until("document.querySelector('#drawer .vpl')");
+    assert.equal(await p.eval("document.querySelectorAll('#drawer .vpl img,iframe').length"), 0, 'nothing from YouTube before somebody presses'); assert.equal(await p.eval("document.querySelector('#drawer .lnk').href"), `https://www.youtube.com/watch?v=${YT}`); assert.equal(await p.eval("document.querySelectorAll('[data-vadd]').length"), 0); await p.shot(path.join(shots, 'v1-duyet.jpg'));
+    await p.eval("document.querySelector('#drawer .vpl').click()"); assert.ok((await src(p)).includes(YT)); await p.eval("document.querySelector('#drawer .vpf').mine=1"); assert.ok((await O.do(x.assignee, { op: 'comment', t: x.id, text: 'Đã thêm nhạc' })).ok); await p.eval('W3SOps.pull()'); await wait(900); assert.equal(await p.eval("document.querySelector('#drawer .vpf').mine"), 1);
+    await p.eval("document.querySelector('#drawer [data-a=approve]').click()"); for (let i = 0; i < 60 && O.task(x.id).status !== 'done'; i++) { await wait(150); if (i === 5) await p.eval("(b=>b&&b.click())([...document.querySelectorAll('#modal button')].find(b=>/^Duyệt/.test(b.innerText.trim())&&b.offsetParent))"); }
+    assert.equal(O.task(x.id).status, 'done'); await p.until("!document.querySelector('#drawer [data-a=approve]')"); assert.deepEqual(p.errors.filter(e => !/404/.test(e)), []); await p.close();
+  });
+}

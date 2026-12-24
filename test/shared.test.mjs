@@ -27,3 +27,9 @@ test('the same action sent again is queued once; an old page without a number st
 test('chat: a role hears its own private messages only', async () => {
   const C = company(); W.init(); await C.call('chat', { ch: 'dm:gm-1|kd-1', who: 'gm-1', text: 'riêng' }); await C.call('chat', { ch: 'all', who: 'gm-1', text: 'chung' }); const hear = async q => (await C.call('chat' + q)).msgs.map(m => m.text); assert.deepEqual(await hear('?who=kd-1'), ['riêng', 'chung']); assert.deepEqual(await hear('?who=kd-1&since=1'), ['chung']); assert.deepEqual(await hear('?who=ct'), ['chung']); assert.deepEqual(await hear(''), ['chung']);
 });
+test('a video link: cleaned by the server, taken for finished work too, refused by the folding browser when the person may not', async () => {
+  const S = W.init(), t = S.tasks.find(x => x.k === 'edit' && x.status === 'done'), C = company(); await C.put(); const put = (who, url) => C.call('act', { op: 'video', who, t: t.id, url }), last = () => JSON.parse(C.db.raw.prepare('SELECT body FROM work_actions ORDER BY id DESC LIMIT 1').get().body);
+  assert.ok((await put('ct', 'xem nhé youtu.be/3wMNUz_D91M')).ok); assert.equal(last().url, 'https://youtu.be/3wMNUz_D91M'); assert.equal(W.applyAction(last()), null); assert.equal(t.video, 'https://youtu.be/3wMNUz_D91M');
+  assert.equal((await put('ct', 'javascript:alert(1)')).ok, false); const other = W.PEOPLE.find(p => !['ct', 'gd', t.assignee, t.reviewer, W.P(t.pid).owner].includes(p.id)).id; assert.ok((await put(other, 'https://youtu.be/6Dp3xGBgku8')).ok); assert.equal(W.applyAction(last()), 'forbidden');
+  assert.ok((await put('ct', '')).ok); assert.equal(W.applyAction(last()), null); assert.equal(t.video, undefined);
+});
