@@ -1,5 +1,12 @@
 # Thay đổi
 
+## 1.2.0 (24/12/2026)
+
+Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
+
+- **Báo video đã xong qua Zalo:** ở chế độ Vận hành thật, duyệt xong một video thì bot gửi tên video và liên kết xem. Mặc định tắt, quản trị bật cho từng người. Thêm lệnh `/video`. Xem [hướng dẫn](docs/zalo-bot.md#báo-video-đã-xong).
+- **Kênh YouTube của công ty:** hiện ở trang Tổng quan, thanh bên của 3S Work và nút **YouTube** trong văn phòng 3D. Sửa danh sách `CHANNELS` trong `public/work-core.js` để đổi kênh.
+
 ## 1.1.0 (24/12/2026)
 
 Đang dùng bản 1.0 với dữ liệu trên máy chủ thì đọc [cách nâng cấp](docs/co-so-du-lieu.md#nâng-cấp-từ-bản-10) trước.

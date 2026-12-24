@@ -105,6 +105,7 @@ Thêm máy chủ MCP kiểu HTTP với địa chỉ `https://<trang của bạn>
 | Tên và chức vụ nhân viên | Trang **Danh bạ nhân sự** trong 3S Work, không cần sửa mã |
 | Phòng ban | `TEAMS`, `XTEAMS` trong `work-core.js`; `DEPTS`, `XFL` trong `index.html` |
 | Các bước của quy trình | `TPL` trong `work-core.js` |
+| Kênh YouTube của công ty | `CHANNELS` trong `work-core.js`, cả hai trang tự đổi theo |
 | Góc trải nghiệm | Danh sách `Z` trong `office-decor.js` |
 | Ngày Tết những năm sau 2031 | `TET` trong `office-decor.js` |
 | Tên, logo | `index.html`, `du-an.html`, `manifest.webmanifest`, `icon*` |

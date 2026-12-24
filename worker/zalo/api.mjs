@@ -2,7 +2,7 @@
    POST /api/zalo/report   (x-admin-key) – save today's work journal; {send:true} also sends the summary now
    POST /api/zalo/status   (x-admin-key) – bot / recipients / schedule status for the web panel
    POST /api/zalo/setup    (x-admin-key) – point the Zalo bot's webhook at this site
-   POST /api/zalo/webhook  (Zalo)        – messages sent to the bot: /dangky <mã>, /baocao, /huy, /id */
+   POST /api/zalo/webhook  (Zalo)        – messages sent to the bot: /dangky <mã>, /baocao, /video, /huy, /id */
 import {
   json, checkKey, adminReady, env, zalo, sanitizeJournal, saveJournal, sendSummary, sendText, secretOk, newWebhookSecret,
   getSubs, setSubs, recipients, getMeta, setMeta, sendHour, vnDate, store, siteUrl, sendProduct, message, ST
@@ -78,7 +78,7 @@ async function product(req) {
 
 /* ---------- messages sent to the bot ---------- */
 const at = () => String(sendHour()).padStart(2, '0') + ':00', H = t => [[t, ST.head]], cmdLine = (c, t) => [[c, ST.b], ': ' + t];
-const help = () => message([H('Bot 3S Office'), `Gửi báo cáo công việc của văn phòng 3D lúc ${at()} mỗi ngày.`, '', [['Các lệnh', ST.b]], cmdLine('/baocao', 'nhận báo cáo hôm nay'), cmdLine('/sanpham', 'nhận link và cách cài ứng dụng'), cmdLine('/id', 'xem mã cuộc trò chuyện'), cmdLine('/huy', 'ngừng nhận báo cáo'), cmdLine('/dangky', 'đăng ký nhận báo cáo. Gõ /dangky, dấu cách, rồi mã quản trị')]);
+const help = () => message([H('Bot 3S Office'), `Gửi báo cáo công việc của văn phòng 3D lúc ${at()} mỗi ngày.`, '', [['Các lệnh', ST.b]], cmdLine('/baocao', 'nhận báo cáo hôm nay'), cmdLine('/video', 'xem các video vừa được duyệt'), cmdLine('/sanpham', 'nhận link và cách cài ứng dụng'), cmdLine('/id', 'xem mã cuộc trò chuyện'), cmdLine('/huy', 'ngừng nhận báo cáo'), cmdLine('/dangky', 'đăng ký nhận báo cáo. Gõ /dangky, dấu cách, rồi mã quản trị')]);
 const NOT_YET = () => message([H('Bạn chưa đăng ký'), 'Gõ /dangky, dấu cách, rồi mã quản trị để nhận báo cáo.']);
 async function webhook(req) {
   if (!await secretOk(req.headers.get('x-bot-api-secret-token') || '')) return json({ ok: false }, 403);
@@ -117,6 +117,9 @@ async function webhook(req) {
   } else if (cmd === 'baocao' || cmd === 'báocáo') {
     if (!isSub) await sendText(chatId, NOT_YET());
     else await sendSummary(vnDate(), chatId);
+  } else if (cmd === 'video') { /* real work: only for those an administrator switched on, see worker/film.mjs */
+    const on = subs.some(s => s.id === chatId && s.v), st = await store();
+    await sendText(chatId, !isSub ? NOT_YET() : !on || !st.videos ? message([H('Chưa bật báo video'), 'Người quản trị bật cho bạn trong 3S Work: trang Tài khoản, mục Báo video qua Zalo.']) : await st.videos());
   } else if (cmd === 'sanpham' || cmd === 'sảnphẩm') {
     if (!isSub) await sendText(chatId, NOT_YET());
     else await sendProduct(siteUrl(req), chatId);

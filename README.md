@@ -92,7 +92,8 @@ Ngoài ra còn có:
 - **Danh bạ nhân sự:** sửa từng người hoặc dán cả danh sách từ Excel. Tên mới hiện luôn trong văn phòng 3D.
 - **Chat nội bộ** theo công ty, nhóm và dự án.
 - **Máy chủ MCP** với 8 công cụ, để trợ lý AI đọc công việc và gửi tin nhắn. Với công việc thật, trợ lý chỉ được đọc.
-- **Bot Zalo** gửi tóm tắt công việc mỗi ngày.
+- **Bot Zalo** gửi tóm tắt công việc mỗi ngày và báo khi có video được duyệt xong.
+- **Kênh YouTube của công ty** mở được ngay từ 3S Work và văn phòng 3D.
 - **Thử quy trình:** chế độ tập giao, nộp, duyệt mà không ảnh hưởng ai.
 
 ## Chạy thử trên máy

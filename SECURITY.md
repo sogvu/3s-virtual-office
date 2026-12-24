@@ -18,6 +18,7 @@ Chỉ dùng **Vận hành thật**. Chế độ Mô phỏng dùng chung không k
 - **Chỉ lưu dấu băm** của phiên, mã kích hoạt và mã cho trợ lý AI. Khóa truy cập chỉ lưu phần công khai.
 - **Phiên hết hạn** sau 2 ngày không dùng, tối đa 7 ngày. Khóa tài khoản là đăng xuất mọi máy.
 - **Thông báo trên thiết bị** là tín hiệu trống, chỉ gửi tới dịch vụ của Google, Apple, Microsoft và Mozilla. Đăng xuất hay khóa tài khoản thì gỡ thiết bị.
+- **Báo video qua Zalo** là phần duy nhất có nội dung đi qua Zalo: tên video, phòng, người làm, người duyệt, giờ và liên kết. Mặc định tắt, chỉ quản trị bật được cho từng người. Người được bật thấy video của mọi phòng.
 
 Còn thiếu: chưa có đơn vị độc lập đánh giá bảo mật. Bản nộp là liên kết, nên quyền xem tệp do nơi chứa tệp quản lý.
 

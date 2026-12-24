@@ -23,6 +23,7 @@ import '../public/work-core.js';
 import { chat, mcp } from './chat-mcp.mjs';
 import { ops, prune } from './ops.mjs';
 import { morning } from './push.mjs';
+import { recent } from './film.mjs';
 
 const W = globalThis.W3S;
 const LEASE = 45000, MAX_STATE = 1900000, MAX_ACT = 8 * 1024, KEEP_ACTS = 10 * 60000;
@@ -31,7 +32,7 @@ const HDR = { 'content-type': 'application/json; charset=utf-8', 'cache-control'
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
 const text = t => new Response(t, { headers: HDR });
 
-function bind(env) { globalThis.__ENV = env; globalThis.__KV = d1Store(env.DB); }
+function bind(env) { globalThis.__ENV = env; globalThis.__KV = { ...d1Store(env.DB), videos: () => recent(env.DB) }; }
 const sha = s => createHash('sha256').update(String(s)).digest();
 const ready = env => String(env.WORK_KEY || '').length >= 6;
 const keyOk = (env, k) => ready(env) && timingSafeEqual(sha(k), sha(env.WORK_KEY));

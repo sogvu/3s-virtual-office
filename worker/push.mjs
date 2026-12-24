@@ -20,7 +20,7 @@ const MOST = 36;
 const HOSTS = /^(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/;
 const no = error => ({ ok: false, error }), hour = t => new Date(t + TZ).getUTCHours(), dow = t => new Date(t + TZ).getUTCDay(), day = t => new Date(t + TZ).toISOString().slice(0, 10);
 export const quiet = t => hour(t) >= 21 || hour(t) < 7;
-const p2 = n => String(n).padStart(2, '0'), date = t => { const d = new Date(t + TZ); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
+const p2 = n => String(n).padStart(2, '0'); export const date = t => { const d = new Date(t + TZ); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
 function address(env, v) {
   if (typeof v !== 'string' || v.length > 1200) return ''; if (env.PUSH_TEST && v.startsWith(env.PUSH_TEST)) return v; /* set by the tests only: a pretend service on the same computer */
   let u; try { u = new URL(v); } catch { return ''; } return u.protocol === 'https:' && !u.port && !u.username && HOSTS.test(u.hostname) ? u.href : '';

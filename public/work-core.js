@@ -305,6 +305,16 @@ function health(p) {
 function progress(p) { if (p.status === 'done') return 100; if (p.kind === 'quick') return Math.round((T(p.cur) || { progress: 0 }).progress); const n = stagesOf(p).length + 2, cur = T(p.cur); let k = p.stage < 0 ? 0 : p.stage + 1; return Math.round((k + (cur ? cur.progress / 100 : 0)) / n * 100); }
 
 /* one number for the whole release, the same as in sw.js: a page and a server of different releases notice it */
-G.W3S = { BUILD: 27, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
+/* the company's own YouTube channels, shown in 3S Work and in the 3D office. Add a line here and both pages show it */
+const CHANNELS = [
+  { name: 'Comfort Zone TV', url: 'https://www.youtube.com/@ComfortZoneTV3s/videos' },
+  { name: 'Funny Pet\'s Life', url: 'https://www.youtube.com/@funnypetslife67911' },
+  { name: 'Level UP', url: 'https://www.youtube.com/@LevelUPAnimations' },
+  { name: 'MAI PM', url: 'https://www.youtube.com/@MAIPM1102' },
+  { name: 'Baby Zoo Kids Songs', url: 'https://www.youtube.com/@babyzookidssongs' },
+  { name: 'Daily Paw Stories', url: 'https://www.youtube.com/@Daily_Paw_Stories' },
+  { name: 'Doctora Sophia Español', url: 'https://www.youtube.com/@DoctorSophiaESP' },
+  { name: 'Natural Days Life', url: 'https://www.youtube.com/@NaturalDaysLife' }];
+G.W3S = { BUILD: 28, CHANNELS, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
   get S() { return S; }, load, save, reset, init, use, prune, applyAction, index, P, T, tasksOf, stagesOf, createProject, start, submit, approve, rework, comment, step, tick, teamStats, health, progress, stageName: TPL_STAGE, nm };
 })(typeof window !== 'undefined' ? window : globalThis);

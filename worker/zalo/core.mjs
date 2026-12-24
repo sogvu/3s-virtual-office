@@ -4,9 +4,9 @@
      ZALO_ADMIN_KEY   – a password you choose (≥ 8 characters); the web page and /dangky use it
    Optional: ZALO_SEND_HOUR (0–23, Vietnam time, default 18), ZALO_CHAT_IDS (extra chat ids, comma separated) */
 import { randomBytes, createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { buildSummary, message, ST, vnDate, vnHour } from './format.mjs';
+import { buildSummary, message, ST, vnDate, vnHour, ZALO_MAX } from './format.mjs';
 
-export { buildSummary, message, ST, vnDate, vnHour };
+export { buildSummary, message, ST, vnDate, vnHour, ZALO_MAX };
 
 export const env = k => {
   const cf = globalThis.__ENV; if (cf) { const v = cf[k]; return v == null ? '' : String(v); } /* Cloudflare Worker bindings */

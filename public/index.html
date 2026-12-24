@@ -250,6 +250,7 @@ body{-webkit-font-smoothing:antialiased}
 .co{border-radius:16px;padding:16px 14px 12px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden;box-shadow:0 10px 24px -16px rgba(15,23,42,.45)}
 .co::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
 .co::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%)}
+.ytp{display:inline-block;position:relative;width:18px;height:13px;margin-right:6px;border-radius:4px;background:#d9261c;vertical-align:-2px}.ytp::after{content:'';position:absolute;left:7px;top:3px;border:solid transparent;border-width:3.5px 0 3.5px 6px;border-left-color:#fff}.yt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.yt a{text-decoration:none;color:var(--ink)}#ytL{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:14px}#ytL a{min-height:44px;display:flex;align-items:center}
 .co h5{margin:0;font:700 17px 'Chakra Petch',sans-serif;color:var(--c)}
 .co p{margin:2px 0 10px;color:var(--mute);font-size:12px}
 .co dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
@@ -386,7 +387,7 @@ body.roam .flr{display:none!important}
 
 <section class="dock card" id="dock">
   <div class="dh"><h2>Điều phối liên phòng ban</h2>
-    <button class="b pri" id="agB" aria-haspopup="dialog">🤖 AI Agent</button><button class="b on" id="autoB" aria-pressed="true">Tự động: BẬT</button><button class="b" id="repB">Báo cáo tháng</button><button class="b" id="zaloB" aria-haspopup="dialog" title="Bot Zalo gửi báo cáo công việc mỗi ngày">📲 Zalo</button><button class="b" id="instB" hidden title="Cài 3S Office như một ứng dụng">⬇ Cài app</button><button class="b" id="resetB">Đặt lại</button><button class="b" id="bigB">Mở rộng</button></div>
+    <button class="b pri" id="agB" aria-haspopup="dialog">🤖 AI Agent</button><button class="b on" id="autoB" aria-pressed="true">Tự động: BẬT</button><button class="b" id="repB">Báo cáo tháng</button><button class="b" id="zaloB" aria-haspopup="dialog" title="Bot Zalo gửi báo cáo công việc mỗi ngày">📲 Zalo</button><button class="b" id="ytB" aria-haspopup="dialog" title="Các kênh YouTube của công ty"><i class="ytp" aria-hidden="true"></i>YouTube</button><button class="b" id="instB" hidden title="Cài 3S Office như một ứng dụng">⬇ Cài app</button><button class="b" id="resetB">Đặt lại</button><button class="b" id="bigB">Mở rộng</button></div>
   <div class="feed" id="feed"></div>
   <form class="frm" id="jobF">
     <select id="team" aria-label="Nhóm sản xuất"></select>
@@ -431,6 +432,11 @@ body.roam .flr{display:none!important}
   <section id="agRepW" hidden><h4>🏁 Báo cáo của Chủ tịch AI</h4><div class="out" id="agRep"></div></section>
 </div></div>
 
+<div class="modal" id="ytM" role="dialog" aria-modal="true" aria-labelledby="ytT"><div class="mb sm card">
+  <div class="mh"><div style="margin-right:auto"><h3 id="ytT">Kênh YouTube của công ty</h3><p>Bấm vào tên kênh để mở YouTube ở thẻ mới.</p></div><button class="b" id="ytX">Đóng</button></div>
+  <div class="yt" id="ytL"></div>
+</div></div>
+
 <div class="modal" id="zm" role="dialog" aria-modal="true" aria-labelledby="zT"><div class="mb card zmb">
   <div class="mh"><div><h3 id="zT">📲 Bot Zalo · báo cáo công việc hằng ngày</h3><p>Văn phòng tự ghi nhật ký công việc trong ngày (video, mục tiêu AI Agent, báo cáo tháng). Bot Zalo gửi báo cáo cho bạn lúc <b id="zHour">18:00</b> mỗi ngày.</p></div><button class="b" id="zX">Đóng</button></div>
   <div class="zgrid">
@@ -462,11 +468,11 @@ body.roam .flr{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="office-art.js?v=27"></script>
-<script src="office-iso.js?v=27"></script>
-<script src="office-decor.js?v=27"></script>
-<script src="work-core.js?v=27"></script>
-<script src="office-screens.js?v=27"></script>
+<script src="office-art.js?v=28"></script>
+<script src="office-iso.js?v=28"></script>
+<script src="office-decor.js?v=28"></script>
+<script src="work-core.js?v=28"></script>
+<script src="office-screens.js?v=28"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -2167,10 +2173,13 @@ const SAMPLE=[{code:'MẪU-01',team:'kd',topic:'Chuyến xe đêm cuối cùng',
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function projRows(list){return list.length?`<div class="tblw"><table><thead><tr><th>Mã</th><th>Nhóm</th><th>Chủ đề</th><th>Bước hiện tại</th><th>Trạng thái</th></tr></thead><tbody>${list.map(x=>`<tr class="${x.sample?'':'clk'}" data-code="${esc(x.code)}"><td>${esc(x.code)}</td><td>${D[x.team].short}</td><td>${esc(x.topic)}</td><td>${esc(x.step)}</td><td><span class="pill ${x.status==='Hoàn tất'?'p-idle':x.status==='Đang chạy'?'p-work':'p-wait'}">${esc(x.status)}${x.sample?' (mẫu)':''}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Chưa có dự án.</p>'}
 function memRows(list){return `<div class="tblw"><table><thead><tr><th>Nhân sự</th><th>Vai trò</th><th>Phòng ban</th><th>Trạng thái</th><th>Hoạt động</th></tr></thead><tbody>${list.map(p=>`<tr class="clk" data-pid="${p.id}"><td><b>${p.name}</b></td><td>${p.rt}</td><td>${D[p.dept].name}</td><td><span class="pill p-${p.act.k}">${ACT[p.act.k]}</span></td><td>${esc(p.act.t)}</td></tr>`).join('')}</tbody></table></div>`}
-const COINFO=[{id:'media',room:'gd',name:'3S Media',sub:'Sản xuất nội dung YouTube · 5 kênh',color:0xFE9E1D,depts:['gd','hc',...TEAMS,...XT.filter(t=>t.co==='3S Media').map(t=>t.id)],rev:'2,4 tỷ',kpi:()=>`${doneCount} video xong · ${running.size} đang sản xuất`},
+const COINFO=[{id:'media',room:'gd',name:'3S Media',sub:`Sản xuất nội dung YouTube · ${window.W3S.CHANNELS.length} kênh`,color:0xFE9E1D,depts:['gd','hc',...TEAMS,...XT.filter(t=>t.co==='3S Media').map(t=>t.id)],rev:'2,4 tỷ',kpi:()=>`${doneCount} video xong · ${running.size} đang sản xuất`},
  {id:'ads',depts:['ads',...XT.filter(t=>t.co==='3S Ads').map(t=>t.id)],room:'ads',name:'3S Ads',sub:'Quảng cáo & thương hiệu',rev:'1,1 tỷ',kpi:()=>'12 chiến dịch · ROAS 3,4'},{id:'std',depts:['std',...XT.filter(t=>t.co==='3S Studio').map(t=>t.id)],room:'std',name:'3S Studio',sub:'Quay phim & livestream',rev:'0,8 tỷ',kpi:()=>'Studio kín 78% · 9 livestream/tuần'},
  {id:'tec',depts:['tec',...XT.filter(t=>t.co==='3S Tech').map(t=>t.id)],room:'tec',name:'3S Tech',sub:'Công nghệ & AI',rev:'0,6 tỷ',kpi:()=>'2 sản phẩm AI nội bộ'},{id:'acd',room:'acd',name:'3S Academy',sub:'Đào tạo sáng tạo nội dung',rev:'0,5 tỷ',kpi:()=>'214 học viên · 3 khóa'},...(XT.length?[{id:'grp',room:'str',name:'Khối chức năng',sub:'CSKH, Kinh doanh, Marketing, Tài chính, Pháp chế, Chiến lược',color:0xC2A24A,depts:['ct',...XT.filter(t=>t.co==='3S Group').map(t=>t.id)],rev:'—',kpi:()=>'Phục vụ cả 5 công ty'}]:[])];
-function grpHTML(){return `<div class="note">Tập đoàn 3S Group: Chủ tịch ${esc(CT.name)}, ${P.length} nhân sự, 5 công ty. Nhân sự và trạng thái lấy từ phiên này; doanh thu và chỉ số công ty con là số liệu mẫu để minh họa.</div><div class="cos">${COINFO.map(c=>{const ps=P.filter(p=>(c.depts||[c.id]).includes(p.dept)),col=hex(c.color||D[c.id].color);return `<div class="co" style="--c:${col}"><h5>${c.name}</h5><p>${c.sub}</p><dl><div><dt>Nhân sự</dt><dd>${ps.length}</dd></div><div><dt>Đang bận</dt><dd>${ps.filter(p=>p.act.k!=='idle').length}</dd></div></dl><small>${c.kpi()}<br>Doanh thu tháng (mẫu): <b>${c.rev}</b></small><button class="b" data-go="${c.room}">Xem trên 3D</button></div>`}).join('')}</div><h4 style="margin:14px 0 6px">Ban lãnh đạo</h4>${memRows([CT,GD,...SUBS.map(s=>TM[s].lead)])}`}
+const ytLinks=()=>window.W3S.CHANNELS.map(x=>`<a class="b" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" title="Mở kênh YouTube ${esc(x.name)} ở thẻ mới"><i class="ytp" aria-hidden="true"></i>${esc(x.name)}</a>`).join('');$('#ytL').innerHTML=ytLinks();
+{const m=$('#ytM');let from=null;const shut=()=>{m.classList.remove('on');(from&&from.isConnected?from:$('#ytB')).focus()};document.addEventListener('click',e=>{const b=e.target.closest('#ytB,[data-yt]');if(b){from=b;m.classList.add('on');$('#ytL a').focus()}});$('#ytX').addEventListener('click',shut);m.addEventListener('click',e=>{if(e.target===m)shut()});
+ m.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut()}if(e.key==='Tab'){const l=[...m.querySelectorAll('button,a')],i=l.indexOf(document.activeElement),n=(i+(e.shiftKey?-1:1)+l.length)%l.length;e.preventDefault();l[n].focus()}})}
+function grpHTML(){return `<div class="note">Tập đoàn 3S Group: Chủ tịch ${esc(CT.name)}, ${P.length} nhân sự, 5 công ty. Nhân sự và trạng thái lấy từ phiên này; doanh thu và chỉ số công ty con là số liệu mẫu để minh họa.</div><div class="cos">${COINFO.map(c=>{const ps=P.filter(p=>(c.depts||[c.id]).includes(p.dept)),col=hex(c.color||D[c.id].color);return `<div class="co" style="--c:${col}"><h5>${c.name}</h5><p>${c.sub}</p><dl><div><dt>Nhân sự</dt><dd>${ps.length}</dd></div><div><dt>Đang bận</dt><dd>${ps.filter(p=>p.act.k!=='idle').length}</dd></div></dl><small>${c.kpi()}<br>Doanh thu tháng (mẫu): <b>${c.rev}</b></small><button class="b" data-go="${c.room}">Xem trên 3D</button>${c.id==='media'?`<div class="yt"><button class="b" data-yt><i class="ytp" aria-hidden="true"></i>${window.W3S.CHANNELS.length} kênh YouTube</button></div>`:''}</div>`}).join('')}</div><h4 style="margin:14px 0 6px">Ban lãnh đạo</h4>${memRows([CT,GD,...SUBS.map(s=>TM[s].lead)])}`}
 function renderBiz(){const tabs=[['grp','Tập đoàn · Tổng quan'],['ov','3S Media · Tổng quan'],...TEAMS.map(t=>[t,D[t].name]),['hc','HCNS · Kế toán, HR, Sự kiện, Hành chính'],...SUBS.map(t=>[t,D[t].short]),['dir','Danh bạ '+P.length+' nhân sự']];
  $('#bizTabs').innerHTML=tabs.map(([k,l])=>`<button class="b" data-t="${k}" aria-pressed="${k===bizTab}">${l}</button>`).join('');const B=$('#bizBody');
  if(detail){const x=projects.find(q=>q.code===detail);if(x){B.innerHTML=`<button class="b" id="dBack">← Quay lại</button> <button class="b pri" id="dCopy">Sao chép gói video</button> <span class="hint" id="dMsg"></span><h3 style="margin:12px 0 4px">${esc(x.code)} · ${esc(x.topic)}</h3><p class="hint" style="padding:0">Nhóm ${D[x.team].name} · ${FMT(x.format)} · ${esc(x.status)}</p>`+STEPS.filter(s=>x.out[s.k]).map(s=>`<h4 style="margin:12px 0 4px;font-size:12px;color:var(--mute)">${s.n}</h4><div class="out">${esc(x.out[s.k])}</div>`).join('');return}detail=null}
@@ -2231,7 +2240,7 @@ const ROLEMOCK={lead:['• Chốt hướng nội dung dựa trên số liệu v�
  qtk:['• Khung đăng tốt nhất: T5 19:30 và T7 20:00','• KPI 48 giờ: CTR ≥ 6%, giữ chân ≥ 45%','• A/B test 2 thumbnail, theo dõi sau 24 giờ'],
  kt:['• Ngân sách đề xuất: 15–20 triệu mỗi video','• Tối ưu: thuê thiết bị theo tuần, dùng lại nhạc đã mua','• Báo cáo chi phí gửi Giám đốc thứ Sáu'],
  hr:['• Cần thêm 1 Editor bán thời gian trong 2 tuần','• Mở lịch phỏng vấn thứ Ba, onboarding thứ Hai','• Đề xuất thưởng nóng khi đạt KPI'],
- sk:['• Tổ chức buổi chia sẻ kinh nghiệm nội bộ cuối tuần','• Truyền thông nội bộ về mục tiêu tuần'],hcl:['• Đặt Phòng họp 2 cho buổi duyệt','• Chuẩn bị thiết bị quay bổ sung'],gd:['• 3S Media: giữ lịch đăng 5 kênh, dồn lực cho kênh tăng trưởng nhanh nhất','• Phối hợp 3S Ads quảng bá video mới, 3S Studio quay series lớn','• Báo cáo tiến độ cho Chủ tịch mỗi thứ Sáu'],
+ sk:['• Tổ chức buổi chia sẻ kinh nghiệm nội bộ cuối tuần','• Truyền thông nội bộ về mục tiêu tuần'],hcl:['• Đặt Phòng họp 2 cho buổi duyệt','• Chuẩn bị thiết bị quay bổ sung'],gd:['• 3S Media: giữ lịch đăng đều các kênh, dồn lực cho kênh tăng trưởng nhanh nhất','• Phối hợp 3S Ads quảng bá video mới, 3S Studio quay series lớn','• Báo cáo tiến độ cho Chủ tịch mỗi thứ Sáu'],
  ct:['• Phân bổ nguồn lực giữa 5 công ty theo mục tiêu quý','• Ưu tiên dự án liên kết giữa 3S Media và các công ty con','• Họp HĐQT duyệt ngân sách vào thứ Hai']};
 const SUBMOCK={ads:{lead:['• Chốt chiến dịch 4 tuần, ưu tiên video dọc 15 giây','• Copywriter viết concept, Designer làm key visual, Media Buyer lập ngân sách','• Duyệt sáng tạo trước thứ Năm'],bt:['• Concept 1: KOC trải nghiệm thật','• Concept 2: Trước – sau trong 15 giây','• Slogan đề xuất: “Chạm là mê”'],edit:['• Key visual theo màu thương hiệu, 3 kích thước','• TVC 15 giây và bản cắt 6 giây','• Bàn giao bản nháp trong 48 giờ'],qtk:['• Ngân sách: 60% TikTok, 30% Meta, 10% YouTube','• Mục tiêu ROAS 3,5, CPM dưới 25.000đ','• Báo cáo tối ưu mỗi 3 ngày']},
  std:{lead:['• Xếp lịch studio: 3 buổi quay, 2 buổi livestream','• Phân công đạo diễn, quay phim, kỹ thuật','• Kiểm tra thiết bị trước 1 ngày'],bt:['• Storyboard 12 cảnh, mở đầu bằng cận mặt','• Bối cảnh tối, đèn viền màu thương hiệu','• Thời lượng quay dự kiến 4 giờ'],edit:['• 2 máy quay 4K, 1 gimbal, đèn LED 3 điểm','• Chỉnh màu tông ấm, xuất bản dọc và ngang','• Sao lưu footage ngay sau buổi quay'],qtk:['• Livestream song song YouTube, TikTok, Facebook','• Bitrate 6.000 kbps, có đường truyền dự phòng','• Test âm thanh, tín hiệu 30 phút trước giờ lên sóng']},
@@ -2246,7 +2255,7 @@ const SUBKW={ads:/3s ads|quảng cáo|chiến dịch|thương hiệu|nhãn hàng
 function heuristicPlan(goal){const sub=SUBS.find(s=>SUBKW[s].test(goal));
  if(!sub&&/tập đoàn|các công ty|hợp nhất|toàn bộ công ty/i.test(goal))return {summary:'Mỗi công ty đặt mục tiêu dựa trên báo cáo hợp nhất, Chủ tịch tổng hợp thành kế hoạch tập đoàn.',src:'sim',tasks:[
   {id:'t1',who:HC[0].id,title:'Báo cáo hợp nhất',task:'Tổng hợp doanh thu và chi phí của 5 công ty, chỉ ra công ty tăng trưởng tốt nhất.',tool:'group',after:[]},
-  {id:'t2',who:GD.id,title:'Mục tiêu 3S Media',task:'Đề xuất mục tiêu cho 3S Media và 5 kênh YouTube.',tool:'none',after:['t1']},
+  {id:'t2',who:GD.id,title:'Mục tiêu 3S Media',task:'Đề xuất mục tiêu cho 3S Media và các kênh YouTube.',tool:'none',after:['t1']},
   ...SUBS.map((s,i)=>({id:'t'+(i+3),who:TM[s].lead.id,title:'Mục tiêu '+D[s].short,task:`Đề xuất mục tiêu cho ${D[s].name} và cách hỗ trợ 3S Media.`,tool:'analytics',after:['t1']}))]};
  if(sub){const T=TM[sub],tasks=[{id:'t1',who:T.qtk.id,title:'Phân tích số liệu',task:`Xem số liệu vận hành ${D[sub].short} 30 ngày, tìm điểm mạnh, điểm yếu liên quan mục tiêu.`,tool:'analytics',after:[]},
   {id:'t2',who:T.bt.id,title:'Đề xuất ý tưởng',task:'Đề xuất 3 hướng triển khai bám xu hướng.',tool:'trends',after:[]},
@@ -2265,7 +2274,7 @@ function heuristicPlan(goal){const sub=SUBS.find(s=>SUBKW[s].test(goal));
  tasks.push({id:'t6',who:T.qtk2.id,title:'Lịch đăng & KPI',task:'Đề xuất lịch đăng và KPI 48 giờ.',tool:'calendar',after:['t4']});
  return {summary:`Tập trung nhóm ${D[team].name}: dùng số liệu và xu hướng để chọn nội dung, sản xuất rồi lên lịch đăng.`,tasks,src:'sim'}}
 async function planGoal(goal,run){
- if(sampleFn){try{const txt=await withSlot(()=>ask(`Bạn là ${CT.name}, Chủ tịch AI của Tập đoàn 3S Group gồm 5 công ty: 3S Media (sản xuất YouTube, 5 kênh), 3S Ads (quảng cáo), 3S Studio (quay phim, livestream), 3S Tech (công nghệ, AI), 3S Academy (đào tạo). Bạn điều phối một đội AI agent; mỗi agent là một nhân sự:\nid | tên | vai trò | phòng ban\n${roster()}\n\nCông cụ agent có thể dùng: analytics (số liệu kênh hoặc công ty), group (báo cáo hợp nhất tập đoàn), trends (xu hướng tìm kiếm), calendar (lịch đăng), ledger (sổ kế toán), hr (hồ sơ nhân sự), none.\n\nMục tiêu từ người dùng: "${goal}"\n\nLập kế hoạch 3–6 việc, giao đúng người theo vai trò và phòng ban. Việc nào cần kết quả của việc trước thì ghi id việc đó vào "after". Chỉ trả về JSON hợp lệ, không giải thích, không markdown:\n{"summary":"chiến lược trong 1 câu","tasks":[{"id":"t1","who":"<id nhân sự>","title":"tối đa 6 từ","task":"mô tả cụ thể 1–2 câu","tool":"analytics|group|trends|calendar|ledger|hr|none","after":[]}]}`,{signal:run.ac.signal,cache:false}));
+ if(sampleFn){try{const txt=await withSlot(()=>ask(`Bạn là ${CT.name}, Chủ tịch AI của Tập đoàn 3S Group gồm 5 công ty: 3S Media (sản xuất YouTube), 3S Ads (quảng cáo), 3S Studio (quay phim, livestream), 3S Tech (công nghệ, AI), 3S Academy (đào tạo). Bạn điều phối một đội AI agent; mỗi agent là một nhân sự:\nid | tên | vai trò | phòng ban\n${roster()}\n\nCông cụ agent có thể dùng: analytics (số liệu kênh hoặc công ty), group (báo cáo hợp nhất tập đoàn), trends (xu hướng tìm kiếm), calendar (lịch đăng), ledger (sổ kế toán), hr (hồ sơ nhân sự), none.\n\nMục tiêu từ người dùng: "${goal}"\n\nLập kế hoạch 3–6 việc, giao đúng người theo vai trò và phòng ban. Việc nào cần kết quả của việc trước thì ghi id việc đó vào "after". Chỉ trả về JSON hợp lệ, không giải thích, không markdown:\n{"summary":"chiến lược trong 1 câu","tasks":[{"id":"t1","who":"<id nhân sự>","title":"tối đa 6 từ","task":"mô tả cụ thể 1–2 câu","tool":"analytics|group|trends|calendar|ledger|hr|none","after":[]}]}`,{signal:run.ac.signal,cache:false}));
   const m=txt.match(/\{[\s\S]*\}/);const j=JSON.parse(m[0]);const seen=new Set(),tasks=[];
   for(const t of [].concat(j.tasks||[])){if(tasks.length>=6)break;const id=String(t&&t.id||'');if(!id||seen.has(id)||!byId[t.who])continue;
    tasks.push({id,who:t.who,title:String(t.title||'Nhiệm vụ').slice(0,60),task:String(t.task||'').slice(0,320),tool:TOOLS[t.tool]?t.tool:'none',after:[].concat(t.after||[]).map(String).filter(a=>seen.has(a))});seen.add(id)}
@@ -2659,12 +2668,12 @@ body.tv.tvidle #tvO .tvc button{opacity:0}
 <div class="tvc"><b data-tc>--:--</b><small data-td></small><button type="button" data-x aria-label="Thoát chế độ trình chiếu">✕ Thoát (Esc)</button></div>
 <div class="tvbar"><div class="tvk"><div><small>Đang làm</small><b data-k="doing">0</b></div><div><small>Chờ duyệt</small><b data-k="review">0</b></div><div><small>Xong hôm nay</small><b data-k="done">0</b></div><div><small>Dự án đang chạy</small><b data-k="proj">0</b></div></div><div class="tvt" data-tk></div></div></div>
 <div id="wcard" role="dialog" aria-label="Tình hình công việc phòng ban"></div>
-<script src="work-gen.js?v=27"></script>
-<script src="work-sync.js?v=27"></script>
-<script src="work-selectors.js?v=27"></script>
-<script src="work-rules.js?v=27"></script>
-<script src="work-store.js?v=27"></script>
-<script src="work-ops.js?v=27"></script>
+<script src="work-gen.js?v=28"></script>
+<script src="work-sync.js?v=28"></script>
+<script src="work-selectors.js?v=28"></script>
+<script src="work-rules.js?v=28"></script>
+<script src="work-store.js?v=28"></script>
+<script src="work-ops.js?v=28"></script>
 <script>
 /* Office ↔ 3S Work bridge: the 3D office reads the same project data as du-an.html */
 /* RW: the trial area or the server, when that is the mode chosen in 3S Work. The office then only shows those records: no company clock, no simulated work */

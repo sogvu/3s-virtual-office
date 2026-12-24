@@ -19,6 +19,19 @@ Văn phòng 3D ghi lại nhật ký trong ngày: video đã làm, mục tiêu gi
 | `ZALO_SEND_HOUR` | Giờ gửi, từ 0 đến 23. Mặc định 18 |
 | `ZALO_CHAT_IDS` | Người nhận thêm, cách nhau bằng dấu phẩy |
 
+## Báo video đã xong
+
+Khi người duyệt bấm **Duyệt** cho một video ở chế độ [Vận hành thật](van-hanh-that.md), bot nhắn tên video, người làm, người duyệt và liên kết xem.
+
+1. Người nhận đã đăng ký với bot bằng `/dangky`.
+2. Quản trị mở trang **Tài khoản** trong 3S Work, mục **Báo video qua Zalo**, bấm **Bật** cạnh tên người nhận. Bot nhắn thử ngay.
+
+- Mặc định tắt với mọi người. Người được bật nhận video của mọi phòng, tối đa 10 người.
+- Bot báo khi duyệt xong bước *Dựng video*, *Đăng video*, *Hậu kỳ & highlight*, *Quay & dựng bài học*. Việc nhanh và bước tự đặt tên được báo khi tên việc có chữ video, clip, reel, short, hoặc liên kết dẫn thẳng tới một video.
+- Bot gửi liên kết, không gửi tệp video. Quyền xem do nơi chứa video quản lý.
+
+Phần này mới thử với máy chủ Zalo giả.
+
 ## Lệnh
 
 | Lệnh | Tác dụng |
@@ -26,7 +39,8 @@ Văn phòng 3D ghi lại nhật ký trong ngày: video đã làm, mục tiêu gi
 | `/dangky <mã>` | Nhận tóm tắt hằng ngày. Nhập sai 5 lần thì bị khóa 1 giờ |
 | `/baocao` | Nhận ngay bản tóm tắt hôm nay |
 | `/sanpham` | Nhận link trang và cách cài như ứng dụng |
-| `/huy` | Ngừng nhận |
+| `/video` | Xem lại tối đa 5 video vừa được duyệt. Chỉ dùng được sau khi quản trị bật |
+| `/huy` | Ngừng nhận tóm tắt và báo video |
 | `/id` | Xem chat_id của bạn |
 
 ## Lưu ý

@@ -92,7 +92,8 @@ Also included:
 - **Staff directory:** edit people one by one or paste a whole list from Excel. New names show up in the 3D office.
 - **Internal chat** for the company, teams and projects.
 - **MCP server** with 8 tools, so AI assistants can read tasks and post messages. For real work they can only read.
-- **Zalo bot** that sends a daily work summary.
+- **Zalo bot** that sends a daily work summary and tells you when a video has been approved.
+- **Your company's YouTube channels**, one press away in 3S Work and in the 3D office.
 - **Practice space** to try assigning, submitting and approving without affecting anyone.
 
 ## Run it locally

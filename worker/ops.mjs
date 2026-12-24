@@ -15,6 +15,7 @@ import '../public/work-core.js';
 import '../public/work-rules.js';
 import * as A from './auth.mjs';
 import * as P from './push.mjs';
+import * as F from './film.mjs';
 
 const W = globalThis.W3S, R = globalThis.W3SRules, DAY = 864e5;
 const HDR = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
@@ -83,7 +84,7 @@ async function project(db, me, id) {
 /* ---------- one command ---------- */
 const person = r => r && { id: r.id, name: r.name, title: r.title, role: r.role, team: r.team || null, active: !!r.active };
 const bare = o => { const { no: a, code: b, nc: c, seq: d, ...x } = o; return JSON.stringify(x); };
-async function act(db, me, b, now, tell) {
+async function act(db, me, b, now, tell, film) {
   const ids = [b.to, b.lead, b.assignee, b.reviewer, ...(Array.isArray(b.items) ? b.items.slice(0, 20).flatMap(x => x ? [x.assignee, x.reviewer] : []) : [])].filter(idOk), tid = R.TASK_OPS.has(b.op) || b.op === 'measure' ? (idOk(b.t) ? b.t : '') : '', pid = R.TASK_OPS.has(b.op) ? '' : idOk(b.p) ? b.p : '', sub = typeof b.sub === 'string' ? b.sub.slice(0, 60) : '';
   for (let turn = 0; turn < 3; turn++) {
     const [rc, tr, pr, sr, pe, te, hold] = (await db.batch([
@@ -117,7 +118,7 @@ async function act(db, me, b, now, tell) {
     if (join.size) { const j = JSON.stringify([...join]), fresh = 'EXISTS (SELECT 1 FROM json_each(?2) j WHERE NOT EXISTS (SELECT 1 FROM ops_members m WHERE m.person = j.value AND m.pid = ?1))';
       if (!r.isNew) { q(`UPDATE ops_tasks SET seq = ${SEQ} WHERE pid = ?1 AND ${fresh}`, key, j); q(`UPDATE ops_projects SET seq = ${SEQ} WHERE id = ?1 AND ${fresh}`, key, j); } q('INSERT OR IGNORE INTO ops_members (pid, person, at) SELECT ?1, value, ?3 FROM json_each(?2)', key, j, now); }
     if (r.unmember) { q('DELETE FROM ops_members WHERE pid = ? AND person = ?', key, r.unmember[0]); q('UPDATE ops_people SET scope = scope + 1 WHERE id = ?', r.unmember[0]); }
-    try { await db.batch(l); if (tos.length) tell(tos, L.op === 'comment' ? 'c' : 'w'); return { ok: true, ...out }; }
+    try { await db.batch(l); if (tos.length) tell(tos, L.op === 'comment' ? 'c' : 'w'); if (b.op === 'approve' && F.isFilm(t.k, t.name, c.sub.url)) film({ k: t.k, topic: p.topic, team: p.team, by: c.sub.by, who: me.id, url: c.sub.url, at: now }); return { ok: true, ...out }; }
     catch (e) { if (!/constraint/i.test(e.message)) throw e; /* somebody was faster: read again, the rules then say exactly why, or it simply goes through */ }
   }
   return no('conflict');
@@ -169,12 +170,13 @@ async function admin(db, me, b, now, env) {
   if (!b) { const [u, k, l] = await db.batch([
       db.prepare("SELECT p.id, p.name, p.title, p.team, p.active, u.id AS user, u.admin, u.status, u.last_login AS last, u.sso IS NOT NULL AS sso, (SELECT count(*) FROM ops_creds c WHERE c.user = u.id) AS keys, i.invite FROM ops_people p LEFT JOIN ops_users u ON u.person = p.id LEFT JOIN (SELECT user, max(expires) AS invite FROM ops_invites WHERE used IS NULL GROUP BY user) i ON i.user = u.id"),
       db.prepare('SELECT id, name, team, created, created_by AS by, expires, used, revoked FROM ops_tokens ORDER BY created DESC LIMIT 100'), db.prepare("SELECT id, at, who, op, d FROM (SELECT * FROM ops_log ORDER BY id DESC LIMIT 5000) WHERE area = 'account' ORDER BY id DESC LIMIT 100")]);
-    return { ok: true, sso: A.ssoOn(env), people: u.results, tokens: k.results, log: l.results.map(x => ({ ...x, d: JSON.parse(x.d) })) }; }
+    return { ok: true, sso: A.ssoOn(env), zalo: await F.receivers(), people: u.results, tokens: k.results, log: l.results.map(x => ({ ...x, d: JSON.parse(x.d) })) }; }
   const act = String(b.act || ''), u = idOk(b.person) ? await db.prepare('SELECT p.id, p.active, u.id AS user, u.admin, u.status FROM ops_people p LEFT JOIN ops_users u ON u.person = p.id WHERE p.id = ?').bind(b.person).first() : null;
   const last = "NOT EXISTS (SELECT 1 FROM ops_users o WHERE o.admin = 1 AND o.status = 'active' AND o.id <> ?1)", out = uid => db.prepare('DELETE FROM ops_sessions WHERE user = ?').bind(uid);
   if (act === 'names') { /* the names the company already edited in the shared simulation; nothing else is taken from it */
     const r = await db.prepare("SELECT json_extract(body, '$.names') AS n FROM work_state WHERE id = 1 AND json_valid(body)").first().catch(() => null); let n = {}; try { n = JSON.parse((r && r.n) || '{}') || {}; } catch {} const list = Object.entries(n).filter(([id, v]) => W.PERSON[id] && Array.isArray(v)).map(([id, v]) => [id, v[0], v[1]]); return list.length ? people(db, me, { list }, now) : no('nothing'); }
   if (act === 'token') { const name = str(b.name, 60), days = Math.max(1, Math.min(365, Math.round(+b.days) || 90)), team = b.team ? String(b.team) : null; if (!name) return no('need_topic'); if (team && !W.TEAM[team]) return no('bad_team'); const v = '3so_' + A.b64(A.rand(32)); await db.batch([db.prepare('INSERT INTO ops_tokens (id, hash, name, team, created, created_by, expires) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(A.newId('k'), await A.sha(v), name, team, now, me.id, now + days * DAY), note(db, now, me.id, 'token', { name, team, days })]); return { ok: true, token: v }; }
+  if (act === 'zalo') return F.choose(String(b.h || ''), !!b.on, (op, d) => note(db, now, me.id, op, d).run()); /* who gets finished videos on Zalo, see film.mjs */
   if (act === 'untoken') { const r = await db.prepare('UPDATE ops_tokens SET revoked = ? WHERE id = ? AND revoked IS NULL').bind(now, String(b.id || '')).run(); if (!r.meta.changes) return no('not_found'); await note(db, now, me.id, 'untoken', { id: String(b.id) }).run(); return { ok: true }; }
   /* a whole department at once: a code for everybody in the list who has never signed in. Five statements whatever the number of people (the free plan allows 50 per request).
      Whoever already works, is locked or has left is skipped and named, so a second press can never sign anybody out */
@@ -232,9 +234,10 @@ export async function ops(req, env, route, ctx) {
   if (route === 'push') return send(await P.change(req, env, me, b, now, url.origin, (op, d) => note(db, now, me.id, op, d)));
   /* after the answer has been sent; whatever happens there, the saved work stays saved */
   const tell = (to, kind) => { if (ctx) ctx.waitUntil(P.tell(env, to, kind, now).catch(e => console.log('push_fail', String(e.message).slice(0, 80)))); };
+  const film = x => { if (ctx) ctx.waitUntil(F.announce(env, x).catch(e => console.log('film_fail', String(e.message).slice(0, 80)))); };
   if (route === 'people') return send(await people(db, me, b, now)); if (route === 'chat') return send(await chat(db, me, b, now, tell));
   if (route === 'do') {
-    if (b.v !== R.VERSION) return send(no('reload')); if (typeof b.req !== 'string' || !/^[a-f0-9]{24}$/.test(b.req)) return send(no('bad_req')); if (!R.OPS.includes(b.op)) return send(no('bad_op')); return send(await act(db, me, b, now, tell));
+    if (b.v !== R.VERSION) return send(no('reload')); if (typeof b.req !== 'string' || !/^[a-f0-9]{24}$/.test(b.req)) return send(no('bad_req')); if (!R.OPS.includes(b.op)) return send(no('bad_op')); return send(await act(db, me, b, now, tell, film));
   }
   return send(no('not_found'));
 }

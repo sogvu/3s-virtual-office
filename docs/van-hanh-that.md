@@ -60,6 +60,10 @@ Mỗi người tự bật trên máy của mình: vào trang **Hôm nay**, bấm
 
 Không cần dịch vụ trả phí hay biến bí mật nào. Máy chủ tự tạo khóa ký ở lần bật đầu tiên. Cách hoạt động nằm trong [Kiến trúc](architecture.md#thông-báo).
 
+## Báo video đã xong qua Zalo
+
+Nếu đã cài [bot Zalo](zalo-bot.md), quản trị có thể bật cho từng người: duyệt xong một video là bot gửi liên kết xem. Xem [cách bật](zalo-bot.md#báo-video-đã-xong).
+
 ## Biến môi trường
 
 | Tên | Loại | Ý nghĩa |
