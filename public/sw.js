@@ -5,7 +5,7 @@
      - just after a release a server far away may still hand out files of the version before. Every file is looked at before it is kept, asked for again
        if it is not right yet, and the new version starts only when it is whole; until then the installed one stays
    Addresses are relative: the same file works at the root of a site and in a subfolder (GitHub Pages). */
-const V = '3s-office-v34', Q = '?v=' + V.slice(11);
+const V = '3s-office-v35', Q = '?v=' + V.slice(11);
 const SHELL = ['./', 'index.html', 'du-an.html', 'manifest.webmanifest', 'work.webmanifest', 'icon-192.png', 'icon-512.png', 'icon.svg', 'work-192.png', 'work-512.png', 'work-180.png', 'badge-96.png', ...['work-core', 'work-selectors', 'work-rules', 'work-gen', 'work-sync', 'work-store', 'work-ops', 'work-flow', 'work-posts', 'work-qr', 'work-push', 'work-account', 'work-ui', 'office-art', 'office-iso', 'office-decor', 'office-arena', 'office-brain', 'office-screens'].map(f => f + '.js' + Q)];
 /* while developing on this computer files change without a new version: always read them again */
 const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);

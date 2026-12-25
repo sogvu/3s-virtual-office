@@ -8,7 +8,7 @@
 |---|---|
 | `work-core.js` | Nhân sự, mẫu quy trình, bộ máy của chế độ Mô phỏng |
 | `work-rules.js` | **Một bộ luật** cho Thử quy trình và Vận hành thật: ai được làm gì, ở trạng thái nào. Trình duyệt và Worker chạy cùng tệp này |
-| `work-selectors.js` | Hàng việc Hôm nay, bộ lọc, số liệu. Danh sách, báo cáo và Excel cùng lấy từ đây |
+| `work-selectors.js` | Hàng việc Hôm nay, bộ lọc, số liệu. Danh sách, báo cáo và Excel cùng lấy từ đây. Hàm `onDuty` cho văn phòng 3D biết ai đang có việc |
 | `work-gen.js` | Tạo nội dung thành phẩm mẫu, chọn ảnh bìa |
 | `work-store.js` | Chọn chế độ, lưu vùng Thử quy trình |
 | `work-sync.js` | Mô phỏng dùng chung, qua `/api/work` |
@@ -41,6 +41,16 @@ sequenceDiagram
 
 - Nếu trình duyệt A đóng, trình duyệt khác tự nhận việc sau tối đa 45 giây.
 - Khi không có máy chủ hoặc mã công ty, 3S Work chuyển sang lưu trong trình duyệt.
+
+## Nhân vật 3D đi lại theo công việc
+
+Mỗi giây, hàm `duty()` trong `index.html` hỏi `W3SSel.onDuty()` xem ai đang có việc: việc đang làm, việc cần sửa, bản chờ mình duyệt, việc mới chưa nhận.
+
+- Người có việc ngồi tại bàn. Đang ở nơi khác thì `goTo()` cho quay đầu ngay trên đường.
+- Người không có việc, hoặc chỉ đang chờ người khác duyệt, mới được các cảnh sinh hoạt (`EVENTS`, góc trải nghiệm) mời đi.
+- AI Agent, dây chuyền sản xuất video và báo cáo tháng đặt `p.res`, nên vẫn gọi được người đang bận.
+
+Thêm cảnh sinh hoạt mới thì chọn người bằng `free()` hoặc `freeIn()`, luật trên tự có hiệu lực.
 
 ## Vận hành thật: một lệnh đi như thế nào
 

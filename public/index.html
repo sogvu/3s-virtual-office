@@ -218,7 +218,7 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#f6f7f8}
 .agold{margin-top:10px;font-size:12.5px}.agold ul{list-style:none;margin:6px 0 8px;padding:0}.agold li{padding:4px 0;border-bottom:1px dashed var(--line)}.agold li button{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--cD);text-align:left;cursor:pointer}.agold li small{display:block;color:var(--mute)}
 .agmem{margin:4px 0 0;padding-left:18px;font-size:12px}.agmem small{color:var(--mute)}
 @keyframes agp{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
-.nt.ai::before{content:'';display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--o);vertical-align:1px;animation:agp .55s infinite alternate}
+.nt.wk::before{content:'';display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#4ade80;vertical-align:1px}.nt.ai::before{content:'';display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--o);vertical-align:1px;animation:agp .55s infinite alternate}
 .agdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--o);animation:agp .55s infinite alternate}
 @media(max-width:820px){.aggrid{grid-template-columns:1fr}.tk .tt,.tk .ago,.tk .tool{margin-left:10px}}
 #gfxB[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -396,7 +396,7 @@ body.roam .flr{display:none!important}
 
 <section class="dock card" id="dock">
   <div class="dh"><h2>Điều phối liên phòng ban</h2>
-    <button class="b pri" id="agB" aria-haspopup="dialog">🤖 AI Agent</button><button class="b on" id="autoB" aria-pressed="true">Tự động: BẬT</button><button class="b" id="repB">Báo cáo tháng</button><button class="b" id="zaloB" aria-haspopup="dialog" title="Bot Zalo gửi báo cáo công việc mỗi ngày">📲 Zalo</button><button class="b" id="ytB" aria-haspopup="dialog" title="Các kênh YouTube của công ty"><i class="ytp" aria-hidden="true"></i>YouTube</button><button class="b" id="instB" hidden title="Cài 3S Office như một ứng dụng">⬇ Cài app</button><button class="b" id="resetB">Đặt lại</button><button class="b" id="bigB">Mở rộng</button></div>
+    <button class="b pri" id="agB" aria-haspopup="dialog">🤖 AI Agent</button><button class="b on" id="autoB" aria-pressed="true" title="Người không có việc tự đi lại. Người đang có việc trong 3S Work luôn ngồi làm tại bàn">Tự động: BẬT</button><button class="b" id="repB">Báo cáo tháng</button><button class="b" id="zaloB" aria-haspopup="dialog" title="Bot Zalo gửi báo cáo công việc mỗi ngày">📲 Zalo</button><button class="b" id="ytB" aria-haspopup="dialog" title="Các kênh YouTube của công ty"><i class="ytp" aria-hidden="true"></i>YouTube</button><button class="b" id="instB" hidden title="Cài 3S Office như một ứng dụng">⬇ Cài app</button><button class="b" id="resetB">Đặt lại</button><button class="b" id="bigB">Mở rộng</button></div>
   <div class="feed" id="feed"></div>
   <form class="frm" id="jobF">
     <select id="team" aria-label="Nhóm sản xuất"></select>
@@ -479,13 +479,13 @@ body.roam .flr{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="office-art.js?v=34"></script>
-<script src="office-iso.js?v=34"></script>
-<script src="office-decor.js?v=34"></script>
-<script src="office-arena.js?v=34"></script>
-<script src="office-brain.js?v=34"></script>
-<script src="work-core.js?v=34"></script>
-<script src="office-screens.js?v=34"></script>
+<script src="office-art.js?v=35"></script>
+<script src="office-iso.js?v=35"></script>
+<script src="office-decor.js?v=35"></script>
+<script src="office-arena.js?v=35"></script>
+<script src="office-brain.js?v=35"></script>
+<script src="work-core.js?v=35"></script>
+<script src="office-screens.js?v=35"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -622,7 +622,7 @@ const mkLeg=(a,b)=>({xa:a.room.cor?a.wx:a.room.cx,la:a.room.cor?a.wz:a.room.s*.8
 function map3(p){const x=p.x,z=p.z,d=Math.abs(z)>=1.95?roomAt(x,z):null;
  if(d){const lx=(x-d.cx)*d.s,lz=(z-d.dz)*d.s;return{x:d.tcx+d.ts*lx,z:d.tdz+d.ts*lz,y:d.y,f:d.fl,rm:d,hide:false}}
  const L=p.leg;
- if(p.mode==='walk'&&L){const tot=Math.abs(L.xb-L.xa)+Math.abs(L.lb-L.la)||1,t=Math.max(0,Math.min(1,(Math.abs(x-L.xa)+Math.abs(z-L.la))/tot)),A=L.A,B=L.B;
+ if(p.mode==='walk'&&L){const tot=Math.abs(L.xb-L.xa)+Math.abs(L.lb-L.la)||1,t=Math.max(0,Math.min(1,(Math.abs(x-L.xa)+Math.max(0,(z-L.la)*Math.sign(L.lb-L.la)))/tot)),A=L.A,B=L.B;/* the step from the door to the lane is not part of the way yet */
   if(A.f===B.f)return{x:A.tx+(B.tx-A.tx)*t,z:corZ(t<.5?A.d:B.d,z),y:A.y,f:A.f,hide:false};
   if(t<.25)return{x:A.tx+(EVX-A.tx)*t/.25,z:corZ(A.d,z),y:A.y,f:A.f,hide:false};
   if(t<.32){const c=corZ(A.d,z);return{x:EVX,z:c+(EVZ-c)*(t-.25)/.07,y:A.y,f:A.f,hide:false}}
@@ -639,22 +639,28 @@ function map3z(p,dt){const n=map3(p),w=p.spot&&p.spot.w3;if(!w&&!p.zw)return n;c
 /* ---------- simulation core ---------- */
 let epoch=0;const pending=new Set();
 const SPEED=2.3;
-function goTo(p,sp,label){if(p.spot&&p.spot!==p.home&&p.spot.occ===p.id)p.spot.occ=null;if(sp!==p.home)sp.occ=p.id;
- p.leg=mkLeg(p.spot,sp);p.path=route(p.spot,sp);p.spot=sp;p.go=p.mode==='sit'?-.55:p.mode==='walk'?1:-.1;p.u=SPEED;p.mode='walk';p.typing=false;setAct(p,'walk',label||'Di chuyển');
- return new Promise(res=>{const len=p.path.reduce((s,q,i,a)=>s+(i?Math.hypot(q.x-a[i-1].x,q.z-a[i-1].z):Math.hypot(q.x-p.x,q.z-p.z)),0);
+/* p.wk = what this person has to do in 3S Work right now, see duty(). Whoever has a task is at the desk and stays there; the AI Agent, a production
+   and the monthly report (p.res) are the only ones that may take them away */
+const tied=p=>!!p.wk&&!p.res;
+function goTo(p,sp,label){if(tied(p)&&sp!==p.home)return Promise.resolve();if(sp===p.home&&p.spot===p.home)return p.mode==='walk'&&p.trip||Promise.resolve();
+ /* called back on the way: turn round on the spot and go back the way one came */
+ const from=p.spot,back=sp===p.home&&p.mode==='walk'&&p.from===p.home;if(p.mode==='walk'&&p.quit)p.quit();
+ if(from&&from!==p.home&&from.occ===p.id)from.occ=null;if(sp!==p.home)sp.occ=p.id;
+ p.leg=mkLeg(from,sp);p.path=back?p.trail.slice(0,p.trail.length-p.path.length).reverse():route(from,sp);p.trail=[{x:p.x,z:p.z},...p.path];p.from=back?null:from;p.spot=sp;p.go=p.mode==='sit'?-.55:p.mode==='walk'?1:-.1;p.u=SPEED;p.mode='walk';p.typing=false;setAct(p,'walk',label||'Di chuyển');
+ return p.trip=new Promise(res=>{const len=p.path.reduce((s,q,i,a)=>s+(i?Math.hypot(q.x-a[i-1].x,q.z-a[i-1].z):Math.hypot(q.x-p.x,q.z-p.z)),0);
   const fin=()=>{if(!pending.has(fin))return;pending.delete(fin);const w=p.path.length?p.path[p.path.length-1]:null;if(w){p.x=w.x;p.z=w.z}p.path=[];p.mode=sp.mode;p.rot=head(sp);res()};
-  p.fin=fin;pending.add(fin);
+  p.fin=fin;p.quit=()=>{if(pending.delete(fin))res()};pending.add(fin);
   /* safety net: a hidden tab does not draw, so nobody would ever arrive; while the scene is on screen people may take their time */
   const lim=(len/SPEED+5)*1000;let n=0;const chk=()=>{if(!pending.has(fin))return;if(!document.hidden&&!world.stub&&p.path.length&&n++<6)setTimeout(chk,lim*.5);else fin()};setTimeout(chk,lim)})}
 const goHome=p=>goTo(p,p.home,'Về chỗ').then(()=>setAct(p,'idle'));
 function step(dt){P.forEach(p=>{if(p.mode!=='walk'||!p.path.length)return;p.go=Math.min(1,(p.go==null?1:p.go)+dt*1.7);const g=Math.max(0,p.go);let d=p.sd=(p.u||SPEED)*dt*g*g*(3-2*g);while(d>0&&p.path.length){const q=p.path[0],dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz);if(l<1e-3){p.path.shift();continue}if(l>.02)p.rot=Math.atan2(dx,dz);if(d>=l){p.x=q.x;p.z=q.z;d-=l;p.path.shift()}else{p.x+=dx/l*d;p.z+=dz/l*d;d=0}}if(!p.path.length&&p.fin)p.fin()})}
 let dirty=true;
-function setAct(p,k,t){p.act={k,t:t||ACT[k]};dirty=true}
+function setAct(p,k,t){if(tied(p)&&k!=='walk'){k='work';t=p.wk.t}p.act={k,t:t||ACT[k]};dirty=true}
 function say(p,text,ms=3000){p.bub=text;p.bubT=performance.now()+ms;if(world.bubble)world.bubble(p)}
-const free=p=>!p.busy&&!p.res&&p.spot===p.home&&p.mode==='sit';
+const free=p=>!p.wk&&!p.busy&&!p.res&&p.spot===p.home&&p.mode==='sit';
 async function claim(list,ep){for(let i=0;i<120;i++){if(ep!==epoch)return false;if(list.every(p=>!p.busy))break;await sleep(400)}list.forEach(p=>p.busy=true);await Promise.all(list.filter(p=>p.mode==='walk').map(p=>new Promise(r=>{const c=()=>p.mode!=='walk'||ep!==epoch?r():setTimeout(c,200);c()})));return ep===epoch}
 async function talk(lines,ep){const ps=[...new Set(lines.map(l=>l[0]))];let prev=ps.length===2?ps[1]:null;
- for(const [p,t] of lines){if(ep!==epoch)break;ps.forEach(q=>{if(q!==p)q.lookAt=p});if(prev&&prev!==p)p.lookAt=prev;prev=p;const ms=Math.min(5600,1500+t.length*55);say(p,t,ms);await sleep(ms*.8+300+Math.random()*500)}
+ for(const [p,t] of lines){if(ep!==epoch)break;if(tied(p)){if(ps.length<3)break;continue}/* called back to work: the others go on */ps.forEach(q=>{if(q!==p)q.lookAt=p});if(prev&&prev!==p)p.lookAt=prev;prev=p;const ms=Math.min(5600,1500+t.length*55);say(p,t,ms);await sleep(ms*.8+300+Math.random()*500)}
  ps.forEach(q=>q.lookAt=null)}
 
 let nameMode=0;
@@ -1584,7 +1590,7 @@ const world=(()=>{
   toast('📋','Nhiệm vụ mới từ Chủ tịch '+CT.name,'Giao '+MIS.item+' cho '+MIS.p.name+' · '+D[MIS.p.dept].name)};
  const talkTo=p=>{const old=p.lookAt,lk={x:HERO.x,z:HERO.z};p.lookAt=lk;setTimeout(()=>{if(p.lookAt===lk)p.lookAt=old||null},4500);HERO.rot=Math.atan2(TX-HERO.x,TZ-HERO.z);
   let line;if(p===MIS.p){line='Lễ tân: Dạ, em chuyển '+MIS.item+' lên T'+D[p.dept].fl+' cho '+p.name+' ngay ạ! 🙌';MIS.score+=10;burst(TX,TZ+17);toast('🏆','Hoàn thành nhiệm vụ #'+MIS.n,p.name+' đã nhận '+MIS.item+' · Uy tín +10');MIS.last=p;MIS.p=null;setTimeout(newMission,2600)}
-  else{const k=p.act.k;line=k==='work'&&p.act.t?('Em đang '+String(p.act.t).replace(/^./,c=>c.toLowerCase())+' ạ.'):(k==='meet'||k==='wait')?'Em đang họp, xong em báo sếp ngay ạ!':GREET[Math.floor(Math.random()*GREET.length)]}
+  else{const k=p.act.k;line=k==='work'&&p.wkE?'Em '+String(p.act.t).replace(/^./,c=>c.toLowerCase())+' ạ.':k==='work'&&p.act.t?('Em đang '+String(p.act.t).replace(/^./,c=>c.toLowerCase())+' ạ.'):(k==='meet'||k==='wait')?'Em đang họp, xong em báo sếp ngay ạ!':GREET[Math.floor(Math.random()*GREET.length)]}
   speak(p,line);talkCard.innerHTML='';const h=document.createElement('b');h.textContent=p.name;const r=document.createElement('small');r.textContent=p.rt+' · '+D[p.dept].name;const a=document.createElement('span');a.textContent=(ACTL[p.act.k]||p.act.k)+(p.act.t?': '+p.act.t:'');
   talkCard.append(h,r,a);talkCard.style.setProperty('--c',hex(D[p.dept].color));talkCard.style.display='';talkT=performance.now()+5200};
  const act=()=>{if(HERO.mode==='walk'){const cd=Math.hypot(HERO.x-PCAR.x,HERO.z-PCAR.z);if(nearP&&(cd>4.2||Math.hypot(nearP.x-HERO.x,nearP.z-HERO.z)<cd)){talkTo(nearP);return}}toggleCar()};
@@ -1843,7 +1849,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0
    P.forEach(p=>{const r=p.r3;if(!r||r.hide)return;if(p.mode==='walk')walking++;let a,b;
     if(r.lift){riding++;a=lx;const top=FLY(FLOORN[0]),bot=FLY(FLOORN[FLOORN.length-1]);b=h/2+(top-r.y)/(top-bot)*(Hc-h)}else{if(mmRow(r.f)<0)return;a=mmX(r.x);b=mmY(r.y,r.z)}
     mmDots.push([a,b,p]);x.beginPath();x.arc(a,b,p===follow?6:3.6,0,6.283);x.fillStyle=hex(D[p.dept].color);x.fill();x.lineWidth=p===follow?2.5:1;x.strokeStyle=p===follow?'#fff':'rgba(0,0,0,.55)';x.stroke()});
-   const n=document.getElementById('mmN');if(n)n.textContent=walking+' đang di chuyển'+(riding?' · '+riding+' trong thang máy':'')};
+   const n=document.getElementById('mmN');if(n){n.textContent=dutyN+' làm việc · '+walking+' đi lại';n.title=riding?riding+' người trong thang máy':''}};
   mmC&&mmC.addEventListener('click',e=>{const r=mmC.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*mmC.width,py=(e.clientY-r.top)/r.height*mmC.height;
    let best=null,bd=12;mmDots.forEach(([a,b,p])=>{const d=Math.hypot(a-px,b-py);if(d<bd){bd=d;best=p}});if(best){stopTour();if(api.onPick)api.onPick(best);else focus(best);return}
    const n=FLOORN[Math.max(0,Math.min(FLOORN.length-1,Math.floor(py/mmRH())))],d=DEPTS.find(d=>d.fl===n&&px>mmX(d.tx0)&&px<mmX(d.tx1));stopTour();
@@ -1876,7 +1882,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0
   p.r3={x:b.x+b.sx,y:n.y,z:b.z+b.sz,rot:b.rot,f:n.f,rm:n.rm,hide:n.hide,lift:n.lift,h:b.h}};
  const PO={mode:'stand',w:0,ph:0,typing:false,talk:false,meet:false,look:null,turn:0,sy:0,lap:false,calm:reduce,hello:0};
  const pose=(p,dt,t)=>{const Q=p.obj,r=p.r3,b=p.bod;Q.g.visible=(viewF?r.f===viewF:(glassOn&&OPENF(r.f)||r.lift))&&!r.hide&&!(watchP===p&&cam.position.distanceTo(Q.g.position)<2.6);Q.ring.visible=p===follow||p===hovP;Q.g.position.set(r.x,r.y,r.z);Q.g.rotation.y=r.rot;if(!Q.g.visible||Q.cw||!Q.inner.visible){Q.fresh=1;return}
-  const sit=p.mode==='sit'&&b.d<.32,a=p.act.k;PO.mode=sit?'sit':'stand';PO.w=b.w;PO.ph=b.ph;PO.typing=sit&&(!!p.typing||a==='idle'&&p.spot===p.home&&!reduce&&Math.sin(t*.21+p.ph*5)>.1);PO.talk=p.bubT>performance.now();PO.meet=a==='meet'||a==='wait'||a==='talk';PO.turn=b.tv;PO.sy=Q.sitY;PO.lap=p.spot!==p.home&&a!=='meet';PO.hello=p.hi;PO.look=null;
+  const sit=p.mode==='sit'&&b.d<.32,a=p.act.k;PO.mode=sit?'sit':'stand';PO.w=b.w;PO.ph=b.ph;PO.typing=sit&&(!!p.typing||(a==='idle'||p.wk)&&p.spot===p.home&&!reduce&&Math.sin(t*.21+p.ph*5)>.1);PO.talk=p.bubT>performance.now();PO.meet=a==='meet'||a==='wait'||a==='talk';PO.turn=b.tv;PO.sy=Q.sitY;PO.lap=p.spot!==p.home&&a!=='meet';PO.hello=p.hi;PO.look=null;
   if(p.lookAt&&b.w<.5){const o=p.lookAt,q=o.r3;PO.look=Math.max(-1.15,Math.min(1.15,wrapA(q?Math.atan2(q.x-r.x,q.z-r.z)-r.rot:Math.atan2(o.x-p.x,o.z-p.z)-p.rot)))}
   ART.move(Q,PO,dt,t);if(p.hi&&(Q.gk==='wave'||reduce))p.hi=0};
  const loop=()=>{requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -1898,7 +1904,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0
   zlabs.forEach((d,i)=>{const z=viewF&&!roamOn&&!watchP&&ZONES.find(q=>q.fl===viewF&&q.i===i);if(!z){d.style.visibility='hidden';d._z=null;return}if(d._z!==z){d._z=z;d.textContent=z.ic+' '+z.name}const far=place(d,z.X,z.y-.45,z.Z+1.5);if(far>150)d.style.visibility='hidden'});
   rlabels.forEach(({d,rm})=>{if(rm.fl!==viewF){d.style.visibility='hidden';return}const c=W3(rm,0,6.5);const dist=place(d,c.x,c.y+2.9,c.z);if(dist>150||dist<30)d.style.visibility='hidden';d.style.opacity=Math.max(.45,Math.min(1,1.5-dist/90)).toFixed(2)});
   const nowp=performance.now();P.forEach(p=>{const b=bubs[p.id];if(!b||b.style.display==='none')return;if(p.bubT<nowp){b.style.display='none';return}const r=p.r3;if(!p.obj.g.visible){b.style.visibility='hidden';return}if(place(b,r.x,r.y+r.h+.25,r.z)>55)b.style.visibility='hidden'});
-  const cp=cam.position;P.forEach(p=>{const d=ntags[p.id];const off=()=>{if(d._v!==0){d.style.display='none';d._v=0}};if(nameMode===2||p===follow||p===hovP||p.bubT>nowp||!p.obj.g.visible)return off();const r=p.r3;if(nameMode===0){const dx=r.x-cp.x,dy=cp.y-r.y,dz=r.z-cp.z;if(!viewF&&!roamOn||dx*dx+dy*dy+dz*dz>2700*ZF*ZF)return off()}const dist=place(d,r.x,r.y+r.h-.15,r.z);if(nameMode===0&&(dist>52||small&&dist>14&&p.role!=='lead'&&p.role!=='ct'&&p.role!=='gd'))return off();if(d._v!==1){d.style.display='block';d._v=1}const bg=dist<(small?14:30)?1:0;if(bg!==d._b){d._b=bg;d.classList.toggle('big',!!bg)}if(bg){const s=p.mode==='sit'&&p.spot===p.home&&p.act.k==='idle'?'Tại bàn':p.act.t;if(d._t!==s){d._t=s;d._s.textContent=s}}});
+  const cp=cam.position;P.forEach(p=>{const d=ntags[p.id];const off=()=>{if(d._v!==0){d.style.display='none';d._v=0}};if(nameMode===2||p===follow||p===hovP||p.bubT>nowp||!p.obj.g.visible)return off();const r=p.r3;if(nameMode===0){const dx=r.x-cp.x,dy=cp.y-r.y,dz=r.z-cp.z;if(!viewF&&!roamOn||dx*dx+dy*dy+dz*dz>2700*ZF*ZF)return off()}const dist=place(d,r.x,r.y+r.h-.15,r.z);if(nameMode===0&&(dist>52||small&&dist>14&&p.role!=='lead'&&p.role!=='ct'&&p.role!=='gd'))return off();if(d._v!==1){d.style.display='block';d._v=1}const bg=dist<(small?14:30)?1:0;if(bg!==d._b){d._b=bg;d.classList.toggle('big',!!bg)}if(bg){const s=p.mode==='sit'&&p.spot===p.home&&p.act.k==='idle'?'Tại bàn':p.act.t;if(d._t!==s){d._t=s;d._s.textContent=s}}const wk=tied(p);if(wk!==!!d._w){d._w=wk;d.classList.toggle('wk',wk)}});
   {const dt2=place(tlab,TX,81,TZ);tlab.style.opacity=dt2<40?'0':'1'}
   if(hovS&&screens[hovS.id].mw){scV.setFromMatrixPosition(screens[hovS.id].mw);place(tip,scV.x,scV.y+.32,scV.z)}else if(hovP&&hovP.r3)place(tip,hovP.r3.x,hovP.r3.y+hovP.r3.h,hovP.r3.z);
   if(follow&&follow.r3)place(ptag,follow.r3.x,follow.r3.y+follow.r3.h,follow.r3.z);
@@ -2041,14 +2047,14 @@ const EVENTS=[
  [3,async ep=>{const p=freeIn(STAFF())[0];if(!p)return;const water=Math.random()<.4;const s=water?D.hc.spots[2]:(ALLT.includes(p.dept)?D[p.dept].spots[2]:D.hc.spots[2]);if(!s||s.occ)return;p.busy=true;
   await goTo(p,s,water?'Đi lấy nước':'Xem bảng kế hoạch');if(ep!==epoch)return;setAct(p,'talk',water?'Lấy nước':'Xem bảng kế hoạch');await sleep(800);say(p,pick(water?DLG.solo.water:DLG.solo.board),2400);await sleep(2800);await goHome(p);p.busy=false}],
  // focused work at desk
- [2,async ep=>{const p=freeIn(P)[0];if(!p)return;p.busy=true;p.typing=true;setAct(p,'work',pick(['Đang xử lý email','Đang cập nhật bảng công việc','Đang xem số liệu','Đang soạn tài liệu']));await sleep(5000+Math.random()*5000);if(ep!==epoch)return;p.typing=false;setAct(p,'idle');p.busy=false}]
+ [2,async ep=>{const p=freeIn(P)[0];if(!p)return;p.busy=true;p.typing=true;setAct(p,'idle',pick(['Đọc email','Dọn lại bàn làm việc','Xem lịch tuần này','Đọc tài liệu nội bộ']));await sleep(5000+Math.random()*5000);if(ep!==epoch)return;p.typing=false;setAct(p,'idle');p.busy=false}]
 ];
 /* a break at one of the themed corners; the floor on screen gets its fair share so visitors see it used */
 async function zoneBreak(z,ep){const ss=z.spots.filter(s=>!s.occ);if(z.busy||!ss.length)return false;z.busy=true;try{
  const near=freeIn(STAFF()).sort((a,b)=>Math.abs(D[a.dept].fl-z.fl)-Math.abs(D[b.dept].fl-z.fl)),ps=near.slice(0,Math.max(1,Math.min(ss.length,2+(Math.random()*ss.length|0))));if(!ps.length)return false;ps.forEach(p=>p.busy=true);
  log('Góc tầng '+z.fl,nm(ps[0]),`${ps.map(p=>p.name).join(', ')} ra ${z.name}.`);await Promise.all(ps.map((p,i)=>goTo(p,ss[i],z.act)));if(ep!==epoch)return true;ps.forEach(p=>setAct(p,'talk',z.act));
  await sleep(600);await talk(z.say.map((s,i)=>[ps[i%ps.length],s]),ep);if(ep!==epoch)return true;await sleep(5000+Math.random()*9000);if(ep!==epoch)return true;await Promise.all(ps.map(p=>goHome(p)));ps.forEach(p=>p.busy=false);return true}finally{z.busy=false}}
-world.onZone=z=>{if(world.zone)world.zone(z);if(z.busy){const p=P.find(p=>z.spots.includes(p.spot));if(p)say(p,'Góc này đang có người dùng rồi ạ!',2600);return}run(ep=>zoneBreak(z,ep))};
+world.onZone=z=>{if(world.zone)world.zone(z);if(z.busy){const p=P.find(p=>z.spots.includes(p.spot));if(p)say(p,'Góc này đang có người dùng rồi ạ!',2600);return}run(async ep=>{if(!await zoneBreak(z,ep)&&!STAFF().some(free))toast('💼','Ai cũng đang có việc','Người nào xong việc trong 3S Work sẽ ra '+z.name+'.')})};
 EVENTS.push(
  [9,async ep=>{const v=world.fl&&world.fl(),l=ZONES.filter(z=>!z.busy);if(!l.length)return;const here=l.filter(z=>z.fl===v);await zoneBreak(here.length&&Math.random()<.45?pick(here):pick(l),ep)}],
  // chairman calls a subsidiary head up
@@ -2063,6 +2069,28 @@ EVENTS.push(
   await Promise.all(all.map(p=>goHome(p)));rm.busy=false;all.forEach(p=>p.busy=false)}]);
 const totalW=EVENTS.reduce((s,e)=>s+e[0],0);
 setInterval(()=>{if(!autoOn||amb>=34||document.hidden)return;{const h=new Date().getHours()+new Date().getMinutes()/60;if((h>=11.5&&h<13||h>=15&&h<15.5)&&Math.random()<.35){const z=pick(ZONES.filter(z=>!z.busy));if(z)run(ep=>zoneBreak(z,ep));return}}let r=Math.random()*totalW;for(const [w,fn] of EVENTS){if((r-=w)<0){run(fn);break}}},480);
+
+/* ---------- 3S Work decides who sits and who may walk about ----------
+   Once a second everybody is compared with 3S Work. A new task calls its person back to the desk from wherever they are; a finished one is handed to the
+   approver of the same room in person; only then, and only while there is no other task, may somebody join the walks, breaks and chats above. */
+let dutyN=0,handN=0;
+function duty(){const m=window.__workDuty?window.__workDuty():null,t=performance.now();dutyN=0;
+ P.forEach(p=>{const o=p.wk,w=m&&m.get(p.wid)||null,here=p.spot===p.home&&p.mode==='sit';
+  if(w){const fresh=!o||o.id!==w.id;p.wk=w;p.wkE=0;if(!p.res){if(fresh&&p.spot!==p.home)say(p,'Có việc rồi, mình về bàn làm đây!',2600);else if(!fresh&&here&&w.ok>o.ok&&p.r3&&p.r3.f===world.fl())say(p,'✓ '+w.last,2200)}}
+  else if(o){/* done: a moment to put things away, so nobody jumps up the second a task closes */
+   const go=o.own&&m&&m.sent(o.id)&&here&&canHand(p,o);if(!p.wkE){p.wkE=t;p.wk={...o,t:'Vừa xong: '+o.t}}
+   if(go&&!p.busy){p.wk=null;run(ep=>handIn(p,o,ep))}else if(t-p.wkE>(go?15000:5000))p.wk=null;/* still down as part of a chat they were called away from: a little patience */
+   if(!p.wk&&!p.res){p.typing=false;if(p.mode!=='walk'&&p.act.k==='work')setAct(p,'idle')}}
+  if(!p.wk||p.res)return;dutyN++;
+  if(p.spot!==p.home){if(p.mode!=='walk'||p.from===p.home)goTo(p,p.home,'Về bàn: '+p.wk.t).then(()=>setAct(p,'idle'))}
+  else if(p.mode==='sit'){p.typing=!!p.wk.own&&!p.wkE;if(p.act.k!=='work'||p.act.t!==p.wk.t)setAct(p,'work',p.wk.t)}})}
+/* the finished step goes to the approver by hand when they sit in the same room; everybody else sends it through 3S Work */
+const canHand=(p,w)=>{const q=WID[w.rv];return autoOn&&handN<4&&!p.res&&!document.hidden&&!!q&&q!==p&&q.dept===p.dept&&q.spot===q.home&&q.mode==='sit'};
+async function handIn(p,w,ep){const q=WID[w.rv];handN++;p.busy=true;
+ try{log('Bàn giao',nm(p),`${p.name} nộp “${w.n}” cho ${q.name} duyệt.`);await goTo(p,visitor(q.home),'Nộp “'+w.n+'” cho '+q.name);if(ep!==epoch)return;
+  if(!tied(p)){setAct(p,'talk','Nộp “'+w.n+'” cho '+q.name);p.lookAt=q;q.lookAt=p;say(p,'Mình nộp “'+w.n+'”, '+q.name+' xem giúp nhé!',2800);await sleep(2500);if(ep!==epoch)return;say(q,'Ok, mình duyệt ngay.',2200);await sleep(1700);p.lookAt=q.lookAt=null}
+  if(ep!==epoch)return;await goHome(p);if(ep===epoch)p.busy=false}finally{handN--}}
+setInterval(duty,1000);
 
 /* ---------- production workflow ---------- */
 const STEPS=[
@@ -2148,7 +2176,7 @@ zEl.addEventListener('click',e=>{const z=e.target.closest('.z');if(!z)return;zEl
 world.onRoom=id=>{zEl.querySelectorAll('.z').forEach(x=>x.classList.toggle('sel',x.dataset.id===id));world.room(id);window.workCard&&window.workCard(id)};
 const inRoom=(p,d)=>p.x>d.x0&&p.x<d.x1&&(d.s<0?p.z<-2&&p.z>-14:p.z>2&&p.z<14);
 function renderZones(){ZORDER.forEach(id=>{const d=D[id],el=zEl.querySelector(`[data-id="${id}"]`),n=P.filter(p=>inRoom(p,d)).length;let s,c;
- if(d.kind==='meet'){s=d.busy?'Đang họp':'Trống';c=d.busy?'p-meet':'p-off'}else if(d.kind==='team'&&running.has(id)){s='Đang sản xuất';c='p-work'}else if(d.kind==='pantry'){s=n?'Có người':'Vắng';c=n?'p-talk':'p-off'}else{s='Hoạt động';c='p-idle'}
+ if(d.kind==='meet'){s=d.busy?'Đang họp':'Trống';c=d.busy?'p-meet':'p-off'}else if(d.kind==='team'&&running.has(id)){s='Đang sản xuất';c='p-work'}else if(d.kind==='pantry'){s=n?'Có người':'Vắng';c=n?'p-talk':'p-off'}else{const k=P.filter(p=>p.dept===id&&tied(p)).length;s=k?k+' đang làm':'Hoạt động';c=k?'p-work':'p-idle'}
  el.querySelector('[data-c]').textContent=n+' nhân sự';const pe=el.querySelector('[data-s]');pe.textContent=s;pe.className='pill '+c});
  $('#kMeet').textContent=DEPTS.filter(d=>d.kind==='meet'&&d.busy).length+'/'+DEPTS.filter(d=>d.kind==='meet').length}
 
@@ -2273,7 +2301,7 @@ let agRun=null,agOpen=false;const agLive=t=>['think','tool','hand','redo'].inclu
 /* agents take priority over idle chit-chat: wait briefly, then pull the person off it */
 const grab=async(p,ep,ms,ok)=>{const t0=Date.now();while(p.busy&&Date.now()-t0<ms){if(!ok())return false;await sleep(250)}p.busy=true;p.res=true;return ok()};
 /* somebody who is away from the desk starts at once on the phone and walks back meanwhile */
-const comeBack=(p,ok,label)=>{if(p.spot===p.home&&p.mode!=='walk')return false;(async()=>{while(p.mode==='walk'){if(!ok())return;await sleep(200)}if(!ok()||!p.res||p.spot===p.home)return;await goTo(p,p.home,'Về chỗ, vừa đi vừa làm');if(p.res&&ok()){p.typing=true;setAct(p,'work',label)}})().catch(()=>{});return true};
+const comeBack=(p,ok,label)=>{if(p.spot===p.home&&p.mode!=='walk')return false;(async()=>{while(p.mode==='walk'&&p.spot!==p.home&&p.from!==p.home){if(!ok())return;await sleep(200)}if(!ok()||!p.res)return;await goTo(p,p.home,'Về chỗ, vừa đi vừa làm');if(p.res&&ok()){p.typing=true;setAct(p,'work',label)}})().catch(()=>{});return true};
 const AGST={wait:['Chờ','p-off'],hand:['Nhận bàn giao','p-talk'],think:['Đang suy nghĩ','p-work'],tool:['Dùng công cụ','p-meet'],redo:['Đang làm lại','p-work'],done:['Hoàn thành','p-idle'],stop:['Đã dừng','p-off']};
 function trace(run,icon,who,text){run.trace.unshift({icon,who,text,at:now()});if(run.trace.length>90)run.trace.pop();renderAg()}
 async function runAgentTask(run,t,again){const p=byId[t.who],ok=()=>!run.stop&&run.ep===epoch;let mine=false;
@@ -2284,7 +2312,7 @@ async function runAgentTask(run,t,again){const p=byId[t.who],ok=()=>!run.stop&&r
   else if(!p.busy&&p.mode!=='walk'){mine=true;p.busy=p.res=true}
   /* one colleague of the same floor walks over with the result while the work already goes on; the others send theirs through 3S Work */
   let walker=null;for(const a of again?[]:t.after){const f=run.tasks.find(x=>x.id===a),q=byId[f.who];if(q===p||!f.out)continue;trace(run,'🤝',q.name+' → '+p.name,'Bàn giao “'+f.title+'”');
-   if(!walker&&q.dept===p.dept&&!q.busy&&!q.res&&q.mode!=='walk'){walker=q;q.busy=true;(async()=>{try{await goTo(q,visitor(p.home),'Bàn giao cho '+p.name);if(ok()){setAct(q,'talk','Bàn giao cho '+p.name);await talk([[q,`Mình gửi bạn kết quả “${f.title}” nhé`],[p,'Nhận rồi, cảm ơn bạn!']],run.ep)}}catch(e){}
+   if(!walker&&q.dept===p.dept&&!q.wk&&!q.busy&&!q.res&&q.mode!=='walk'){walker=q;q.busy=true;(async()=>{try{await goTo(q,visitor(p.home),'Bàn giao cho '+p.name);if(ok()){setAct(q,'talk','Bàn giao cho '+p.name);await talk([[q,`Mình gửi bạn kết quả “${f.title}” nhé`],[p,'Nhận rồi, cảm ơn bạn!']],run.ep)}}catch(e){}
     if(run.ep!==epoch)return;await goHome(q);if(run.ep===epoch){q.busy=false;if(q.act.k!=='work')setAct(q,'idle')}})()}}
   if(!ok())return;
   t.st=again?'redo':'think';world.halo(p,true);p.typing=p.mode!=='walk';setAct(p,p.mode==='walk'?'walk':'work','🤖 '+t.title);say(p,again?'Để mình tính lại: '+t.title:'Đang suy nghĩ: '+t.title,2600);if(!again)trace(run,'🧠',p.name,'Bắt đầu “'+t.title+'”');else renderAg();
@@ -2686,12 +2714,12 @@ body.tv.tvidle #tvO .tvc button{opacity:0}
 <div class="tvc"><b data-tc>--:--</b><small data-td></small><button type="button" data-x aria-label="Thoát chế độ trình chiếu">✕ Thoát (Esc)</button></div>
 <div class="tvbar"><div class="tvk"><div><small>Đang làm</small><b data-k="doing">0</b></div><div><small>Chờ duyệt</small><b data-k="review">0</b></div><div><small>Xong hôm nay</small><b data-k="done">0</b></div><div><small>Dự án đang chạy</small><b data-k="proj">0</b></div></div><div class="tvt" data-tk></div></div></div>
 <div id="wcard" role="dialog" aria-label="Tình hình công việc phòng ban"></div>
-<script src="work-gen.js?v=34"></script>
-<script src="work-sync.js?v=34"></script>
-<script src="work-selectors.js?v=34"></script>
-<script src="work-rules.js?v=34"></script>
-<script src="work-store.js?v=34"></script>
-<script src="work-ops.js?v=34"></script>
+<script src="work-gen.js?v=35"></script>
+<script src="work-sync.js?v=35"></script>
+<script src="work-selectors.js?v=35"></script>
+<script src="work-rules.js?v=35"></script>
+<script src="work-store.js?v=35"></script>
+<script src="work-ops.js?v=35"></script>
 <script>
 /* Office ↔ 3S Work bridge: the 3D office reads the same project data as du-an.html */
 /* RW: the trial area or the server, when that is the mode chosen in 3S Work. The office then only shows those records: no company clock, no simulated work */
@@ -2738,11 +2766,15 @@ body.tv.tvidle #tvO .tvc button{opacity:0}
  /* what each 3D workstation shows: the person's real open task, team board and generated drafts */
  const GN=window.W3SGen,covOf=t=>{try{return GN?GN.cover(W.P(t.pid),W.hashStr(t.id)%5):null}catch(e){return null}},rowOf=t=>({stage:W.stageName(t),topic:W.P(t.pid).topic,who:W.nm(t.assignee),status:t.status,prog:t.status==='done'||t.status==='review'?100:Math.round(t.progress||0),cover:covOf(t)});
  const linesOf=t=>{try{const d=new DOMParser().parseFromString(GN.gen(t).replace(/<br\s*\/?>/g,'</p><p>'),'text/html'),o=[];d.querySelectorAll('p,li,tr,h3').forEach(e=>{if(e.matches('.ok-head p,h3'))return;const s=(e.tagName==='TR'?[...e.children].map(c=>c.textContent.trim()).join('  ·  '):e.textContent).trim();if(s)o.push(s)});return o.slice(0,26)}catch(e){return[]}};
- window.__workScr=op=>{const id=wid(op);if(!id||!S||!S.tasks)return null;const wp=W.PERSON[id],mine=S.tasks.filter(t=>t.assignee===id),open=mine.filter(t=>t.status!=='done').sort((a,b)=>({doing:0,rework:1,new:2,review:3}[a.status]-{doing:0,rework:1,new:2,review:3}[b.status])),cur=open[0]||mine.slice().sort((a,b)=>(b.done||0)-(a.done||0))[0],boss=id==='ct'||id==='gd',
+ window.__workScr=op=>{const id=wid(op);if(!id||!S||!S.tasks)return null;const wp=W.PERSON[id],mine=S.tasks.filter(t=>t.assignee===id),open=mine.filter(t=>t.status!=='done').sort((a,b)=>({doing:0,rework:1,new:2,review:3}[a.status]-{doing:0,rework:1,new:2,review:3}[b.status])),cur=W3SSel.onDuty(S,S.clock).get(id)||open[0]||mine.slice().sort((a,b)=>(b.done||0)-(a.done||0))[0],boss=id==='ct'||id==='gd',
    tm=S.tasks.filter(t=>boss?true:t.team===wp.team).sort((a,b)=>(b.done||b.created)-(a.done||a.created)),op2=tm.filter(t=>t.status!=='done'),team=[...op2,...tm.filter(t=>t.status==='done').slice(0,6)].slice(0,16).map(rowOf);
   const covers=[...new Set([cur&&covOf(cur),...(cur&&GN?[0,1,2,3,4,5].map(k=>GN.cover(W.P(cur.pid),k)):[]),...team.map(t=>t.cover)].filter(Boolean))].slice(0,6);
   let stats=null;if(boss){const dn=S.tasks.filter(t=>t.status==='done').slice(-120);stats={proj:S.projects.filter(p=>p.status!=='done').length,open:S.tasks.filter(t=>t.status!=='done').length,review:S.tasks.filter(t=>t.status==='review').length,ontime:dn.length?Math.round(dn.filter(t=>t.done<=t.due).length/dn.length*100):null,teams:W.TEAMS.map(q=>({n:q.short,c:q.color,v:S.tasks.filter(t=>t.team===q.id&&t.status!=='done').length/6})).sort((a,b)=>b.v-a.v)}}
   return{task:cur?{title:W.P(cur.pid).topic,stage:W.stageName(cur),status:cur.status,prog:rowOf(cur).prog,rev:cur.rev||0}:null,lines:cur?RW?[...(cur.criteria?[cur.criteria]:[]),...cur.checklist.map(c=>(c.ok?'✓ ':'○ ')+c.t)]:linesOf(cur):[],cover:covers[0],covers,list:open.map(rowOf),team,stats}};
+ /* who has something to do in 3S Work right now and what it is; `sent(id)`: that task now waits for approval */
+ window.__workDuty=()=>{const m=new Map();m.sent=id=>{const t=W.T(id);return !!t&&t.status==='review'};if(!S||!S.tasks)return m;
+  W3SSel.onDuty(S,S.clock).forEach((t,who)=>{const pr=W.P(t.pid);if(!pr)return;const n=W.stageName(t),l=t.checklist||[],ok=l.filter(c=>c.ok).length,q='“'+n+'”';
+   m.set(who,{id:t.id,own:t.status==='doing'||t.status==='rework',rv:t.reviewer,n,ok,last:ok?l.filter(c=>c.ok)[ok-1].t:'',t:({doing:n,rework:'Sửa lại '+q,review:'Duyệt '+q,new:'Xem việc mới '+q})[t.status]+' · '+pr.topic})});return m};
  function boardsUp(){const O=window.__office;if(!O||!O.world.board||!S||!S.tasks)return;const wk=S.clock-7*W.DAY,by={},ix={new:0,doing:1,review:2,rework:3};W.TEAMS.forEach(t=>by[t.id]=[0,0,0,0,0]);by.ct=[0,0,0,0,0];by.gd=[0,0,0,0,0];
   S.tasks.forEach(t=>{const i=t.status==='done'?(t.done>wk?4:-1):ix[t.status];if(i<0||i==null)return;const tm=W.TEAM[t.team];if(!tm)return;by[t.team][i]++;by.ct[i]++;if(tm.co==='3S Media')by.gd[i]++});for(const k in by)O.world.board(k,by[k])}
  let last=performance.now(),nv=W.namesVer;setTimeout(boardsUp,1200);

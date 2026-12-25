@@ -99,3 +99,13 @@ test('results are judged metric by metric: waiting, missing, zero, missed and re
   assert.equal(s({ target: 2500, actual: 2100, dir: 'max' }), 'hit');
   assert.equal(s({ actual: 12 }), 'info');
 });
+
+test('v35 the 3D office: who has something to do right now, and which of their tasks comes first', () => {
+  const l = [task({ assignee: 'gm-1', status: 'new', due: at(11) }), task({ assignee: 'gm-1', status: 'doing', due: at(17) }), task({ assignee: 'gm-1', status: 'rework', due: at(10, 30) }),
+    task({ assignee: 'gm-2', status: 'review', reviewer: 'gm-0', due: at(16) }), task({ assignee: 'gm-3', status: 'done', due: at(9) }), task({ assignee: 'gm-4', status: 'doing', due: at(18), openAt: at(15) }),
+    task({ assignee: 'gd', status: 'new', due: at(15), reviewer: null }), task({ assignee: 'gm-5', status: 'review', reviewer: 'gd', due: at(12) }), task({ assignee: 'gm-6', status: 'doing', due: at(16) }), task({ assignee: 'gm-6', status: 'doing', due: at(13) })];
+  const S = state(l), m = Q.onDuty(S, T10), of = id => l.indexOf(m.get(id)); assert.deepEqual([...m.keys()].sort(), ['gd', 'gm-0', 'gm-1', 'gm-6']);
+  assert.equal(of('gm-1'), 1, 'what is being done'); assert.equal(of('gm-0'), 3, 'the approver, not the one who waits'); assert.equal(of('gd'), 7, 'others wait for the approval'); assert.equal(of('gm-6'), 9, 'the nearer deadline');
+  assert.equal(l.indexOf(Q.onDuty(S, at(15)).get('gm-4')), 5, 'the figures can be measured now');
+  S.projects.forEach(p => { p.status = 'pause'; }); assert.equal(Q.onDuty(S, T10).size, 0); S.projects.forEach(p => { p.status = 'run'; p.archived = 1; }); assert.equal(Q.onDuty(S, T10).size, 0);
+});

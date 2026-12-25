@@ -51,7 +51,7 @@
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/office-room.webp" alt="Phòng Gaming với nhân viên ngồi trước máy tính"><br><b>26 phòng ban, 300 nhân vật</b><br>Mỗi tầng một không gian riêng, có phòng họp, quán cà phê và thang máy.</td>
-    <td width="50%" valign="top"><img src="docs/images/office-people.webp" alt="Nhân viên mỉm cười, giơ tay ở bàn làm việc"><br><b>Nhân vật có hồn</b><br>Biết thở, chớp mắt, gõ phím, nói chuyện bằng tay và né nhau khi đi.</td>
+    <td width="50%" valign="top"><img src="docs/images/office-people.webp" alt="Nhân viên mỉm cười, giơ tay ở bàn làm việc"><br><b>Nhân vật có hồn</b><br>Ai có việc trong 3S Work thì ngồi làm đúng việc đó, ai rảnh mới đi lại. Biết thở, chớp mắt, gõ phím và né nhau khi đi.</td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/images/office-screen.webp" alt="Màn hình máy tính hiện số liệu kênh"><br><b>Xem màn hình từng người</b><br>Mỗi phòng ban dùng ứng dụng hợp với nghề: dựng phim, thiết kế, số liệu, chat.</td>

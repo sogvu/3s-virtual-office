@@ -51,7 +51,7 @@
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/office-room.webp" alt="The Gaming department at their computers"><br><b>26 departments, 300 characters</b><br>Every floor has its own space, with meeting rooms, cafés and lifts.</td>
-    <td width="50%" valign="top"><img src="docs/images/office-people.webp" alt="A smiling employee raising a hand at a desk"><br><b>Characters with life</b><br>They breathe, blink, type, talk with their hands and step around each other.</td>
+    <td width="50%" valign="top"><img src="docs/images/office-people.webp" alt="A smiling employee raising a hand at a desk"><br><b>Characters with life</b><br>Anyone with a task in 3S Work sits down and does it; only people without one walk about. They breathe, blink, type and step around each other.</td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/images/office-screen.webp" alt="A monitor showing channel analytics"><br><b>Look at anyone's screen</b><br>Each department uses apps that fit its job: editing, design, analytics, chat.</td>

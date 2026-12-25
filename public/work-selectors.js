@@ -32,6 +32,20 @@ function selectToday(S, personId, now) {
   return { need, waiting, n: { need: need.length, mine, review, late, waiting: waiting.length } };
 }
 
+/* who has something to do right now, for the 3D office: person id -> the one task they are at. What is being done comes first, then what came
+   back, then what others wait for them to approve, then what they have not taken on yet. Not counted: a step that cannot be done before a later
+   hour, a paused or archived project, and one's own work that waits for somebody else */
+const AT = { doing: 0, rework: 1, review: 2, new: 3 };
+function onDuty(S, now) {
+  const off = asleep(S), m = new Map();
+  for (const t of S.tasks) {
+    const r = AT[t.status]; if (r === undefined || off.has(t.pid) || (t.openAt && t.openAt > now)) continue;
+    const who = t.status === 'review' ? t.reviewer : t.assignee, o = who && m.get(who); if (!who) continue;
+    if (!o || r < AT[o.status] || (r === AT[o.status] && (t.due < o.due || (t.due === o.due && t.id < o.id)))) m.set(who, t);
+  }
+  return m;
+}
+
 /* ---------------- one filter for list, board, calendar, workload, counters and Excel ---------------- */
 const ROLES = { mine: 'Liên quan đến tôi', do: 'Tôi thực hiện', give: 'Tôi giao', rv: 'Tôi duyệt', watch: 'Tôi theo dõi', all: 'Mọi vai trò' };
 const FLAGS = { any: 'Mọi trạng thái', open: 'Đang mở', new: 'Chờ nhận', doing: 'Đang làm', review: 'Chờ duyệt', rework: 'Cần sửa', late: 'Quá hạn', done: 'Hoàn thành' };
@@ -152,6 +166,6 @@ function slotOn(list, channel, day, own, now, skip) {
   for (let h = 21; h >= 8; h--) if (ok(onDay(day, h * HOUR))) return onDay(day, h * HOUR); return want > now ? want : null;
 }
 
-G.W3SSel = { POST, postState, monday, hourOf, onDay, clash, usualHour, freeSlots, slotOn, HOUR, DAY, TZ, fold, dayOf, isOpen, isLate, isDueToday, groupOf, asleep, selectToday, ROLES, FLAGS, DUES, SORTS, KEYS, readFilter, writeFilter, isFiltered, match, queryTasks, countBy, byCode,
+G.W3SSel = { POST, postState, monday, hourOf, onDay, clash, usualHour, freeSlots, slotOn, HOUR, DAY, TZ, fold, dayOf, isOpen, isLate, isDueToday, groupOf, asleep, selectToday, onDuty, ROLES, FLAGS, DUES, SORTS, KEYS, readFilter, writeFilter, isFiltered, match, queryTasks, countBy, byCode,
   rate, mean, doneIn, onTime, firstPass, times, hoursLeft, loadOf, measure, PERIODS, periodFrom, metricState, METRIC };
 })(typeof window !== 'undefined' ? window : globalThis);

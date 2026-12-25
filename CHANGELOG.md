@@ -1,5 +1,20 @@
 # Thay đổi
 
+## 1.7.0 (25/12/2026)
+
+Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
+
+**Nhân vật 3D làm việc theo 3S Work**
+- Ai có việc thì ngồi làm tại bàn. Ai không có việc, hoặc đã nộp bài và đang chờ duyệt, mới đi lại tự do.
+- Được giao việc khi đang ở chỗ khác thì quay đầu ngay trên đường và về bàn.
+- Làm xong một bước, nếu người duyệt ngồi cùng phòng thì mang bài sang bàn nộp. Khác phòng thì chỉ nộp qua 3S Work.
+- AI Agent, nút Chạy sản xuất video và Báo cáo tháng vẫn gọi được người đang bận.
+- Thẻ tên có chấm xanh và tên việc, danh sách phòng ban hiện số người đang làm.
+- Ở Vận hành thật, chỉ hiện việc mà người đăng nhập được xem.
+
+**Sửa lỗi**
+- Người đi giữa hai phòng cùng tầng không còn nhảy một đoạn vài mét khi bước qua cửa.
+
 ## 1.6.0 (24/12/2026)
 
 Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
