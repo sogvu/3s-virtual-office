@@ -1,5 +1,29 @@
 # Thay đổi
 
+## 1.8.0 (25/12/2026)
+
+Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.
+
+**Giao cả loạt dự án**
+- Dán danh sách tên, mỗi dòng một dự án, tối đa 20 dự án mỗi lượt. Dán thẳng từ Excel cũng được: kênh, ngày, giờ và mục tiêu được nhận ra ở bất kỳ cột nào.
+- Dự án video tự có kênh theo chủ đề và tự xếp vào ngày kênh đó còn trống. Nhóm khác thì đặt hạn đầu tiên và số ngày cách nhau.
+- Xem trước và sửa từng dòng. Dòng trùng tên, ngày đã qua hoặc có giờ mà thiếu kênh thì không giao.
+
+**Chọn nhiều việc**
+- Trang Công việc có nút **Chọn nhiều**: đổi người làm, đổi hạn, đổi người duyệt cho tối đa 50 việc, hoặc nhận các việc mới của mình.
+- **Chia đều cho người cùng chức danh**: ai ít việc nhất nhận trước.
+- Trước khi lưu luôn thấy từng việc đổi từ gì sang gì. Việc nào không lưu được thì ở lại kèm lý do.
+- Không có duyệt hàng loạt: mỗi bản nộp vẫn phải xem riêng.
+
+**Gợi ý chia lại việc**
+- Trang Khối lượng đề xuất chuyển việc chưa ai bắt đầu từ người quá tải sang đồng nghiệp cùng nhóm, cùng chức danh, đang ít việc hơn.
+
+**Bản mô phỏng**
+- Chủ tịch, Giám đốc và người duyệt nay đổi được người làm, hạn và người duyệt. Trước đây chỉ có ở Vận hành thật.
+
+**Sửa lỗi**
+- Chữ "Bỏ hết" ở bộ lọc đọc được trên nền tối.
+
 ## 1.7.0 (25/12/2026)
 
 Không đổi cấu trúc cơ sở dữ liệu, không thêm biến bí mật.

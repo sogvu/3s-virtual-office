@@ -1,12 +1,12 @@
 /* 3S Office service worker: the app opens without a network, libraries are kept after the first visit. API calls always go to the network.
    One version is installed as a whole and never changed afterwards, so a page never runs with files of two versions:
-     - scripts carry the version in their address (?v=34); that exact address is the only thing the cache answers to
+     - scripts carry the version in their address (?v=36); that exact address is the only thing the cache answers to
      - every release raises V here and ?v= in index.html and du-an.html together (npm run check refuses anything else)
      - just after a release a server far away may still hand out files of the version before. Every file is looked at before it is kept, asked for again
        if it is not right yet, and the new version starts only when it is whole; until then the installed one stays
    Addresses are relative: the same file works at the root of a site and in a subfolder (GitHub Pages). */
-const V = '3s-office-v35', Q = '?v=' + V.slice(11);
-const SHELL = ['./', 'index.html', 'du-an.html', 'manifest.webmanifest', 'work.webmanifest', 'icon-192.png', 'icon-512.png', 'icon.svg', 'work-192.png', 'work-512.png', 'work-180.png', 'badge-96.png', ...['work-core', 'work-selectors', 'work-rules', 'work-gen', 'work-sync', 'work-store', 'work-ops', 'work-flow', 'work-posts', 'work-qr', 'work-push', 'work-account', 'work-ui', 'office-art', 'office-iso', 'office-decor', 'office-arena', 'office-brain', 'office-screens'].map(f => f + '.js' + Q)];
+const V = '3s-office-v36', Q = '?v=' + V.slice(11);
+const SHELL = ['./', 'index.html', 'du-an.html', 'manifest.webmanifest', 'work.webmanifest', 'icon-192.png', 'icon-512.png', 'icon.svg', 'work-192.png', 'work-512.png', 'work-180.png', 'badge-96.png', ...['work-core', 'work-selectors', 'work-rules', 'work-gen', 'work-sync', 'work-store', 'work-ops', 'work-flow', 'work-posts', 'work-batch', 'work-qr', 'work-push', 'work-account', 'work-ui', 'office-art', 'office-iso', 'office-decor', 'office-arena', 'office-brain', 'office-screens'].map(f => f + '.js' + Q)];
 /* while developing on this computer files change without a new version: always read them again */
 const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 /* `npm run pack` writes the version at the end of every script and turns SURE on. The working files have no such line, so there nothing is compared */

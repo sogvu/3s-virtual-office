@@ -107,6 +107,7 @@ See the [guide to real operation](docs/van-hanh-that.md) (in Vietnamese).
 <summary><b>What else is included?</b></summary>
 
 - **Publishing calendar:** see a week of videos for every YouTube channel, drag a card to change its day, and spot videos at risk of being late.
+- **Many things in one go:** paste a list from Excel to create a batch of projects, tick several tasks to change who does them or when they are due, and see how to share out work when somebody is overloaded.
 - **Staff directory:** edit people one by one or paste a whole list from Excel. New names show up in the 3D office.
 - **Internal chat** for the company, teams and projects.
 - **MCP server** with 9 tools, so AI assistants can read tasks and post messages. For real work they can only read.

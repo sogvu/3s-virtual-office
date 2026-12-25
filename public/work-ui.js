@@ -10,7 +10,8 @@ let S = RW ? RW.open() : W.load();
 const Sync = RW ? null : window.W3SSync, shared = () => !!Sync && Sync.mode === 'shared';
 if (Sync) { try { if (!localStorage.getItem('3s-work-me')) Sync.me = S.me || 'ct'; } catch (e) {} S.me = Sync.me; }
 /* send an action to the shared server; the reply replaces local state with the company copy */
-const ERR = { bad_url: 'Chưa thấy liên kết hợp lệ. Hãy dán địa chỉ bắt đầu bằng https://', forbidden: 'Vai trò này không được phép làm thao tác đó', bad_state: 'Việc đã đổi trạng thái — đã cập nhật lại', bad_task: 'Việc này đã xong hoặc không còn — đã cập nhật lại', offline: 'Mất kết nối, chưa gửi được thao tác vừa rồi. Hãy làm lại khi có mạng', need_checklist: 'Còn bước chưa xong. Làm đủ các bước rồi mới nộp', bad_order: 'Làm lần lượt từ trên xuống: xong bước trên mới tới bước dưới', need_reason: 'Cần ghi lý do cụ thể', reload: 'Trang này là bản cũ. Hãy tải lại trang rồi làm tiếp', bad_action: 'Thao tác không hợp lệ' };
+const ERR = { bad_url: 'Chưa thấy liên kết hợp lệ. Hãy dán địa chỉ bắt đầu bằng https://', forbidden: 'Vai trò này không được phép làm thao tác đó', bad_state: 'Việc đã đổi trạng thái — đã cập nhật lại', bad_task: 'Việc này đã xong hoặc không còn — đã cập nhật lại', offline: 'Mất kết nối, chưa gửi được thao tác vừa rồi. Hãy làm lại khi có mạng', need_checklist: 'Còn bước chưa xong. Làm đủ các bước rồi mới nộp', bad_order: 'Làm lần lượt từ trên xuống: xong bước trên mới tới bước dưới', need_reason: 'Cần ghi lý do cụ thể', reload: 'Trang này là bản cũ. Hãy tải lại trang rồi làm tiếp', bad_action: 'Thao tác không hợp lệ',
+  other_team: 'Người mới phải cùng nhóm với người đang làm', bad_reviewer: 'Người duyệt phải là trưởng nhóm, Giám đốc hoặc Chủ tịch', self_review: 'Người làm và người duyệt phải khác nhau', bad_due: 'Hạn mới phải sau thời điểm hiện tại', bad_person: 'Không có người này trong danh sách', nothing: 'Không có gì thay đổi', server: 'Máy chủ đang bận. Hãy thử lại sau ít phút', bad_key: 'Mã công ty không đúng. Hãy nhập lại' };
 /* redrawing would stop a video somebody is watching: while one is on, that part of the page is only redrawn when the work itself has moved on */
 const core = t => S.real ? String(t.ver) : [t.status, t.rev, t.video || ''].join(), held = () => { const d = $('#drawer'), t = drawerT && W.T(drawerT); return !!t && !!d.querySelector('.vpf') && d.dataset.core === core(t); }, still = () => !!view.querySelector('.vpf');
 const refresh = () => { S = W.S; if (route === 'people' && $('.pedi')) return badges(); if (!still()) render(); if (drawerT && W.T(drawerT) && !held()) openTask(drawerT, true); };
@@ -89,13 +90,18 @@ const act = (kind, t, note, sub) => {
 };
 
 /* screens for real work; the arrow functions let it reach helpers that are declared further down */
-const FL = window.W3SFlow ? window.W3SFlow({ W, $, esc, I, av, nm, fdate, span, toast, empty, TEAM, PERSON, DRAFT, me, askReason, richText: s => richText(s), nextStage: t => nextStage(t), openTask: (...a) => openTask(...a), closeAll: k => closeAll(k), go: h => go(h), cur: () => drawerT, render: () => render(), keepFocus: () => { if (!$('#drawer').classList.contains('on') && !$('#modal').classList.contains('on')) lastFocus = document.activeElement; } }) : null;
+const FL = window.W3SFlow ? window.W3SFlow({ W, $, esc, I, av, nm, fdate, span, toast, empty, TEAM, PERSON, DRAFT, me, askReason, richText: s => richText(s), nextStage: t => nextStage(t), openTask: (...a) => openTask(...a), closeAll: k => closeAll(k), go: h => go(h), many: o => BA && BA.many(o), cur: () => drawerT, render: () => render(), keepFocus: () => { if (!$('#drawer').classList.contains('on') && !$('#modal').classList.contains('on')) lastFocus = document.activeElement; } }) : null;
 
 const AC = RW && RW.space === 'ops' && window.W3SAccount ? window.W3SAccount({ W, $, esc, I, av, nm, fdate, toast, empty, TEAM, closeAll: k => closeAll(k), go: h => go(h), render: () => render() }, FL) : null;
 
 /* the publishing calendar and the line about it on other pages (work-posts.js) */
-const PO = FL && window.W3SPosts ? window.W3SPosts({ W, $, esc, I, nm, toast, empty, TEAM, me, view, CV, cvi, FL, q: () => q, route: () => route, render: () => render(), redraw: () => { const t = drawerT && W.T(drawerT); if (t && !held()) openTask(drawerT, true); }, qset: o => qset(o), teamOpts: v => teamOpts(v),
+const PO = FL && window.W3SPosts ? window.W3SPosts({ W, $, esc, I, nm, toast, empty, TEAM, me, view, CV, cvi, FL, q: () => q, route: () => route, render: () => render(), redraw: () => { const t = drawerT && W.T(drawerT); if (t && !held()) openTask(drawerT, true); }, qset: o => qset(o), teamOpts: v => teamOpts(v), canMany: () => !!BA && BA.canMany(),
   store: () => RW, persist: () => persist(), shared, remote: (o, b) => remote(o, b), drag: v => { dragging = v; }, closeAll: k => closeAll(k) }) : null;
+
+/* many tasks or projects in one go (work-batch.js) */
+const BA = FL && PO && window.W3SBatch ? window.W3SBatch({ W, $, esc, I, av, nm, fdate, toast, TEAM, PERSON, me, view, FL, DRAFT, ERR, shared, persist: () => persist(), render: () => render(), redraw: () => { const t = drawerT && W.T(drawerT); if (t && !held()) openTask(drawerT, true); }, route: () => route, team: () => flt().team, shown: () => found().slice(0, shownN('tl', 50)), posts: () => PO.items(), when: ts => fdate(ts), closeAll: k => closeAll(k), go: h => go(h), one: () => $('#newB').click(),
+  /* the company's shared copy: nothing is shown as changed before the server took it, then the page asks for the queue and plays it on its own copy */
+  send: (op, b) => Sync.act(op, b), pull: async () => { if (Sync.pulling) await Sync.pulling; await Sync.pull(); S = W.S; } }) : null;
 
 /* ---------- router ---------- */
 const ROUTES = { today: ['Hôm nay', vToday], overview: ['Tổng quan', vOverview], feed: ['Bảng tin', vFeed], projects: ['Danh mục dự án', vProjects], project: ['Dự án', vProject], kanban: ['Kanban công việc', vKanban], my: ['Việc của tôi', vMy],
@@ -325,7 +331,7 @@ function vProject() {
   return `<div class="card phd" style="--c:${tm.color};margin-bottom:14px"><div class="phero" title="${esc(GEN.coverCredit ? GEN.coverCredit(CV(p)) : '')}">${cvi(CV(p))}<div class="phin">${ring(W.progress(p), '#fff', 64)}<div style="flex:1;min-width:220px"><div class="small mut">${p.code} · ${esc(tm.name)} · ${esc(W.TPL[p.tpl].name)}</div><h2 style="margin:2px 0;font-size:20px">${esc(p.topic)}</h2><div class="small" style="display:flex;gap:6px;align-items:center">${I('target', 14)} ${esc(p.goal)}</div></div>
    <div class="people" style="grid-template-columns:repeat(2,minmax(150px,1fr))"><div>${av(p.owner)}<span><small>Người giao</small>${esc(nm(p.owner))}</span></div><div>${av(p.lead)}<span><small>Trưởng nhóm</small>${esc(nm(p.lead))}</span></div></div>
    ${healthChip(p)}</div></div><div class="cb">${stepper}${PO ? PO.line(p, true) : ''}</div></div>
-  <div class="toolbar"><div class="tabs" id="ptab">${tabs.map(([k, l]) => `<button data-k="${k}" class="${ptab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="mut small" style="margin-left:auto">Hạn dự án: ${fdate(p.due)}</span>${S.real ? FL.projBtns(p) : ''}</div>${body}`;
+  <div class="toolbar"><div class="tabs" id="ptab">${tabs.map(([k, l]) => `<button data-k="${k}" class="${ptab === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="mut small" style="margin-left:auto">Hạn dự án: ${fdate(p.due)}</span>${BA ? BA.again(p) : ''}${S.real ? FL.projBtns(p) : ''}</div>${body}`;
 }
 function kanbanCols(ts) {
   const by = { new: [], doing: [], review: [], rework: [], done: [] }; ts.forEach(t => by[t.status].push(t));
@@ -633,13 +639,13 @@ function stepsHtml(t) {
 
 /* ---------- task list (Bitrix "Nhiệm vụ") ---------- */
 function vTasks() {
-  const f = flt(), n = Q.countBy(S, f, ctx(), 'f'), ts = found(), N = shownN('tl', 50);
-  return `${taskBar('tasks')}${filterBar('tasks')}<div class="tabs sm fst" role="group" aria-label="Trạng thái">${Object.entries(Q.FLAGS).map(([k, l]) => `<button data-fv="f:${k}" aria-pressed="${f.f === k}" class="${f.f === k ? 'on' : ''}">${k === 'any' ? 'Tất cả' : l} <em class="mut">${n[k]}</em></button>`).join('')}</div>
-  <div class="card tl"><div class="tlh"><span>Công việc</span><span>Trạng thái</span><span>Các bước</span><span>Hạn chót</span><span>Người giao</span><span>Thực hiện</span></div>
-  ${ts.slice(0, N).map(t => { const [d, n] = stepPos(t), p = W.P(t.pid); return `<div class="tlr${isLate(t) ? ' late' : ''}" tabindex="0" role="button" data-t="${t.id}"><span class="tln"><span class="tlth" style="--c:${TEAM[t.team].color}">${cvi(CV(p))}</span><small>${t.code} · ${esc(TEAM[t.team].short)}${t.rev ? ` · <b style="color:var(--rework)">v${t.rev + 1}</b>` : ''}</small><b>${esc(W.stageName(t))}</b><small class="mut">${esc(p.code)} · ${esc(p.topic)}</small></span>
+  const f = flt(), n = Q.countBy(S, f, ctx(), 'f'), ts = found(), N = shownN('tl', 50), B = BA ? BA.list(ts.slice(0, N)) : { btn: '' };
+  return `${taskBar('tasks')}${filterBar('tasks')}<div class="tlt"><div class="tabs sm fst" role="group" aria-label="Trạng thái">${Object.entries(Q.FLAGS).map(([k, l]) => `<button data-fv="f:${k}" aria-pressed="${f.f === k}" class="${f.f === k ? 'on' : ''}">${k === 'any' ? 'Tất cả' : l} <em class="mut">${n[k]}</em></button>`).join('')}</div>${B.btn}</div>
+  <div class="card tl${B.on ? ' pks' : ''}"><div class="tlh"><span>Công việc</span><span>Trạng thái</span><span>Các bước</span><span>Hạn chót</span><span>Người giao</span><span>Thực hiện</span></div>
+  ${ts.slice(0, N).map(t => { const [d, n] = stepPos(t), p = W.P(t.pid); return `<div class="tlr${isLate(t) ? ' late' : ''}${B.on ? (B.has(t) ? ' pkd' : '') + (B.can(t) ? '' : ' pkn') : ''}" tabindex="0" ${B.on ? `role="checkbox" aria-checked="${B.has(t)}" ${B.can(t) ? '' : 'aria-disabled="true"'} data-pk="${t.id}" data-key="pk-${t.id}"` : `role="button" data-t="${t.id}"`}><span class="tln"><span class="tlth" style="--c:${TEAM[t.team].color}">${cvi(CV(p))}${B.on ? `<i class="pkb">${I('check', 15)}</i>` : ''}</span><small>${t.code} · ${esc(TEAM[t.team].short)}${t.rev ? ` · <b style="color:var(--rework)">v${t.rev + 1}</b>` : ''}</small><b>${esc(W.stageName(t))}</b><small class="mut">${esc(p.code)} · ${esc(p.topic)}</small></span>
     <span>${stc(t.status)}</span><span class="tls"><i class="sb"><i style="width:${Math.round(d / n * 100)}%;background:${STC[t.status]}"></i></i><small>${d}/${n} bước</small></span><span class="small">${dueTxt(t)}</span>
     <span class="tlp">${av(t.creator, 24)}<small>${esc(nm(t.creator))}</small></span><span class="tlp">${av(t.assignee, 24)}<small>${esc(nm(t.assignee))}</small></span></div>`; }).join('') || empty('checks', 'Không có công việc phù hợp', 'Đổi trạng thái hoặc bỏ bớt điều kiện lọc ở trên')}
-  ${moreBtn('tl', N, ts.length, 50)}</div>${['any', 'done'].includes(f.f) ? olderBar(f.per === 'all') : ''}`;
+  ${moreBtn('tl', N, ts.length, 50)}</div>${B.bar || ''}${['any', 'done'].includes(f.f) ? olderBar(f.per === 'all') : ''}`;
 }
 
 /* ---------- chat: channels per company, team, project + direct messages ---------- */
@@ -784,7 +790,7 @@ function botAnswer(raw) {
   if (m) { const p = S.projects.find(x => x.code === 'DA-' + m[1].padStart(3, '0')); if (!p) return `Em không thấy dự án <b>DA-${esc(m[1])}</b>.`; return botProject(p); }
   if (PO && (has('lich dang', 'len song', 'dang video', 'kenh youtube', 'xep lich') || W.CHANNELS.some(c => f.includes(vfold(c.name))))) return PO.answer(f);
   if (has('mcp', 'ket noi ai', 'claude', 'chatgpt', 'cursor')) return `Bạn có thể cho Claude (hoặc AI khác hỗ trợ MCP) đọc dữ liệu 3S Work. Bấm nút bên dưới để xem địa chỉ kết nối và câu lệnh.<div class="bq"><button type="button" data-mcp>${I('code', 13)} Hướng dẫn kết nối MCP</button></div>`;
-  if (has('tao du an', 'giao du an', 'du an moi', 'tao viec', 'giao viec')) return boss ? `Bấm để mở khung giao dự án mới. Dự án sẽ tự chia thành các bước theo quy trình mẫu của nhóm.<div class="bq"><button type="button" data-click="newB">${I('plus', 13)} Giao dự án mới</button></div>` : 'Chỉ Chủ tịch hoặc Giám đốc giao dự án mới. Bạn có thể nhắn trưởng nhóm trong kênh nhóm để đề xuất nhé.';
+  if (has('tao du an', 'giao du an', 'du an moi', 'tao viec', 'giao viec')) return boss ? `Bấm để mở khung giao dự án mới. Dự án sẽ tự chia thành các bước theo quy trình mẫu của nhóm.<div class="bq"><button type="button" data-click="newB">${I('plus', 13)} Giao dự án mới</button>${BA && BA.canMany() ? `<button type="button" data-bx="many">${I('list', 13)} Giao cả loạt từ danh sách</button>` : ''}</div>` : 'Chỉ Chủ tịch hoặc Giám đốc giao dự án mới. Bạn có thể nhắn trưởng nhóm trong kênh nhóm để đề xuất nhé.';
   const tm = W.TEAMS.find(t => new RegExp('(^| )(nhom |team )?' + vfold(t.short).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '( |$)').test(f));
   const rl = String(raw).toLowerCase().normalize('NFC'), pm = MORDER.map(x => [x, MKEY[x].toLowerCase().normalize('NFC')]).find(([x, n]) => x !== id && n.length > 1 && new RegExp('(^|[^\\p{L}])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'u').test(rl));
   if (pm && !has('cua toi')) { const p = pm[0], l = open.filter(t => t.assignee === p).sort(byDue), rv = open.filter(t => t.reviewer === p && t.status === 'review');
@@ -869,7 +875,7 @@ function vLoad() {
   return `${taskBar('workload')}${filterBar('workload')}
   <div class="grid g3 g3n">${statCard('Đang quá tải', n('hi'), all.some(r => r.m.byHours) ? 'quá số giờ, hoặc từ 5 việc mở, 2 việc trễ' : 'từ 5 việc mở hoặc 2 việc trễ', '#ef4444', 'alarm')}${statCard('Đang rảnh', n('lo'), 'chưa có việc mở nào', '#22c55e', 'user')}${statLink(to({ f: 'late' }), 'Việc đang trễ hạn', late, `trong ${open.length} việc của ${all.length} nhân sự`, '#f59e0b', 'clock')}</div>
   <div class="toolbar"><div class="lgd"><span><i class="s-doing"></i>Đang làm</span><span><i class="s-rework"></i>Cần sửa</span><span><i class="s-new"></i>Chờ nhận</span><span><i class="s-review"></i>Đã nộp, chờ duyệt</span><span><i class="s-rv"></i>Phải duyệt</span></div><span class="mut small" style="margin-left:auto">${!S.real ? 'Tính theo số việc, chưa tính số giờ' : RW.canPeople && RW.canPeople() ? 'Tính theo giờ khi đã khai <a href="#/people">giờ làm mỗi tuần</a> và mọi việc có giờ ước tính, còn lại theo số việc' : 'Tính theo giờ khi đủ số liệu, còn lại theo số việc'}</span></div>
-  ${groups.slice(0, N).map(g => { const free = g.rows.filter(r => r.lv[0] === 'lo').length;
+  ${BA ? BA.relief(f.team) : ''}${groups.slice(0, N).map(g => { const free = g.rows.filter(r => r.lv[0] === 'lo').length;
     return `<div class="card ld" data-key="ld-${g.id || 'bld'}" style="margin-bottom:14px;--c:${g.color}"><div class="ch">${esc(g.name)}<span class="mut small" style="margin-left:auto">${free ? free + ' người chưa có việc' : ''}</span></div>
     <div class="list">${g.rows.map(r => `<div class="li lr" tabindex="0" data-key="lr-${r.p.id}" data-person="${r.p.id}">${av(r.p.id, 30)}<div class="tt"><b>${esc(r.p.name)}</b><small>${esc(r.p.title)}${S.real && r.n ? ` · ${loadTxt(r.m)}` : ''}${r.late ? ` · <span class="late">${r.late} việc trễ</span>` : ''}</small></div>${bar(r)}<span class="ln"><a data-go="${to({ who: r.p.id })}" href="${to({ who: r.p.id })}" aria-label="Xem ${r.n} việc đang mở của ${esc(r.p.name)}"><b>${r.n}</b></a>${r.rv ? `<small>+${r.rv} duyệt</small>` : ''}</span><span class="lv lv-${r.lv[0]}">${r.lv[1]}</span></div>`).join('')}</div></div>`; }).join('') || `<div class="card">${empty('users', 'Không có ai khớp bộ lọc')}</div>`}${moreBtn('ld', N, groups.length, 10)}`;
 }
@@ -933,7 +939,7 @@ function openTask(id, keep, tab) {
   $('#drawer').innerHTML = `<div class="dcv" style="--c:${tm.color}">${cvi(CV(p, 1))}</div><div class="dh"><div class="r1"><span class="code" style="--c:${tm.color}">${t.code}</span>${stc(t.status)}${t.rev ? `<span class="chip" style="color:#dc2626">Bản v${t.rev + 1}</span>` : ''}${p.status === 'pause' ? '<span class="chip">Dự án tạm dừng</span>' : ''}<span style="margin-left:auto"></span><button class="icon-btn" id="dclose" aria-label="Đóng (Esc)">${I('x', 18)}</button></div>
    <h2>${esc(W.stageName(t))}</h2><div class="small mut"><a data-go="#/project/${p.id}">${p.code} · ${esc(p.topic)}</a> · ${esc(tm.short)} · ${esc(W.TPL[p.tpl].name)}</div>
    <div class="people"><div>${av(t.creator)}<span><small>Người giao</small>${esc(nm(t.creator))}</span></div><div>${av(t.assignee)}<span><small>Thực hiện</small>${esc(nm(t.assignee))}</span></div><div>${t.reviewer ? av(t.reviewer) : ''}<span><small>Người duyệt</small>${esc(t.reviewer ? nm(t.reviewer) : 'Tự nghiệm thu')}</span></div><div>${av(p.owner)}<span><small>Theo dõi</small>${esc(nm(p.owner))}</span></div></div>
-   <div style="display:flex;gap:12px;align-items:center;font-size:12.5px"><span>Hạn: <b>${fdate(t.due)}</b> · ${dueTxt(t)}</span><div class="bar" style="flex:1"><i style="width:${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%;background:${STC[t.status]}"></i></div><b>${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%</b></div>${PO ? PO.line(p) : ''}</div>
+   <div style="display:flex;gap:12px;align-items:center;font-size:12.5px"><span>Hạn: <b>${fdate(t.due)}</b> · ${dueTxt(t)}</span><div class="bar" style="flex:1"><i style="width:${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%;background:${STC[t.status]}"></i></div><b>${Math.round(t.status === 'done' || t.status === 'review' ? 100 : t.progress)}%</b></div>${BA ? BA.tools(t) : ''}${PO ? PO.line(p) : ''}</div>
    <div class="db">${fb ? `<div class="fbk" role="note"><b>${I('undo', 15)} ${esc(nm(fb.who))} yêu cầu sửa bản v${t.rev}</b><p>${richText(fb.text)}</p><small class="mut">${fdate(fb.at)}</small></div>` : ''}<div class="dtabs">${tabs.map(([k, l]) => `<button data-dt="${k}" class="${dtab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
    ${real ? FL.body(t, dtab) : `${dtab === 'steps' ? stepsHtml(t) : ''}
    ${dtab === 'out' ? (t.out ? `<div class="out">${GEN.gen(t, videoBox(t))}</div>` : empty('box', 'Chưa nộp thành phẩm', t.status === 'doing' ? 'Đang làm ' + Math.round(t.progress) + '%…' : '')) + (input ? `<details><summary class="small mut" style="cursor:pointer">${I('inbox', 14)} Đầu vào từ bước trước: ${esc(W.stageName(input))} (${esc(nm(input.assignee))})</summary><div class="out" style="margin-top:8px">${GEN.gen(input)}</div></details>` : '') : ''}
@@ -944,7 +950,7 @@ function openTask(id, keep, tab) {
   $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); GEN.paintThumbs($('#drawer')); if (!keep) setTimeout(() => { const c = $('#dclose'); if (c) c.focus(); }, 60);
   $('#drawer').dataset.sig = sig(t); $('#drawer').dataset.core = core(t);
 }
-const sig = t => S.real ? [t.ver, t.nc || 0, RW.detVer ? RW.detVer(t.id) : 0, t.openAt > S.clock].join() : t.status + t.progress.toFixed(0) + t.rev + t.comments.length + (t.video || '');
+const sig = t => S.real ? [t.ver, t.nc || 0, RW.detVer ? RW.detVer(t.id) : 0, t.openAt > S.clock].join() : t.status + t.progress.toFixed(0) + t.rev + t.comments.length + (t.video || '') + t.assignee + t.reviewer + t.due;
 /* the example video can be replaced by a real one: paste a link, or go back to the example */
 const videoBox = t => W.policy({ op: 'video' }, me(), t) ? '' : `<form class="vadd" data-vadd><label class="vh" for="vidI">Liên kết video</label><input class="inp" id="vidI" data-draft="vid-${t.id}" value="${esc(DRAFT.get('vid-' + t.id))}" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="600" placeholder="Dán liên kết YouTube, Drive, TikTok…"><button class="btn pri" type="submit">Gắn video</button>${t.video ? '<button class="btn" type="button" data-vno>Về video mẫu</button>' : ''}</form>`;
 function putVideo(t, v) {
@@ -1094,7 +1100,7 @@ $('#newB').addEventListener('click', () => {
   if (S.real) return FL.create();
   lastFocus = document.activeElement; $('#modal').classList.remove('pal');
   const teams = W.TEAMS.filter(t => isBoss() || t.owner === me());
-  $('#modal').innerHTML = `<div class="mh"><h2>${I('pin', 18)} Giao dự án mới</h2><button class="icon-btn" style="margin-left:auto" data-x aria-label="Đóng (Esc)">${I('x', 18)}</button></div><div class="mb">
+  $('#modal').innerHTML = `<div class="mh"><h2>${I('pin', 18)} Giao dự án mới</h2><button class="icon-btn" style="margin-left:auto" data-x aria-label="Đóng (Esc)">${I('x', 18)}</button></div><div class="mb">${BA ? BA.tabsTop('flow') : ''}
    <div class="fld"><label for="nTeam">Nhóm nhận dự án</label><select class="inp" id="nTeam">${teams.map(t => `<option value="${t.id}">${esc(t.name)} · trưởng nhóm ${esc(nm(t.lead))}</option>`).join('')}</select></div>
    <div class="fld"><label for="nTopic">Tên / chủ đề dự án</label><input class="inp" id="nTopic" list="nTopics" aria-describedby="nTopicErr" placeholder="Ví dụ: ${esc(W.TOPICS.th[0])}"><datalist id="nTopics"></datalist><span class="err" id="nTopicErr" role="alert"></span></div>
    <div class="row2"><div class="fld"><label for="nDays">Thời hạn (ngày)</label><input class="inp" id="nDays" type="number" min="2" max="60" value="10"></div><div class="fld"><label for="nPri">Mức ưu tiên</label><select class="inp" id="nPri"><option value="normal">Bình thường</option><option value="high">Ưu tiên cao</option></select></div></div>
@@ -1118,7 +1124,7 @@ $('#newB').addEventListener('click', () => {
     const p = W.createProject(Object.assign(o, { owner: me(), manual: true })); persist(); done(p); });
   $('#modal').classList.add('on'); $('#scrim').classList.add('on'); setTimeout(() => $('#nTopic').focus(), 50);
 });
-$('#modal').addEventListener('click', e => { if (e.target.closest('[data-x]')) closeAll(); const c = e.target.closest('[data-copy]'); if (c) { (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.copy) : Promise.reject()).then(() => toast('Đã chép', 'check'), () => toast('Không chép được, hãy bôi đen để chép', 'alarm')); } });
+$('#modal').addEventListener('click', e => { if (e.target.closest('[data-x]')) closeAll(); if (e.target.closest('[data-nw=many]') && $('#nTeam')) return BA.many({ team: $('#nTeam').value }); const c = e.target.closest('[data-copy]'); if (c) { (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.copy) : Promise.reject()).then(() => toast('Đã chép', 'check'), () => toast('Không chép được, hãy bôi đen để chép', 'alarm')); } });
 
 /* command palette */
 function palette() {

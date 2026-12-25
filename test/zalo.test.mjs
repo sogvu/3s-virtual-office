@@ -14,7 +14,7 @@ function bot() {
   globalThis.fetch = async (u, o) => { assert.ok(String(u).startsWith('https://zalo.example.test/bot'), 'only the stand-in is ever called: ' + String(u).slice(0, 40)); sent.push({ method: String(u).split('/').pop(), ...JSON.parse(o.body) }); const f = reply.next && reply.next(sent.at(-1)); return new Response(f || '{"ok":true,"result":{"message_id":"1"}}'); };
   const call = (p, body, h = {}) => worker.fetch(new Request('https://work.example.test/api/zalo/' + p, { method: 'POST', body: JSON.stringify(body), headers: h }), env);
   const say = (text, chat = 'c1', secret = env.ZALO_WEBHOOK_SECRET) => call('webhook', { event_name: 'message.text.received', message: { chat: { id: chat }, from: { display_name: 'Người thử' }, text } }, { 'x-bot-api-secret-token': secret });
-  const hourly = async () => { const l = []; await worker.scheduled({}, env, { waitUntil: p => l.push(p) }); await Promise.all(l); }; return { sent, reply, env, call, say, hourly, end: () => { globalThis.fetch = real; } };
+  const hourly = async () => { env.ZALO_SEND_HOUR = String(hour()); /* also when the clock strikes during the test */ const l = []; await worker.scheduled({}, env, { waitUntil: p => l.push(p) }); await Promise.all(l); }; return { sent, reply, env, call, say, hourly, end: () => { globalThis.fetch = real; } };
 }
 
 test('Zalo bot: a wrong secret is refused, registering needs the admin key, the daily summary goes out once, leaving stops it', async () => {

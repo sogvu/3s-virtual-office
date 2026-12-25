@@ -14,7 +14,7 @@ export default async function ({ browser, serve, step, wait, shots }) {
   /* what this browser has kept, file by file, against what was released */
   const kept = async p => { const l = await p.eval(`caches.open('${made.V}').then(async c=>Promise.all((await c.keys()).filter(r=>/\\/(work|office)-[a-z]+\\.js/.test(r.url)).map(async r=>[r.url.split('/').pop().split('?')[0],await (await c.match(r)).text()])))`); return { n: l.length, wrong: l.filter(([f, t]) => t !== fs.readFileSync(path.join(tmp, f), 'utf8')).map(x => x[0]) }; };
   const active = p => p.eval("navigator.serviceWorker.getRegistration().then(r=>r&&r.active&&r.active.state==='activated')"), names = p => p.eval("caches.keys().then(k=>k.filter(x=>x.startsWith('3s-office')).join())"), works = p => p.until("window.W3S&&document.querySelector('.nav[data-r=posts]')&&document.querySelector('#view').textContent.length>200&&!document.querySelector('#fresh')", 30000);
-  const scripts = 19;
+  const scripts = 20;
   try {
     await Promise.all([
       step('somebody who comes for the first time in that minute: the page waits, opens again by itself when everything is there, and only right files are kept', async () => {

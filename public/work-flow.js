@@ -171,8 +171,8 @@ const kpiRead = f => [...f.querySelectorAll('.kpr')].map(e => { const g = n => e
 const kpiWire = (box, video) => box.addEventListener('click', e => { if (e.target.closest('[data-krm]')) e.target.closest('.kpr').remove(); if (e.target.closest('[data-kad]')) { e.target.closest('[data-kad]').insertAdjacentHTML('beforebegin', kpiRow({}, video())); } });
 function create(tab) {
   if (!may.create()) tab = 'quick'; tab = tab || 'flow'; if (!may.quick()) return toast('Chỉ Chủ tịch, Giám đốc và Trưởng nhóm giao việc.', 'user');
-  const top = may.create() ? `<div class="tabs" role="group" aria-label="Loại việc"><button type="button" data-nw="flow" aria-pressed="${tab === 'flow'}" class="${tab === 'flow' ? 'on' : ''}">Dự án theo quy trình</button><button type="button" data-nw="quick" aria-pressed="${tab === 'quick'}" class="${tab === 'quick' ? 'on' : ''}">Việc nhanh</button></div>` : '';
-  const f = tab === 'flow' ? flowForm(top) : quickForm(top); f.addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if (b && b.dataset.nw !== tab) create(b.dataset.nw); }); return f;
+  const top = may.create() ? `<div class="tabs" role="group" aria-label="Loại việc"><button type="button" data-nw="flow" aria-pressed="${tab === 'flow'}" class="${tab === 'flow' ? 'on' : ''}">Dự án theo quy trình</button><button type="button" data-nw="quick" aria-pressed="${tab === 'quick'}" class="${tab === 'quick' ? 'on' : ''}">Việc nhanh</button><button type="button" data-nw="many" aria-pressed="false">Cả loạt dự án</button></div>` : '';
+  const f = tab === 'flow' ? flowForm(top) : quickForm(top); f.addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if (b && b.dataset.nw !== tab) b.dataset.nw === 'many' ? U.many({ team: val(f, 'team') }) : create(b.dataset.nw); }); return f;
 }
 const teamSel = ok => `<select class="inp" name="team">${W.TEAMS.filter(ok).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>`;
 function flowForm(top) {

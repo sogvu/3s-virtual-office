@@ -107,6 +107,7 @@ Xem [hướng dẫn Vận hành thật](docs/van-hanh-that.md).
 <summary><b>Còn có gì nữa?</b></summary>
 
 - **Lịch đăng kênh:** xem cả tuần video của từng kênh YouTube, kéo thẻ để đổi ngày, biết sớm video nào có nguy cơ trễ.
+- **Làm nhiều việc một lượt:** dán danh sách từ Excel để giao cả loạt dự án, chọn nhiều việc để đổi người làm hoặc hạn, xem gợi ý chia lại việc khi có người quá tải.
 - **Danh bạ nhân sự:** sửa từng người hoặc dán cả danh sách từ Excel. Tên mới hiện luôn trong văn phòng 3D.
 - **Chat nội bộ** theo công ty, nhóm và dự án.
 - **Máy chủ MCP** với 9 công cụ, để trợ lý AI đọc công việc và gửi tin nhắn. Với công việc thật, trợ lý chỉ được đọc.

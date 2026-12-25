@@ -117,7 +117,7 @@ const Sync = {
   /* queue one action; mark=true when the page already applied it to its copy */
   async act(op, body, mark) {
     if (this.stale) return { ok: false, error: 'reload' };
-    const n = [...crypto.getRandomValues(new Uint8Array(10))].map(x => x.toString(16).padStart(2, '0')).join(''), o = { op, at: Date.now(), st: 'sending' }; this.busy = true; this.out = [...this.out.filter(x => x.st !== 'failed'), o].slice(-40);
+    const n = [...crypto.getRandomValues(new Uint8Array(10))].map(x => x.toString(16).padStart(2, '0')).join(''), o = { op, at: Date.now(), st: 'sending' }; this.busy = true; this.out = [...this.out.filter(x => x.st !== 'failed'), o].slice(-60);
     try {
       let j = null; /* the same number each time, so a lost answer never queues it twice */
       for (let i = 0; i < 3 && !j; i++) { if (i) await new Promise(r => setTimeout(r, 1200 * i)); try { const r = await fetch('/api/work/act', { method: 'POST', headers: { 'content-type': 'application/json', 'x-work-key': this.key }, body: JSON.stringify(Object.assign({ op, who: this.me, n }, body)) }); if (r.status < 500) j = await r.json(); } catch (e) {} }

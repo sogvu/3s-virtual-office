@@ -27,7 +27,7 @@ import { recent } from './film.mjs';
 
 const W = globalThis.W3S;
 const LEASE = 45000, MAX_STATE = 1900000, MAX_ACT = 8 * 1024, KEEP_ACTS = 10 * 60000;
-const OPS = new Set(['start', 'submit', 'approve', 'rework', 'comment', 'video', 'check', 'create', 'settings', 'people', 'post']);
+const OPS = new Set(['start', 'submit', 'approve', 'rework', 'comment', 'video', 'check', 'create', 'settings', 'people', 'post', 'assign', 'reviewer', 'due']);
 const HDR = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
 const text = t => new Response(t, { headers: HDR });
@@ -47,8 +47,9 @@ function clean(b) {
   if (o.op === 'approve' || o.op === 'rework') o.note = cut(b.note, 300);
   if (o.op === 'comment') { o.text = cut(b.text, 500); if (!o.text) return null; }
   if (o.op === 'video') { o.url = cut(b.url, 500); if (o.url && !(o.url = W.linkOf(o.url))) return null; }
+  if (o.op === 'assign' || o.op === 'reviewer' || o.op === 'due') { o.why = cut(b.why, 300); if (o.op === 'due') { o.due = Math.round(+b.due); if (!(o.due > 0 && o.due < 1e14)) return null; } else { o.to = cut(b.to, 12); if (!W.PERSON[o.to]) return null; } }
   if (o.op === 'check') { o.i = Math.max(0, Math.min(99, parseInt(b.i, 10) || 0)); o.ok = !!b.ok; }
-  if (o.op === 'create') { o.team = cut(b.team, 8); o.topic = cut(b.topic, 120); o.days = Math.max(2, Math.min(60, Math.round(+b.days || 10))); o.priority = b.priority === 'high' ? 'high' : 'normal'; o.goal = cut(b.goal, 200); o.nonce = cut(b.nonce, 16); if (!o.topic) return null; if (W.isChannel(cut(b.channel, 8))) { o.channel = cut(b.channel, 8); if (+b.postAt > 0 && +b.postAt < 1e14) o.postAt = Math.round(+b.postAt); } }
+  if (o.op === 'create') { o.team = cut(b.team, 8); o.topic = cut(b.topic, 120); o.days = Math.max(2, Math.min(60, Math.round(+b.days || 10))); o.priority = b.priority === 'high' ? 'high' : 'normal'; o.goal = cut(b.goal, 200); o.nonce = cut(b.nonce, 16); if (+b.due > 0 && +b.due < 1e14) o.due = Math.round(+b.due); if (!o.topic) return null; if (W.isChannel(cut(b.channel, 8))) { o.channel = cut(b.channel, 8); if (+b.postAt > 0 && +b.postAt < 1e14) o.postAt = Math.round(+b.postAt); } }
   if (o.op === 'post') { o.p = cut(b.p, 16); o.channel = cut(b.channel, 8); o.at = b.at == null || b.at === '' ? null : Math.round(+b.at); if (!o.p || (o.channel && !W.isChannel(o.channel)) || (o.at != null && !(o.at > 0 && o.at < 1e14))) return null; }
   if (o.op === 'people') { if (!Array.isArray(b.list)) return null; o.list = b.list.slice(0, 60).filter(x => Array.isArray(x) && W.PERSON[String(x[0])]).map(x => [String(x[0]), W.cleanText(x[1], 40), W.cleanText(x[2], 60)]); if (!o.list.length) return null; }
   if (o.op === 'settings') { if (typeof b.on === 'boolean') o.on = b.on; if ([1, 10, 60].includes(b.speed)) o.speed = b.speed; if (typeof b.mine === 'boolean') o.mine = b.mine; }

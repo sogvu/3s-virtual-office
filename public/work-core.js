@@ -210,6 +210,11 @@ function policy(b, who, t) {
     case 'start': return !mine ? 'forbidden' : ['new', 'rework'].includes(t.status) ? null : 'bad_state';
     case 'check': { if (!mine) return 'forbidden'; if (t.status !== 'doing') return 'bad_state'; if (!ck) return null; const i = +b.i, f = ck.findIndex(c => !c.ok); if (!ck[i]) return 'bad_item'; return (b.ok ? i === f : i === (f < 0 ? ck.length : f) - 1) ? null : 'bad_order'; }
     case 'submit': return !mine ? 'forbidden' : t.status !== 'doing' ? 'bad_state' : ck && ck.some(c => !c.ok) ? 'need_checklist' : null;
+    /* people and deadlines of open work: the chairman, the director, and whoever reviews it. b.to left out = "may this person at all?" */
+    case 'assign': case 'reviewer': {
+      if (!boss && who !== 'gd' && t.reviewer !== who) return 'forbidden'; const isA = b.op === 'assign', other = isA ? t.reviewer : t.assignee; if (!t.reviewer || t.status === 'done' || (isA && t.status === 'review')) return 'bad_state'; if (b.to == null) return null;
+      const to = PERSON[b.to], from = PERSON[t.assignee]; return !to ? 'bad_person' : b.to === (isA ? t.assignee : t.reviewer) ? 'nothing' : b.to === other ? 'self_review' : isA ? (from && to.team === from.team ? null : 'other_team') : ['ct', 'gd', 'lead'].includes(to.role) ? null : 'bad_reviewer'; }
+    case 'due': return !boss && who !== 'gd' && t.reviewer !== who ? 'forbidden' : t.status === 'done' ? 'bad_state' : null;
     case 'approve': case 'rework': return !boss && t.reviewer !== who ? 'forbidden' : t.status !== 'review' ? 'bad_state' : b.op === 'rework' && !String(b.note || '').trim() ? 'need_reason' : null;
   }
   return 'bad_op';
@@ -217,6 +222,7 @@ function policy(b, who, t) {
 /* the same step on a record of the short list, so the server also counts actions that are queued but not folded in yet */
 function stepOf(b, t) {
   if (b.op === 'approve') return null; if (b.op === 'submit') return t.reviewer ? { ...t, status: 'review' } : null; if (b.op === 'rework') return { ...t, status: 'rework' };
+  if (b.op === 'assign') return { ...t, assignee: b.to, status: t.status === 'doing' ? 'new' : t.status, checklist: t.checklist && t.checklist.map(() => ({ ok: false })) }; if (b.op === 'reviewer') return { ...t, reviewer: b.to };
   if (b.op === 'start') return { ...t, status: 'doing', checklist: t.checklist && t.status === 'rework' ? t.checklist.map(() => ({ ok: false })) : t.checklist };
   if (b.op === 'check' && t.checklist) return { ...t, checklist: t.checklist.map((c, i) => i === +b.i ? { ok: !!b.ok } : c) }; return t;
 }
@@ -237,7 +243,7 @@ function applyAction(b) {
     const team = TEAM[str(b.team, 8)];
     const topic = str(b.topic, 120); if (!topic) return 'bad_topic';
     if (b.nonce && S.projects.some(p => p.nonce === b.nonce)) return null;
-    createProject({ team: team.id, topic, days: Math.max(2, Math.min(60, Math.round(+b.days || 10))), priority: b.priority === 'high' ? 'high' : 'normal', goal: str(b.goal, 200) || undefined, owner: who, manual: true, nonce: b.nonce, channel: b.channel, postAt: b.postAt });
+    createProject({ team: team.id, topic, due: +b.due > S.clock && +b.due < S.clock + 730 * DAY ? Math.round(+b.due) : undefined, days: Math.max(2, Math.min(60, Math.round(+b.days || 10))), priority: b.priority === 'high' ? 'high' : 'normal', goal: str(b.goal, 200) || undefined, owner: who, manual: true, nonce: b.nonce, channel: b.channel, postAt: b.postAt });
     return null;
   }
   if (b.op === 'people') { if (!Array.isArray(b.list)) return 'bad_action'; setPeople(b.list.filter(Array.isArray)); return null; }
@@ -249,8 +255,16 @@ function applyAction(b) {
     case 'comment': { const text = str(b.text, 500); if (!text) return 'bad_text'; comment(t, who, text); return null; }
     case 'check': t.checklist[+b.i].ok = !!b.ok; return null;
     case 'video': return setVideo(t, who, b.url) ? null : 'bad_url';
+    case 'assign': case 'reviewer': if (!PERSON[b.to]) return 'bad_person'; hand(t, who, b.op, b.to, str(b.why, 300)); return null;
+    case 'due': { const due = Math.floor(+b.due / 6e4) * 6e4; if (!(due > S.clock && due < S.clock + 730 * DAY)) return 'bad_due'; if (due === t.due) return 'nothing'; const was = t.due; t.due = due; feed(who, `đổi hạn <b>${esc(TPL_STAGE(t))}</b> · ${esc(P(t.pid).topic)} từ ${postWhen(was)} sang ${postWhen(due)}${reason(b.why)}`, { t: t.id }, 'assign'); return null; }
   }
   return 'bad_op';
+}
+const reason = v => { const s = String(v ?? '').trim().slice(0, 300); return s ? `. Lý do: ${esc(s)}` : ''; };
+/* another person does it, or reviews it. Work that was under way starts again with the new person: what the first one had half done is not theirs */
+function hand(t, who, op, to, why) {
+  const isA = op === 'assign', from = isA ? t.assignee : t.reviewer; if (isA) { t.assignee = to; t.checklist.forEach(c => { c.ok = false; }); if (t.status === 'doing') { t.status = t.rev ? 'rework' : 'new'; t.hist.push({ at: S.clock, who, s: t.status }); } t.progress = t.rev ? 55 : 0; t.next = S.clock + rnd(.3, 2.5) * HOUR; const p = P(t.pid); if (p && p.plan && typeof t.stage === 'number') p.plan[t.stage] = to; } else t.reviewer = to;
+  feed(who, `${isA ? 'chuyển' : 'đổi người duyệt'} <b>${esc(TPL_STAGE(t))}</b> · ${esc(P(t.pid).topic)} từ ${nm(from)} sang ${nm(to)}${reason(why)}`, { t: t.id }, 'assign');
 }
 /* compact who-may-do-what list the server uses to refuse actions without reading the whole state */
 const index = () => { const o = {}; for (const t of S.tasks) if (t.status !== 'done') o[t.id] = [t.assignee, t.reviewer, t.status, t.checklist.map(c => c.ok ? 1 : 0).join('')]; return { t: o }; };
@@ -388,6 +402,6 @@ function setPost(p, who, channel, at) {
   p.channel = w.channel; if (!w.live) p.postAt = w.at; else if (p.postAt === undefined) p.postAt = x.at; const T1 = `<b>${esc(p.topic)}</b>`, C = `<b>${esc(channelName(w.channel))}</b>`;
   feed(who, w.live || (w.at == null && x.at == null) ? `chọn kênh ${C} cho ${T1}` : w.at == null ? `bỏ lịch đăng của ${T1}` : `xếp lịch đăng ${T1}: kênh ${C}, ${postWhen(w.at)}`, { p: p.id }, 'info'); return null;
 }
-G.W3S = { BUILD: 35, CHANNELS, POSTERS, isChannel, channelName, channelFor, postOf, readPost, setPost, FILMED, film, linkOf, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
+G.W3S = { BUILD: 36, CHANNELS, POSTERS, isChannel, channelName, channelFor, postOf, readPost, setPost, FILMED, film, linkOf, policy, stepOf, KEY, HOUR, DAY, TEAMS, XTEAMS, TEAM, PEOPLE, PERSON, TPL, TOPICS, STATUS, PSTATUS, members, BASE, cleanText, applyNames, canPeople, get namesVer() { return namesVer; }, rng, hashStr, esc,
   get S() { return S; }, load, save, reset, init, use, reading, prune, applyAction, index, P, T, tasksOf, stagesOf, createProject, start, submit, approve, rework, comment, setVideo, step, tick, teamStats, health, progress, stageName: TPL_STAGE, nm };
 })(typeof window !== 'undefined' ? window : globalThis);

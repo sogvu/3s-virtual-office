@@ -166,6 +166,73 @@ function slotOn(list, channel, day, own, now, skip) {
   for (let h = 21; h >= 8; h--) if (ok(onDay(day, h * HOUR))) return onDay(day, h * HOUR); return want > now ? want : null;
 }
 
-G.W3SSel = { POST, postState, monday, hourOf, onDay, clash, usualHour, freeSlots, slotOn, HOUR, DAY, TZ, fold, dayOf, isOpen, isLate, isDueToday, groupOf, asleep, selectToday, onDuty, ROLES, FLAGS, DUES, SORTS, KEYS, readFilter, writeFilter, isFiltered, match, queryTasks, countBy, byCode,
+/* ---------------- many at a time ---------------- */
+/* a pasted list → projects. One line = one project; cells come from Excel (tab) or are typed with |. The first text is the name; a channel, a day and an hour
+   are recognised wherever they stand, any other text is the goal. `ln` = the line it came from, so the page can take that line out again */
+const DATE = /(?:^|\s)(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{4}|\d{2}))?)(?=\s|$)/, TIME = /(?:^|\s)([01]?\d|2[0-3])(?::([0-5]\d)(?::[0-5]\d)?|\s?(?:h|g|giờ)\s?([0-5]\d)?)(?=\s|$)/i;
+function dayFrom(m, now) {
+  const [y, mo, d] = m[1] ? [+m[1], +m[2], +m[3]] : [m[6] ? +m[6] + (m[6].length === 2 ? 2000 : 0) : 0, +m[5], +m[4]], of = y => { const x = new Date(Date.UTC(y, mo - 1, d)); return x.getUTCMonth() === mo - 1 && x.getUTCDate() === d ? x.getTime() / DAY : null; };
+  if (y) return of(y); const n = new Date(now + TZ).getUTCFullYear(), a = of(n); return a != null && a >= dayOf(now) ? a : of(n + 1) ?? a; /* no year written: the next time that day comes */
+}
+/* a cell that is nothing but a day and/or an hour; null = ordinary text */
+function whenIn(c, now) { let t = ' ' + c.replace(/,/g, ' ').replace(/^(?:t[2-7]|cn|thứ \S+|chủ nhật)\s+/i, '') + ' '; const d = DATE.exec(t); if (d) t = t.replace(d[0], ' '); const h = TIME.exec(t); if (h) t = t.replace(h[0], ' '); if ((!d && !h) || t.trim()) return null; const day = d ? dayFrom(d, now) : null; if (d && day == null) return null; return { day, hour: h ? +h[1] * HOUR + (+(h[2] || h[3] || 0)) * 6e4 : null }; }
+const HEAD = new Set(['stt', 'tt', '#', 'ten', 'ten du an', 'ten video', 'video', 'chu de', 'tieu de', 'du an', 'noi dung', 'topic', 'title', 'name']);
+function readList(text, now, channels) {
+  const chan = c => { const f = fold(c).replace(/[^a-z0-9]+/g, ''); if (f.length < 3) return ''; if (f === 'kenhkhac') return 'other'; const x = (channels || []).find(k => { const n = fold(k.name).replace(/[^a-z0-9]+/g, ''), u = (/@([\w.]+)/.exec(k.url || '') || [])[1]; return f === n || (u && f.replace(/^.*youtubecom/, '').replace(/videos$/, '') === fold(u).replace(/[^a-z0-9]+/g, '')); }); return x ? x.id : ''; };
+  const o = []; String(text || '').normalize('NFC').split(/\r\n|\r|\n/).forEach((l, ln) => {
+    let c = l.split('\t'); if (c.length < 2) { c = l.split(/\s*\|\s*/); if (!c.slice(1).some(x => chan(x) || whenIn(x, now))) c = [l]; } /* many titles have a | of their own */ c = c.map(x => x.trim().replace(/^"(.*)"$/s, '$1').replace(/""/g, '"').replace(/\s+/g, ' ')); if (!c.some(Boolean)) return;
+    if (c.length > 1 && c.filter(x => HEAD.has(fold(x))).length && c.every(x => !x || (fold(x).length < 24 && !whenIn(x, now) && !chan(x))) && !o.length) return; /* the heading row of a table */
+    if (c.length > 1 && /^\d{1,4}[.)]?$/.test(c[0]) && c.slice(1).some(Boolean)) c = c.slice(1); /* a column of row numbers */
+    c[0] = c[0].replace(/^(?:[-•*–+]|\d{1,3}[.)])\s+/, '');
+    const r = { ln, topic: '', channel: '', day: null, hour: null, goal: '', cut: false };
+    for (const x of c) { if (!x) continue; if (r.topic) { const k = !r.channel && chan(x); if (k) { r.channel = k; continue; } const w = whenIn(x, now); if (w) { if (w.day != null) r.day = w.day; if (w.hour != null) r.hour = w.hour; continue; } if (!r.goal) r.goal = x.slice(0, 200); } else r.topic = x; }
+    if (!r.topic) return; if (r.topic.length > 120) { r.cut = true; r.topic = r.topic.slice(0, 120).trim(); } o.push(r);
+  }); return o;
+}
+/* gives every row of the list its channel, hour and deadline. o: { now, video, channel: 'auto' | '' | id, fit(topic) → id, slots, from, work, due, gap, posts, busy }
+   from = first day a video may go out · work = how long the steps before publishing take · due, gap = first deadline and days between the next ones · busy = names of running projects.
+   What was changed by hand comes in with the row: channel ('none' = later), at (null = later), due. Rows with a day of their own are placed first, the others fill the days that are left.
+   warn: twice, past, no_channel stop the row; running, cut, tight, clash are only worth a look */
+const same = t => fold(t).replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), STOPS = ['twice', 'past', 'no_channel'];
+function planList(rows, o) {
+  const list = (o.posts || []).slice(), busy = new Set((o.busy || []).map(same)), here = new Set(), own = r => r.at !== undefined ? r.at != null : r.day != null;
+  const out = rows.map(r => { const w = [], k = same(r.topic); if (here.has(k)) w.push('twice'); else if (busy.has(k)) w.push('running'); here.add(k); if (r.cut) w.push('cut'); return { ...r, channel: '', at: null, due: 0, warn: w }; });
+  if (o.video) for (const i of [...rows.keys()].sort((a, b) => own(rows[b]) - own(rows[a]) || a - b)) {
+    const r = rows[i], x = out[i], f = r.channel || (o.channel === 'auto' ? o.fit(r.topic) : o.channel) || ''; if (x.warn.includes('twice')) continue; x.channel = f === 'none' || (!r.channel && o.channel === 'auto' && f === 'other') ? '' : f;
+    if (r.at !== undefined) x.at = r.at; else if (r.day != null) x.at = r.channel === 'none' ? null : r.hour != null ? onDay(r.day, r.hour) : slotOn(list, x.channel, r.day, null, o.now) ?? onDay(r.day, usualHour(list, x.channel)); else if (o.slots && x.channel) { const s = freeSlots(list, x.channel, o.from, 1)[0]; if (s) x.at = r.hour != null ? onDay(dayOf(s), r.hour) : s; }
+    if (x.at == null) continue; if (!x.channel) x.warn.push('no_channel'); if (x.at <= o.now) { x.warn.push('past'); continue; } if (x.at < o.now + (o.work || 0)) x.warn.push('tight'); const c = clash(list, x.channel, x.at); if (c) { x.warn.push('clash'); x.with = c; } list.push({ id: 'new-' + i, channel: x.channel, at: x.at, topic: r.topic });
+  }
+  let n = 0; for (const x of out) { const r = rows[out.indexOf(x)]; if (x.warn.includes('twice')) continue; x.due = r.due || (x.at != null && x.at > o.now ? onDay(dayOf(x.at) + 1, 17 * HOUR) : !o.video && r.day != null ? onDay(r.day, r.hour ?? 17 * HOUR) : onDay(dayOf(o.due) + n++ * (o.gap || 0), hourOf(o.due))); if (x.due <= o.now && !x.warn.includes('past')) x.warn.push('past'); }
+  for (const x of out) x.stop = x.warn.some(k => STOPS.includes(k)); return out;
+}
+
+/* who could take a task over: the same team and the same trade, never the one who reviews it, the least busy first. When nobody else has that trade, anybody of the team but its lead */
+function takers(t, people, load, me = people.find(p => p.id === t.assignee)) {
+  const ok = people.filter(p => p.team === t.team && p.id !== t.assignee && p.id !== t.reviewer && !p.off), l = ok.filter(p => me && p.role === me.role);
+  return (l.length ? l : ok.filter(p => p.role !== 'lead')).sort((a, b) => load(a.id) - load(b.id) || (a.id < b.id ? -1 : 1));
+}
+const counter = tasks => { const n = new Map(); for (const t of tasks) if (isOpen(t)) n.set(t.assignee, (n.get(t.assignee) || 0) + 1); return n; };
+/* hand the chosen tasks to colleagues, always to whoever has least at that moment. to = '' where nobody fits */
+function shareOut(chosen, tasks, people) {
+  const n = counter(tasks), of = id => n.get(id) || 0;
+  return chosen.map(t => { const p = takers(t, people, of)[0]; if (p) { n.set(p.id, of(p.id) + 1); n.set(t.assignee, of(t.assignee) - 1); } return { t, to: p ? p.id : '' }; });
+}
+/* suggestions for people who are overloaded, or have at least three tasks more than a colleague of the same trade. Only work nobody has begun is moved, the most urgent first, and only to somebody who is clearly less busy and stays within bounds.
+   → { moves: [{ t, from, to, a: [before, after], b: [before, after] }], stuck: [people who stay overloaded, because everything they have is already under way or no colleague has room] } */
+function balance(tasks, people, caps, now, may) {
+  const by = new Map(people.map(p => [p.id, []])), team = new Map(), mates = id => team.get(id) || []; for (const p of people) team.has(p.team) ? team.get(p.team).push(p) : team.set(p.team, [p]); /* a team at a time: this runs every time the page is drawn */
+  for (const t of tasks) if (isOpen(t) && by.has(t.assignee)) by.get(t.assignee).push(t);
+  const lv = (id, l) => loadOf(l, (caps || {})[id], 0, now).lv, hi = p => lv(p.id, by.get(p.id)) === 'hi', gap = p => mates(p.team).some(x => x.role === p.role && x.id !== p.id && !x.off && by.get(p.id).length - by.get(x.id).length > 2), moves = [], over = people.filter(p => hi(p) || gap(p)).sort((a, b) => by.get(b.id).length - by.get(a.id).length || (a.id < b.id ? -1 : 1)), stuck = [];
+  for (const p of over) {
+    for (const t of by.get(p.id).filter(t => t.status === 'new' && t.k !== 'plan' && t.k !== 'accept' && (!may || may(t))).sort((a, b) => a.due - b.due || (a.id < b.id ? -1 : 1))) {
+      if (!hi(p) && !gap(p)) break; const n = id => by.get(id).length, q = takers(t, mates(t.team), n, p).find(x => n(x.id) + 1 < n(p.id) && lv(x.id, by.get(x.id)) !== 'hi' && lv(x.id, [...by.get(x.id), t]) !== 'hi'); if (!q) continue;
+      const a = n(p.id), b = n(q.id); by.set(p.id, by.get(p.id).filter(x => x !== t)); by.get(q.id).push(t); moves.push({ t, from: p.id, to: q.id, a: [a, a - 1], b: [b, b + 1] });
+    }
+    if (hi(p)) stuck.push(p.id);
+  }
+  return { moves, stuck };
+}
+
+G.W3SSel = { readList, planList, takers, shareOut, balance, POST, postState, monday, hourOf, onDay, clash, usualHour, freeSlots, slotOn, HOUR, DAY, TZ, fold, dayOf, isOpen, isLate, isDueToday, groupOf, asleep, selectToday, onDuty, ROLES, FLAGS, DUES, SORTS, KEYS, readFilter, writeFilter, isFiltered, match, queryTasks, countBy, byCode,
   rate, mean, doneIn, onTime, firstPass, times, hoursLeft, loadOf, measure, PERIODS, periodFrom, metricState, METRIC };
 })(typeof window !== 'undefined' ? window : globalThis);
